@@ -1,0 +1,2 @@
+# Safecracker uses the Director runtime via a static link.
+add_engine safecracker "Safecracker (1997)" no "" "" "highres"
