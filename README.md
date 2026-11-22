@@ -13,7 +13,7 @@ py -3 .\prepare_safecracker.py 'D:\Giochi scumm\SC' '.\Safecracker-ScummVM'
 
 Apri `Avvia-Safecracker.cmd`, oppure usa **Aggiungi gioco** in ScummVM e seleziona `Safecracker-ScummVM`. Se ScummVM è in un'altra posizione, passa il percorso di `scummvm.exe` al launcher.
 
-La versione verificata è il CD inglese Windows con `sc32inst.exe` da 8.542.183 byte. ScummVM 2026.3.0 identifica il gioco come `director:safecracker` e carica il filmato introduttivo. ScummVM indica il titolo come sperimentale.
+La versione verificata è il CD inglese Windows con `sc32inst.exe` da 8.542.183 byte. ScummVM 2026.3.0 identifica il gioco come `director:safecracker`. Ho verificato il filmato introduttivo, il menu e l'avvio di una nuova partita fino alla cabina telefonica. ScummVM indica il titolo come sperimentale. Nella prova iniziale il panorama viene visualizzato, ma la navigazione oltre la cabina e i salvataggi restano da verificare. Durante il gioco la build 2026.3.0 segnala avvisi relativi a `updateLock`.
 
 ## Riferimenti
 
