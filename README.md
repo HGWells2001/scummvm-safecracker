@@ -2,13 +2,19 @@
 
 Preparazione del CD Windows inglese per il motore Director già incluso in ScummVM. Lo script legge `sc32inst.exe`, controlla l'integrità di ciascun file estratto e copia la cartella `MEDIA` in una nuova directory. Il repository contiene lo script e il launcher. I dati del gioco si ricavano dal proprio CD.
 
+## Avvio direttamente dal CD Windows inglese
+
+Nella build aggiornata seleziona in **Aggiungi gioco** la cartella del CD che contiene `sc32inst.exe` e `MEDIA`. Il motore `safecracker:safecracker` riconosce l'edizione inglese e apre il proiettore, il filmato principale e gli Xtras dall'archivio VISE in memoria. Verifica dimensione e CRC dei file estratti. La cartella del CD può essere in sola lettura.
+
+Per la build completa Windows di `D:\22`, `Avvia-Safecracker-da-CD.cmd` avvia la nuova copia di ScummVM dalla sottocartella `ScummVM-D22-Safecracker-CD` e usa direttamente `D:\Giochi scumm\SC`. Il riconoscimento e l'avvio sono stati verificati con i file del CD e con la build completa, che mantiene lo stesso elenco di motori.
+
 ## Motore Safecracker
 
 Il modulo [`engines/safecracker`](engines/safecracker) registra il motore `safecracker` e il gioco `safecracker:safecracker` in ScummVM. Riconosce il CD Windows inglese tramite le firme di `sc_eng.exe` e `SC_DATA/Main_eng.dxr`. Il modulo usa l'interprete Lingo e i decoder del motore Director, collegato staticamente.
 
 Usa `Avvia-Safecracker-Engine.cmd` con l'eseguibile `scummvm-safecracker-engine.exe` e le sue dipendenze nella cartella `Safecracker-Engine`. I dati del gioco vanno nella cartella `Safecracker-ScummVM`. Nelle build con entrambi i motori, l'elenco mostra sia `safecracker:safecracker` sia la voce precedente `director:safecracker`.
 
-## Preparazione
+## Preparazione facoltativa per build precedenti
 
 Servono Python 3.9 o successivo e una build di ScummVM con Director. Da PowerShell, nella cartella del repository:
 
