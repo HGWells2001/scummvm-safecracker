@@ -5,6 +5,7 @@
 #include "base/plugins.h"
 #include "director/director.h"
 #include "engines/advancedDetector.h"
+#include "safecracker/cdarchive.h"
 
 namespace Safecracker {
 
@@ -14,6 +15,17 @@ static const PlainGameDescriptor games[] = {
 };
 
 static const Director::DirectorGameDescription gameDescriptions[] = {
+	{
+		{
+			"safecracker", "",
+			AD_ENTRY3s(kCDInstaller, "b563c3197ccab9076c9e0419bb37de03", kCDInstallerSize,
+			           "MEDIA/SHARED.CXT", "15cb346b16217fb32a44f2adc032782d", 215738,
+			           "MEDIA/R00/R00.MOV", "b332f53cef35803504512560c2119da6", 9798896),
+			Common::EN_ANY, Common::kPlatformWindows,
+			ADGF_UNSTABLE | Director::GF_TRUECOLOR, GUIO1(GUIO_NOASPECT)
+		},
+		Director::GID_GENERIC, 501
+	},
 	{
 		{
 			"safecracker", "",
@@ -39,7 +51,7 @@ class MetaEngineDetection final : public AdvancedMetaEngineDetection<Director::D
 public:
 	MetaEngineDetection() : AdvancedMetaEngineDetection(gameDescriptions, games) {
 		_flags = kADFlagMatchFullPaths;
-		_maxScanDepth = 2;
+		_maxScanDepth = 3;
 	}
 
 	const char *getName() const override { return "safecracker"; }
