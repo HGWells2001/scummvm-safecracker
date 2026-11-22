@@ -2,6 +2,12 @@
 
 Preparazione del CD Windows inglese per il motore Director già incluso in ScummVM. Lo script legge `sc32inst.exe`, controlla l'integrità di ciascun file estratto e copia la cartella `MEDIA` in una nuova directory. Il repository contiene lo script e il launcher. I dati del gioco si ricavano dal proprio CD.
 
+## Motore Safecracker
+
+Il modulo [`engines/safecracker`](engines/safecracker) registra il motore `safecracker` e il gioco `safecracker:safecracker` in ScummVM. Riconosce il CD Windows inglese tramite le firme di `sc_eng.exe` e `SC_DATA/Main_eng.dxr`. Il modulo usa l'interprete Lingo e i decoder del motore Director, collegato staticamente.
+
+Usa `Avvia-Safecracker-Engine.cmd` con l'eseguibile `scummvm-safecracker-engine.exe` e le sue dipendenze nella cartella `Safecracker-Engine`. I dati del gioco vanno nella cartella `Safecracker-ScummVM`. Nelle build con entrambi i motori, l'elenco mostra sia `safecracker:safecracker` sia la voce precedente `director:safecracker`.
+
 ## Preparazione
 
 Servono Python 3.9 o successivo e una build di ScummVM con Director. Da PowerShell, nella cartella del repository:
@@ -31,7 +37,12 @@ git apply /percorso/scummvm-safecracker/patches/0001-director-updatelock.patch
 git apply /percorso/scummvm-safecracker/patches/0002-director-paused-video-seek.patch
 ```
 
-Compila ScummVM con il motore Director seguendo le [istruzioni per la tua piattaforma](https://wiki.scummvm.org/index.php/Compiling_ScummVM). La build Windows di verifica include Director, SDL2, PNG e zlib.
+Copia `engines/safecracker` dal repository nella cartella `engines` del checkout ScummVM. Compila entrambi i motori come statici.
+
+- Con GNU configure, usa `./configure --disable-all-engines --enable-engine=director --enable-engine=safecracker` con la configurazione predefinita dei plugin statici.
+- Con Create Project per CMake, genera il progetto con `--cmake --disable-all-engines --enable-engine=director --enable-engine=safecracker`. In fondo al `CMakeLists.txt` generato aggiungi `target_link_libraries(safecracker director)` prima di configurare CMake. Usa il nome di output `scummvm-safecracker-engine.exe` per il launcher Windows.
+
+La build Windows x64 di verifica include Director, SDL2, PNG e zlib. Per gli altri requisiti consulta le [istruzioni di compilazione di ScummVM](https://wiki.scummvm.org/index.php/Compiling_ScummVM).
 
 ## Riferimenti
 
