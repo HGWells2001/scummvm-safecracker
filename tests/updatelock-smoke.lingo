@@ -1,0 +1,14 @@
+on startUp
+  if the updateLock = 0 then
+    put "SAFECRACKER_UPDATELOCK_DEFAULT_OK"
+  end if
+  set the updateLock to 1
+  if the updateLock = 1 then
+    put "SAFECRACKER_UPDATELOCK_SET_OK"
+  end if
+  set the updateLock to 0
+  if the updateLock = 0 then
+    put "SAFECRACKER_UPDATELOCK_CLEAR_OK"
+  end if
+end
+
