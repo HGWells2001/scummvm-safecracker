@@ -1,0 +1,38 @@
+diff --git a/engines/director/castmember/digitalvideo.cpp b/engines/director/castmember/digitalvideo.cpp
+--- a/engines/director/castmember/digitalvideo.cpp
++++ b/engines/director/castmember/digitalvideo.cpp
+@@ -538,7 +538,7 @@
+ 		);
+ 
+ 	if (_getFirstFrame) {
+-		_video->stop();
++		stopVideo();
+ 		_getFirstFrame = false;
+ 	}
+ 
+@@ -649,8 +649,9 @@
+ 	// startTime and stopTime are always in ticks (1/60)
+ 	// movieTime and duration are always in scaling units (1/digitalVideoTimeScale)
+ 
+-	Audio::Timestamp dur = _video->getDuration();
+-	_video->seek(Audio::Timestamp(units * 1000 / getTimeScale(), dur.framerate()));
++	// Keep the exact timestamp so a seek at a frame boundary does not land
++	// in the previous QuickTime frame after rounding to milliseconds.
++	_video->seek(Audio::Timestamp(0, MAX(0, units), getTimeScale()));
+ 
+ 	if (_channel->_movieRate == 0.0) {
+ 		_getFirstFrame = true;
+diff --git a/engines/director/channel.cpp b/engines/director/channel.cpp
+--- a/engines/director/channel.cpp
++++ b/engines/director/channel.cpp
+@@ -452,7 +452,9 @@
+ }
+ 
+ void Channel::updateVideoTime() {
+-	if (isActiveVideo())
++	// A paused sprite keeps the movieTime set by Lingo. The decoder's
++	// millisecond clock can round to a different position after a seek.
++	if (_movieRate != 0.0 && isActiveVideo())
+ 		_movieTime = ((DigitalVideoCastMember *)_sprite->_cast)->getMovieCurrentTime();
+ }
+ 
