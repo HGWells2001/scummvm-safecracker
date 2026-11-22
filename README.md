@@ -13,7 +13,25 @@ py -3 .\prepare_safecracker.py 'D:\Giochi scumm\SC' '.\Safecracker-ScummVM'
 
 Apri `Avvia-Safecracker.cmd`, oppure usa **Aggiungi gioco** in ScummVM e seleziona `Safecracker-ScummVM`. Se ScummVM è in un'altra posizione, passa il percorso di `scummvm.exe` al launcher.
 
-La versione verificata è il CD inglese Windows con `sc32inst.exe` da 8.542.183 byte. ScummVM 2026.3.0 identifica il gioco come `director:safecracker`. Ho verificato il filmato introduttivo, il menu e l'avvio di una nuova partita fino alla cabina telefonica. ScummVM indica il titolo come sperimentale. Nella prova iniziale il panorama viene visualizzato, ma la navigazione oltre la cabina e i salvataggi restano da verificare. Durante il gioco la build 2026.3.0 segnala avvisi relativi a `updateLock`.
+L'edizione verificata è il CD inglese Windows con `sc32inst.exe` da 8.542.183 byte. ScummVM la identifica come `director:safecracker`. Il titolo ha ancora lo stato sperimentale.
+
+## Correzioni per i puzzle
+
+- [Supporto Lingo per `updateLock`](patches/0001-director-updatelock.patch). Il valore è associato al filmato corrente e sospende il ridisegno degli sprite. Il [test Lingo](tests/updatelock-smoke.lingo) verifica stato iniziale, attivazione e rilascio.
+- [Posizionamento al fotogramma per i video in pausa](patches/0002-director-paused-video-seek.patch). Gli anelli del lucchetto usano sei fotogrammi QuickTime e avanzano di cinque unità `movieTime` per clic. Director ora mantiene la posizione richiesta quando il filmato è fermo e passa al decoder un timestamp esatto.
+
+Su Windows ho verificato che i tre anelli cambiano simbolo e che si apre il cancello quando raggiungono la combinazione corretta. Ho verificato anche l'avvio normale della build con i dati preparati. Gli enigmi successivi restano da verificare.
+
+### Applicare le patch
+
+Base verificata: ScummVM `2085bcb368c19bc90f0190efcd56b9d58cd7fb5a`. Da una copia pulita dei sorgenti a quella revisione:
+
+```text
+git apply /percorso/scummvm-safecracker/patches/0001-director-updatelock.patch
+git apply /percorso/scummvm-safecracker/patches/0002-director-paused-video-seek.patch
+```
+
+Compila ScummVM con il motore Director seguendo le [istruzioni per la tua piattaforma](https://wiki.scummvm.org/index.php/Compiling_ScummVM). La build Windows di verifica include Director, SDL2, PNG e zlib.
 
 ## Riferimenti
 
