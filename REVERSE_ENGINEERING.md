@@ -21,3 +21,9 @@ Nel test dal CD, Director ha segnalato lo Xtra `svcoi` come non implementato, di
 Il dump locale di Director associa gli hotspot della stanza iniziale al MovieScript 50 del filmato principale. Il MovieScript 8 distingue l'aggancio, lo squillo e il sollevamento della cornetta. La riproduzione del messaggio vocale dipende dallo stato dello squillo al momento del sollevamento. Il nodo con la cornetta sollevata ha un hotspot separato per riagganciare e tornare al nodo panoramico iniziale.
 
 Lo ScoreScript 19 controlla i pulsanti del menu interno tramite lo stato del mouse nel ciclo dei fotogrammi. Il MovieScript 18 usa FileIO per serializzare e ripristinare la scena, il nodo panoramico, gli angoli, l'inventario, il tempo, la percentuale e l'elenco degli enigmi risolti. La patch FileIO interviene sul confine fra lo script e il gestore salvataggi di ScummVM. I dump dei filmati restano nella directory di prova locale.
+
+## Collegamenti QTVR
+
+Il MovieScript 4 del cast condiviso chiama `QTVRMouseOver`. Un risultato `jump` attiva l'aggiornamento della bussola e dell'indicatore della scena. Nella build precedente, l'indicatore restava su `phonebox` anche dopo l'uscita dalla cabina e l'attraversamento della strada. Nel codice di Director, `QTVRMouseDown` registrava il cambio di nodo ma dava precedenza al tipo dell'hotspot quando il decoder ne conservava uno. La patch 0004 dà precedenza al salto completato e mantiene il formato preesistente del risultato.
+
+Per riprodurre la verifica, avviare una partita dal CD, trascinare la panoramica verso la porta a vetri, aprirla e cliccare sul passaggio verso il marciapiede. Avanzare verso le strisce pedonali e attraversare. Verificare che l'indicatore della scena segua i nodi osservati. Proseguire sul lato della villa fino al cancello.
