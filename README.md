@@ -58,7 +58,7 @@ La build Windows x64 di verifica include Director, SDL2, PNG e zlib. Per gli alt
 
 Esegui `tests\run-fileio-smoke.ps1 -ScummVM <percorso-scummvm.exe>` con una build che includa Director e la patch 0003. Se i dati del tema sono in un'altra cartella, passa `-ExtraPath <cartella>`. Il test usa una directory temporanea isolata con soli dati sintetici e verifica annullamento, scrittura e rilettura e destinazione non scrivibile.
 
-Il test dei contesti di script usa due filmati sintetici. Esegui `py -3 tests/run-lctx-smoke.py <percorso-scummvm.exe>` con Director e la patch 0006. Se necessario, aggiungi `--extrapath <cartella>` per i dati di supporto. ScummVM avvia e chiude le prove automaticamente.
+Il test dei contesti di script usa due filmati sintetici. Esegui `py -3 tests/run-lctx-smoke.py <percorso-scummvm.exe>` con Director e la patch 0006. Se necessario, aggiungi `--extrapath <cartella>` per i dati di supporto. Con `--cd "D:\Giochi scumm\SC"` la prova carica anche il pannello originale dal CD e verifica il collegamento al cast principale. ScummVM avvia e chiude le prove automaticamente.
 
 ## Riferimenti
 

@@ -45,8 +45,22 @@ def make_movie(with_name_table):
     return chunk(b"RIFX", b"MV93" + imap + chunk(b"mmap", directory) + data)
 
 
-def verify_movie(args, with_name_table, marker):
+def run_director(command, log_file):
     env = dict(os.environ, SDL_AUDIODRIVER="dummy")
+    try:
+        result = subprocess.run(command, env=env, capture_output=True, timeout=30)
+    except subprocess.TimeoutExpired as failure:
+        print((failure.stdout or b"").decode(errors="replace")[-4000:])
+        print((failure.stderr or b"").decode(errors="replace")[-2000:])
+        raise SystemExit("Director did not leave the test movie within 30 seconds.")
+    output = (result.stdout + result.stderr).decode(errors="replace")
+    # A fatal error can terminate SDL before redirected stdout is flushed.
+    if log_file.exists():
+        output += log_file.read_text(errors="replace")
+    return result.returncode, output
+
+
+def verify_movie(args, with_name_table, marker):
 
     with tempfile.TemporaryDirectory(prefix="safecracker-lctx-") as scratch:
         root = Path(scratch)
@@ -54,28 +68,19 @@ def verify_movie(args, with_name_table, marker):
         game.mkdir()
         (game / "lingotests-all").touch()
         (game / "context.dir").write_bytes(make_movie(with_name_table))
+        log_file = root / "scummvm.log"
         command = [
             str(args.scummvm.resolve(strict=True)), f"--config={root / 'scummvm.ini'}",
-            f"--path={game}", f"--savepath={root}", f"--logfile={root / 'scummvm.log'}", "--debuglevel=2",
+            f"--path={game}", f"--savepath={root}", f"--logfile={log_file}", "--debuglevel=2",
             "--debugflags=loading,fewframesonly",
             "--no-fullscreen",
             "director:directortest-all",
         ]
         if args.extrapath:
             command.insert(1, f"--extrapath={args.extrapath.resolve(strict=True)}")
-        try:
-            result = subprocess.run(command, env=env, capture_output=True, timeout=15)
-        except subprocess.TimeoutExpired as failure:
-            print((failure.stdout or b"").decode(errors="replace")[-4000:])
-            print((failure.stderr or b"").decode(errors="replace")[-2000:])
-            raise SystemExit("Director did not leave the synthetic movie within 15 seconds.")
-        output = (result.stdout + result.stderr).decode(errors="replace")
-        # A fatal error can terminate SDL before redirected stdout is flushed.
-        log_file = root / "scummvm.log"
-        if log_file.exists():
-            output += log_file.read_text(errors="replace")
+        status, output = run_director(command, log_file)
         if (
-            result.returncode
+            status
             or marker not in output
             or "No VWSC resource, injecting a blank score" not in output
             or "Archive does not contain" in output
@@ -84,14 +89,57 @@ def verify_movie(args, with_name_table, marker):
             raise SystemExit(f"Director did not reach expected event: {marker}")
 
 
+def verify_retail_panel(args):
+    with tempfile.TemporaryDirectory(prefix="safecracker-panel-") as scratch:
+        root = Path(scratch)
+        config = root / "scummvm.ini"
+        config.write_text("[scummvm]\nenable_unsupported_game_warning=false\n", encoding="ascii")
+        # Supply only the two launch parameters needed for the real startup
+        # handler to bind its main cast. This exercises loading, not gameplay.
+        startup = root / "panel-bind-smoke.lingo"
+        startup.write_text(
+            'on startUp\n'
+            '  global gMainPathName, gLanguage\n'
+            '  set gMainPathName to "SC_DATA\\"\n'
+            '  set gLanguage to "ENG"\n'
+            'end\n',
+            encoding="ascii",
+        )
+        exe = args.scummvm.resolve(strict=True)
+        support = args.extrapath.resolve(strict=True) if args.extrapath else exe.parent
+        log_file = root / "scummvm.log"
+        command = [
+            str(exe), f"--config={config}", f"--path={args.cd.resolve(strict=True)}",
+            f"--savepath={root}", f"--logfile={log_file}", f"--extrapath={root}",
+            f"--themepath={support}", "--no-fullscreen", "--debuglevel=2",
+            "--debugflags=loading,fewframesonly",
+            f"--start-movie=movie=MEDIA/R00/PANEL.DXR,startup={startup.name}",
+            "safecracker:safecracker",
+        ]
+        status, output = run_director(command, log_file)
+        expected = (
+            "Loading movie 'PANEL.DXR'",
+            "Loading Lnam resource (157)",
+            "Loading external cast 'MAIN_ENG.DXR'",
+            "Ignoring empty Lctx in cast 3",
+        )
+        if status or any(marker not in output for marker in expected) or "Archive does not contain" in output:
+            print(output[-6000:])
+            raise SystemExit("Director did not load the retail panel and bind its main cast.")
+    print("The retail PANEL.DXR loaded its scripts and linked MAIN_ENG.DXR.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scummvm", type=Path)
     parser.add_argument("--extrapath", type=Path)
+    parser.add_argument("--cd", type=Path, help="also load PANEL.DXR from the English Windows CD")
     args = parser.parse_args()
     verify_movie(args, False, "Ignoring empty Lctx")
     verify_movie(args, True, "Loading Lnam resource (3)")
     print("Director skipped the empty Lctx and loaded the regular context's name table.")
+    if args.cd:
+        verify_retail_panel(args)
 
 
 if __name__ == "__main__":
