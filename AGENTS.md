@@ -1,0 +1,8 @@
+# Sviluppo Safecracker
+
+- Usa `D:\Giochi scumm\SC` in sola lettura. Usa directory separate per log, salvataggi di prova e build.
+- Il repository contiene il modulo e le patch per Director. Segui il README per la revisione di base e la compilazione statica di entrambi i motori. Il checkout all-engines locale in `D:\22\SCUMMVM-ALL-SRC` va verificato prima di usarlo come base.
+- Esegui `py -3 -B -m unittest discover -s tests -v`. Imposta `SAFECRACKER_CD` alla cartella del CD per includere il test VISE reale.
+- Esegui `scummvm.exe --detect --path="D:\Giochi scumm\SC"` e avvia `safecracker:safecracker` con un file di configurazione e un percorso dei salvataggi isolati.
+- Usa i dati e gli script originali attraverso l'interprete. Registra le differenze osservate e testa ogni regressione attraverso gli ingressi normali del gioco.
+- Aggiorna i documenti di stato dopo ogni verifica. Pubblica solo codice, test sintetici e documentazione, senza dati del CD, credenziali, log grezzi o salvataggi.

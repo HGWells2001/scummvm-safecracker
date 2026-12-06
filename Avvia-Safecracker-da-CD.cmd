@@ -1,6 +1,7 @@
 @echo off
 setlocal
 set "SCUMMVM=%~dp0ScummVM-D22-Safecracker-CD\scummvm.exe"
+if not exist "%SCUMMVM%" set "SCUMMVM=D:\22\_SCUMMVM_PORTATILE\scummvm.exe"
 set "CD_FOLDER=D:\Giochi scumm\SC"
 if not exist "%SCUMMVM%" (
     echo Manca la build ScummVM aggiornata.

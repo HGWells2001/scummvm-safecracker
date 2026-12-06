@@ -6,7 +6,7 @@ Preparazione del CD Windows inglese per il motore Director già incluso in Scumm
 
 Nella build aggiornata seleziona in **Aggiungi gioco** la cartella del CD che contiene `sc32inst.exe` e `MEDIA`. Il motore `safecracker:safecracker` riconosce l'edizione inglese e apre il proiettore, il filmato principale e gli Xtras dall'archivio VISE in memoria. Verifica dimensione e CRC dei file estratti. La cartella del CD può essere in sola lettura.
 
-Per la build completa Windows di `D:\22`, `Avvia-Safecracker-da-CD.cmd` avvia la nuova copia di ScummVM dalla sottocartella `ScummVM-D22-Safecracker-CD` e usa direttamente `D:\Giochi scumm\SC`. Il riconoscimento e l'avvio sono stati verificati con i file del CD e con la build completa, che mantiene lo stesso elenco di motori.
+Su Windows, `Avvia-Safecracker-da-CD.cmd` cerca prima la build nella sottocartella `ScummVM-D22-Safecracker-CD`, poi usa la build portatile di `D:\22\_SCUMMVM_PORTATILE`. Entrambe usano direttamente `D:\Giochi scumm\SC`.
 
 ## Motore Safecracker
 
