@@ -41,6 +41,7 @@ Base verificata: ScummVM `2085bcb368c19bc90f0190efcd56b9d58cd7fb5a`. Da una copi
 ```text
 git apply /percorso/scummvm-safecracker/patches/0001-director-updatelock.patch
 git apply /percorso/scummvm-safecracker/patches/0002-director-paused-video-seek.patch
+git apply /percorso/scummvm-safecracker/patches/0003-director-fileio-save-errors.patch
 ```
 
 Copia `engines/safecracker` dal repository nella cartella `engines` del checkout ScummVM. Compila entrambi i motori come statici.

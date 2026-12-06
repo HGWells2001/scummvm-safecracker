@@ -1,7 +1,7 @@
 # Ripresa
 
-Il checkpoint di audit e test VISE è stato verificato su `origin/main` come `60fcd1afa7501f22a39a89ce5c5b3ff7cfa572f0`. Questa revisione di ripresa aggiunge le osservazioni della prova interattiva.
+Il checkpoint di avvio interattivo verificato su `origin/main` è `4276a4b864e697ca31cc79833e17c4790d7879f9`. Questa revisione aggiunge l'analisi dei percorsi Lingo e la patch FileIO 0003.
 
 Il rilevamento e l'introduzione dal CD funzionano nella build portatile Windows. Il test di estrazione VISE sul CD e i quattro casi sintetici sono passati. La verifica end-to-end rimane aperta.
 
-Alla ripresa, partire dalla cabina telefonica con un percorso di test isolato. Si è verificato il sollevamento della cornetta dal corpo del telefono, con il menu interno accessibile. Tracciare il termine del messaggio e la transizione verso la strada. Verificare il salvataggio fuori dalla cabina e raggiungere il cancello per provare gli anelli e il rientro nella scena.
+Alla ripresa, collegare la build Windows con la patch FileIO. Partire dalla cabina telefonica con un percorso di test isolato e riagganciare dalla vista con la cornetta sollevata per tornare alla panoramica. Raggiungere il cancello per provare anelli, apertura e rientro. Provare dal menu il salvataggio annullato, il salvataggio confermato e il ripristino.

@@ -15,3 +15,9 @@ Le patch esistenti gestiscono `updateLock` e il seek dei video in pausa. La docu
 Restano da ricostruire il grafo degli eventi, le variabili persistenti, le dipendenze fra enigmi e i percorsi di salvataggio. I nomi delle directory e dei file multimediali, da soli, non stabiliscono questi comportamenti.
 
 Nel test dal CD, Director ha segnalato lo Xtra `svcoi` come non implementato, diversi parent script come non gestiti e un tentativo fallito di aprire `B:\MEDIA\SOUNDS\nullSound`. L'introduzione, il menu e il sollevamento della cornetta sono comunque osservati. Serve identificare gli handler chiamanti prima di attribuire a questi avvisi un problema di progressione.
+
+## Cabina e salvataggi
+
+Il dump locale di Director associa gli hotspot della stanza iniziale al MovieScript 50 del filmato principale. Il MovieScript 8 distingue l'aggancio, lo squillo e il sollevamento della cornetta. La riproduzione del messaggio vocale dipende dallo stato dello squillo al momento del sollevamento. Il nodo con la cornetta sollevata ha un hotspot separato per riagganciare e tornare al nodo panoramico iniziale.
+
+Lo ScoreScript 19 controlla i pulsanti del menu interno tramite lo stato del mouse nel ciclo dei fotogrammi. Il MovieScript 18 usa FileIO per serializzare e ripristinare la scena, il nodo panoramico, gli angoli, l'inventario, il tempo, la percentuale e l'elenco degli enigmi risolti. La patch FileIO interviene sul confine fra lo script e il gestore salvataggi di ScummVM. I dump dei filmati restano nella directory di prova locale.
