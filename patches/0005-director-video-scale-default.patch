@@ -1,0 +1,11 @@
+diff --git a/engines/director/castmember/digitalvideo.cpp b/engines/director/castmember/digitalvideo.cpp
+--- a/engines/director/castmember/digitalvideo.cpp
++++ b/engines/director/castmember/digitalvideo.cpp
+@@ -145,6 +145,7 @@
+ 	_looping = _vflags & 0x10;
+ 	_enableSound = _vflags & 0x08;
+ 	_crop = !(_vflags & 0x02);
+ 	_center = _vflags & 0x01;
++	_scaleX = _scaleY = 100;
+ 	_dirty = false;
+ 	_emptyFile = false;

@@ -27,3 +27,11 @@ Lo ScoreScript 19 controlla i pulsanti del menu interno tramite lo stato del mou
 Il MovieScript 4 del cast condiviso chiama `QTVRMouseOver`. Un risultato `jump` attiva l'aggiornamento della bussola e dell'indicatore della scena. Nella build precedente, l'indicatore restava su `phonebox` anche dopo l'uscita dalla cabina e l'attraversamento della strada. Nel codice di Director, `QTVRMouseDown` registrava il cambio di nodo ma dava precedenza al tipo dell'hotspot quando il decoder ne conservava uno. La patch 0004 dà precedenza al salto completato e mantiene il formato preesistente del risultato.
 
 Per riprodurre la verifica, avviare una partita dal CD, trascinare la panoramica verso la porta a vetri, aprirla e cliccare sul passaggio verso il marciapiede. Avanzare verso le strisce pedonali e attraversare. Verificare che l'indicatore della scena segua i nodi osservati. Proseguire sul lato della villa fino al cancello.
+
+## Lucchetto e scala video
+
+I tre file `PADLOCK1.MOV`, `PADLOCK2.MOV` e `PADLOCK3.MOV` contengono ciascuno sei fotogrammi QuickTime RLE distinti da 58 × 28 pixel. Il confronto dei checksum dei fotogrammi decodificati ha escluso una ripetizione del primo fotogramma nei dati. Gli handler Lingo usano gli sprite 11–13, fanno avanzare `movieTime` di cinque unità per rilascio del mouse e attivano l'apertura quando tutti e tre raggiungono 25.
+
+Nel test Windows con tracciamento, il clic in coordinate Director (410, 227) colpiva lo sprite 13. Il clic successivo ha osservato `movieTime` aggiornato da 0 a 5. La sua area risultava larga 378 pixel invece di 58 e il fotogramma era allargato fino ai controlli a destra. Il costruttore Director 4/5 leggeva i parametri del video senza inizializzare `_scaleX` e `_scaleY`, che determinano le dimensioni iniziali del cast. La patch 0005 imposta entrambi al 100%, come l'altro costruttore.
+
+Ripetendo il percorso su Windows con la patch, l'area dello sprite 13 è risultata 58 × 28. Cinque clic per anello dalla posizione iniziale hanno allineato i simboli musicali, attivato il filmato di apertura e mostrato il cancello aperto senza il fotogramma allargato.
