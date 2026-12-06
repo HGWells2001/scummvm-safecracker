@@ -1,0 +1,259 @@
+diff --git a/audio/audiostream.h b/audio/audiostream.h
+index 4c99f8e..78b92d8 100644
+--- a/audio/audiostream.h
++++ b/audio/audiostream.h
+@@ -180,6 +180,7 @@ public:
+ 
+ 	uint getCompleteIterations() const override { return _completeIterations; }
+ 	void setRemainingIterations(uint loops) override { _loops = _completeIterations + loops; }
++	void setInfiniteLoop() { _loops = 0; }
+ private:
+ 	Common::DisposablePtr<RewindableAudioStream> _parent;
+ 
+diff --git a/audio/mixer.cpp b/audio/mixer.cpp
+index f48f1c1..aec4192 100644
+--- a/audio/mixer.cpp
++++ b/audio/mixer.cpp
+@@ -180,9 +180,9 @@ public:
+ 	Timestamp getElapsedTime() const;
+ 
+ 	/**
+-	 * Replaces the channel's stream with a version that loops indefinitely.
++	 * Toggle looping without changing the current playback position.
+ 	 */
+-	void loop();
++	void setLooping(bool enabled);
+ 
+ 	/**
+ 	 * Queries the channel's sound type.
+@@ -226,6 +226,7 @@ private:
+ 
+ 	RateConverter *_converter;
+ 	Common::DisposablePtr<AudioStream> _stream;
++	LoopingAudioStream *_runtimeLoop = nullptr;
+ };
+ 
+ #pragma mark -
+@@ -549,13 +550,17 @@ Timestamp MixerImpl::getElapsedTime(SoundHandle handle) const {
+ }
+ 
+ void MixerImpl::loopChannel(SoundHandle handle) {
++	setChannelLooping(handle, true);
++}
++
++void MixerImpl::setChannelLooping(SoundHandle handle, bool enabled) {
+ 	Common::StackLock lock(_mutex);
+ 
+ 	const int index = handle._val % NUM_CHANNELS;
+ 	if (!_channels[index] || _channels[index]->getHandle()._val != handle._val)
+ 		return;
+ 
+-	_channels[index]->loop();
++	_channels[index]->setLooping(enabled);
+ }
+ 
+ void MixerImpl::pauseAll(bool paused) {
+@@ -803,12 +808,20 @@ Timestamp Channel::getElapsedTime() const {
+ 	return ts;
+ }
+ 
+-void Channel::loop() {
++void Channel::setLooping(bool enabled) {
+ 	assert(_stream);
+ 
+-	if (_stream.isDynamicallyCastable<RewindableAudioStream>()) {
+-		Audio::LoopingAudioStream *loopingStream = new Audio::LoopingAudioStream(Common::move(_stream.moveAndDynamicCast<RewindableAudioStream>()), 0, false);
+-		_stream.reset(loopingStream, DisposeAfterUse::YES);
++	if (_runtimeLoop) {
++		if (_runtimeLoop->endOfStream())
++			return;
++		if (enabled) {
++			_runtimeLoop->setInfiniteLoop();
++		} else {
++			_runtimeLoop->setRemainingIterations(1);
++		}
++	} else if (enabled && !_stream->endOfStream() && _stream.isDynamicallyCastable<RewindableAudioStream>()) {
++		_runtimeLoop = new LoopingAudioStream(Common::move(_stream.moveAndDynamicCast<RewindableAudioStream>()), 0, false);
++		_stream.reset(_runtimeLoop, DisposeAfterUse::YES);
+ 	}
+ }
+ 
+diff --git a/audio/mixer.h b/audio/mixer.h
+index 9c15a99..93b854c 100644
+--- a/audio/mixer.h
++++ b/audio/mixer.h
+@@ -406,6 +406,12 @@ public:
+ 	 * @return true if output is clamped, false if not.
+ 	 */
+ 	virtual bool getClamping() const = 0;
++
++	/**
++	 * Toggle whole-stream looping on a playing rewindable stream.
++	 * Disabling it lets the current iteration finish.
++	 */
++	virtual void setChannelLooping(SoundHandle handle, bool enabled) = 0;
+ };
+ 
+ /** @} */
+diff --git a/audio/mixer_intern.h b/audio/mixer_intern.h
+index d6ff2de..759dd03 100644
+--- a/audio/mixer_intern.h
++++ b/audio/mixer_intern.h
+@@ -143,6 +143,7 @@ public:
+ 	uint getOutputBufSize() const override;
+ 	uint getOutputBytesPerSample() const override;
+ 	bool getClamping() const override;
++	void setChannelLooping(SoundHandle handle, bool enabled) override;
+ 
+ protected:
+ 	void insertChannel(SoundHandle *handle, Channel *chan);
+diff --git a/engines/director/lingo/xtras/d/directsound.cpp b/engines/director/lingo/xtras/d/directsound.cpp
+index 24f6d50..9e621d1 100644
+--- a/engines/director/lingo/xtras/d/directsound.cpp
++++ b/engines/director/lingo/xtras/d/directsound.cpp
+@@ -245,21 +245,24 @@ static int parseId(Common::String id) {
+ 	return atoi(&id.c_str()[11]);
+ }
+ 
++static DirectsoundXtraObject::DXSound *getSound() {
++	DirectsoundXtraObject *me = (DirectsoundXtraObject *)g_lingo->_globalvars[DirectsoundXtra::xlibName].u.obj;
++	int id = parseId(g_lingo->pop().asString());
++	if (id < 0 || (uint)id >= me->_sounds.size() || me->_sounds[id].free)
++		return nullptr;
++	return &me->_sounds[id];
++}
++
+ void DirectsoundXtra::m_dsDelSound(int nargs) {
+ 	ARGNUMCHECK(1);
+ 
+-	DirectsoundXtraObject *me = (DirectsoundXtraObject *)g_lingo->_globalvars[xlibName].u.obj;
+-	int id = parseId(g_lingo->pop().asString());
+-
+-	if (id == -1)
++	auto *sample = getSound();
++	if (!sample)
+ 		return;
+ 
+ 	DirectorSound *sound = g_director->getCurrentWindow()->getSoundManager();
+-
+-	if (me->_sounds[id].channel != -1)
+-		sound->stopSound(me->_sounds[id].channel);
+-
+-	me->_sounds[id].free = true;
++	sound->stopSound(sample->channel);
++	sample->free = true;
+ }
+ 
+ XOBJSTUB(DirectsoundXtra::m_dsDupSound, 0)
+@@ -267,19 +270,24 @@ XOBJSTUB(DirectsoundXtra::m_dsDupSound, 0)
+ void DirectsoundXtra::m_dsPlay(int nargs) {
+ 	ARGNUMCHECK(1);
+ 
+-	DirectsoundXtraObject *me = (DirectsoundXtraObject *)g_lingo->_globalvars[xlibName].u.obj;
+-	int id = parseId(g_lingo->pop().asString());
+-
+-	if (id == -1)
++	auto *sample = getSound();
++	if (!sample)
+ 		return;
+ 
+ 	DirectorSound *sound = g_director->getCurrentWindow()->getSoundManager();
++	sound->playFile(sample->fname, sample->channel);
++	if (sample->loop)
++		sound->setFileLooping(sample->channel, true);
++}
+ 
+-	if (me->_sounds[id].channel != -1)
+-		sound->playFile(me->_sounds[id].fname, me->_sounds[id].channel);
++void DirectsoundXtra::m_dsStop(int nargs) {
++	ARGNUMCHECK(1);
++
++	auto *sample = getSound();
++	if (sample)
++		g_director->getCurrentWindow()->getSoundManager()->stopSound(sample->channel);
+ }
+ 
+-XOBJSTUB(DirectsoundXtra::m_dsStop, 0)
+ XOBJSTUB(DirectsoundXtra::m_dsGetSize, 0)
+ XOBJSTUB(DirectsoundXtra::m_dsGetFreq, 0)
+ XOBJSTUB(DirectsoundXtra::m_dsSetFreq, 0)
+@@ -308,38 +316,31 @@ XOBJSTUB(DirectsoundXtra::m_dsGetPan, 0)
+ XOBJSTUB(DirectsoundXtra::m_dsSetPan, 0)
+ XOBJSTUB(DirectsoundXtra::m_dsGetPosition, 0)
+ XOBJSTUB(DirectsoundXtra::m_dsSetPosition, 0)
+-XOBJSTUB(DirectsoundXtra::m_dsGetLoop, 0)
++void DirectsoundXtra::m_dsGetLoop(int nargs) {
++	ARGNUMCHECK(1);
++
++	auto *sample = getSound();
++	g_lingo->push(sample && sample->loop ? 1 : 0);
++}
+ 
+ void DirectsoundXtra::m_dsSetLoop(int nargs) {
+ 	ARGNUMCHECK(2);
+ 
+-	int loops = g_lingo->pop().asInt();
+-	int id = parseId(g_lingo->pop().asString());
+-
+-	if (id == -1)
++	bool loop = g_lingo->pop().asInt() != 0;
++	auto *sample = getSound();
++	if (!sample)
+ 		return;
+ 
+-	if (loops > 1)
+-		warning("STUB: DirectsoundXtra::m_dsSetLoop(\"DSoundXtra:%d\", %d)", id, loops);
++	sample->loop = loop;
++	g_director->getCurrentWindow()->getSoundManager()->setFileLooping(sample->channel, loop);
+ }
+ 
+ void DirectsoundXtra::m_dsIsPlaying(int nargs) {
+ 	ARGNUMCHECK(1);
+ 
+-	DirectsoundXtraObject *me = (DirectsoundXtraObject *)g_lingo->_globalvars[xlibName].u.obj;
+-	int id = parseId(g_lingo->pop().asString());
+-
+-	if (id == -1) {
+-		g_lingo->push(0);
+-		return;
+-	}
+-
++	auto *sample = getSound();
+ 	DirectorSound *sound = g_director->getCurrentWindow()->getSoundManager();
+-
+-	if (me->_sounds[id].channel != -1)
+-		g_lingo->push(sound->isChannelActive(me->_sounds[id].channel) ? 1 : 0);
+-	else
+-		g_lingo->push(0);
++	g_lingo->push(sample && sound->isChannelActive(sample->channel) ? 1 : 0);
+ }
+ 
+ XOBJSTUB(DirectsoundXtra::m_dsGetCaps, 0)
+diff --git a/engines/director/sound.cpp b/engines/director/sound.cpp
+index 4767258..68126d5 100644
+--- a/engines/director/sound.cpp
++++ b/engines/director/sound.cpp
+@@ -98,6 +98,11 @@ void DirectorSound::playFile(Common::String filename, int soundChannel) {
+ 	_channels[soundChannel]->fromLastMovie = false;
+ }
+ 
++void DirectorSound::setFileLooping(int soundChannel, bool enabled) {
++	if (_channels.contains(soundChannel))
++		_mixer->setChannelLooping(_channels[soundChannel]->handle, enabled);
++}
++
+ void DirectorSound::playMCI(Audio::AudioStream &stream, uint32 from, uint32 to) {
+ 	Audio::SeekableAudioStream *seekStream = dynamic_cast<Audio::SeekableAudioStream *>(&stream);
+ 	Audio::SubSeekableAudioStream *subSeekStream = new Audio::SubSeekableAudioStream(seekStream, Audio::Timestamp(from, seekStream->getRate()), Audio::Timestamp(to, seekStream->getRate()));
+diff --git a/engines/director/sound.h b/engines/director/sound.h
+index 6c89516..53f2cb2 100644
+--- a/engines/director/sound.h
++++ b/engines/director/sound.h
+@@ -189,6 +189,7 @@ public:
+ 
+ 	SoundChannel *getChannel(int soundChannel);
+ 	void playFile(Common::String filename, int soundChannel);
++	void setFileLooping(int soundChannel, bool enabled);
+ 	void playMCI(Audio::AudioStream &stream, uint32 from, uint32 to);
+ 	void playStream(Audio::AudioStream &stream, int soundChannel);
+ 	void playSound(SoundID soundId, int soundChannel, bool forPuppet = false);

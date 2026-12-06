@@ -45,6 +45,7 @@ git apply /percorso/scummvm-safecracker/patches/0003-director-fileio-save-errors
 git apply /percorso/scummvm-safecracker/patches/0004-director-qtvr-link-result.patch
 git apply /percorso/scummvm-safecracker/patches/0005-director-video-scale-default.patch
 git apply /percorso/scummvm-safecracker/patches/0006-director-empty-script-context.patch
+git apply /percorso/scummvm-safecracker/patches/0007-director-directsound-looping.patch
 ```
 
 Copia `engines/safecracker` dal repository nella cartella `engines` del checkout ScummVM. Compila entrambi i motori come statici.
@@ -59,6 +60,10 @@ La build Windows x64 di verifica include Director, SDL2, PNG e zlib. Per gli alt
 Esegui `tests\run-fileio-smoke.ps1 -ScummVM <percorso-scummvm.exe>` con una build che includa Director e la patch 0003. Se i dati del tema sono in un'altra cartella, passa `-ExtraPath <cartella>`. Il test usa una directory temporanea isolata con soli dati sintetici e verifica annullamento, scrittura e rilettura e destinazione non scrivibile.
 
 Il test dei contesti di script usa due filmati sintetici. Esegui `py -3 tests/run-lctx-smoke.py <percorso-scummvm.exe>` con Director e la patch 0006. Se necessario, aggiungi `--extrapath <cartella>` per i dati di supporto. Con `--cd "D:\Giochi scumm\SC"` la prova carica anche il pannello originale dal CD e verifica il collegamento al cast principale. ScummVM avvia e chiude le prove automaticamente.
+
+### Test DirectSound
+
+Esegui `py -3 tests/run-directsound-smoke.py <percorso-scummvm.exe>` con Director, SDL e la patch 0007. Puoi passare `--extrapath <cartella>` per i dati di supporto. La prova genera un breve WAV sintetico e controlla la durata della riproduzione, l'attivazione e la disattivazione della ripetizione, lo stop e il riuso del canale.
 
 ## Riferimenti
 

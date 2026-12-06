@@ -1,0 +1,41 @@
+on waitTicks duration
+  set deadline to the ticks + duration
+  repeat while the ticks < deadline
+  end repeat
+end
+
+set the scummvmVersion to 500
+openXLib("Dsound_r")
+scummvmAssertEqual(dsOpen(), 1)
+
+set sampleID to dsNewSound("pulse.wav", 0)
+dsPlay(sampleID)
+scummvmAssertEqual(dsIsPlaying(sampleID), 1)
+dsSetLoop(sampleID, 1)
+waitTicks(45)
+scummvmAssertEqual(dsIsPlaying(sampleID), 1)
+scummvmAssertEqual(dsGetLoop(sampleID), 1)
+
+dsSetLoop(sampleID, 0)
+waitTicks(45)
+scummvmAssertEqual(dsIsPlaying(sampleID), 0)
+scummvmAssertEqual(dsGetLoop(sampleID), 0)
+
+dsSetLoop(sampleID, 1)
+dsPlay(sampleID)
+waitTicks(45)
+scummvmAssertEqual(dsIsPlaying(sampleID), 1)
+dsStop(sampleID)
+scummvmAssertEqual(dsIsPlaying(sampleID), 0)
+
+dsPlay(sampleID)
+dsDelSound(sampleID)
+scummvmAssertEqual(dsIsPlaying(sampleID), 0)
+set replacementID to dsNewSound("pulse.wav", 0)
+scummvmAssertEqual(replacementID, sampleID)
+scummvmAssertEqual(dsGetLoop(replacementID), 0)
+dsPlay(replacementID)
+waitTicks(45)
+scummvmAssertEqual(dsIsPlaying(replacementID), 0)
+dsDelSound(replacementID)
+put "SAFECRACKER_DIRECTSOUND_SMOKE_DONE"
