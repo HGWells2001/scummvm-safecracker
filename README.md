@@ -51,6 +51,10 @@ Copia `engines/safecracker` dal repository nella cartella `engines` del checkout
 
 La build Windows x64 di verifica include Director, SDL2, PNG e zlib. Per gli altri requisiti consulta le [istruzioni di compilazione di ScummVM](https://wiki.scummvm.org/index.php/Compiling_ScummVM).
 
+### Test FileIO su Windows
+
+Esegui `tests\run-fileio-smoke.ps1 -ScummVM <percorso-scummvm.exe>` con una build che includa Director e la patch 0003. Se i dati del tema sono in un'altra cartella, passa `-ExtraPath <cartella>`. Il test usa una directory temporanea isolata con soli dati sintetici e verifica annullamento, scrittura e rilettura e destinazione non scrivibile.
+
 ## Riferimenti
 
 - [Tabella di rilevamento Director](https://github.com/scummvm/scummvm/blob/master/engines/director/detection_tables.h)

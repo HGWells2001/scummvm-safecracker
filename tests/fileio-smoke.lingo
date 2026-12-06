@@ -1,0 +1,31 @@
+-- Run in directortest with an isolated save path containing the directory
+-- directortest-fileio-blocked.txt to force openForSaving() to fail.
+set the scummvmVersion to 500
+openXLib("FileIO")
+scummvmAssert(objectp(FileIO))
+
+-- An empty selection is the value returned by a dismissed save dialog.
+FileIO(mCreateFile, EMPTY)
+scummvmAssertEqual(FileIO(mStatus), -43)
+
+set saveName to "fileio-smoke"
+FileIO(mCreateFile, saveName)
+scummvmAssertEqual(FileIO(mStatus), 0)
+FileIO(mOpenFile, saveName, 2)
+scummvmAssertEqual(FileIO(mStatus), 0)
+FileIO(mWriteString, "director fileio round trip")
+FileIO(mCloseFile)
+scummvmAssertEqual(FileIO(mStatus), 0)
+
+FileIO(mOpenFile, saveName, 1)
+scummvmAssertEqual(FileIO(mStatus), 0)
+scummvmAssertEqual(FileIO(mReadFile), "director fileio round trip")
+FileIO(mCloseFile)
+
+FileIO(mOpenFile, "fileio-blocked", 2)
+scummvmAssertEqual(FileIO(mStatus), 0)
+FileIO(mWriteString, "blocked by a directory")
+FileIO(mCloseFile)
+scummvmAssertEqual(FileIO(mStatus), -36)
+
+put "SAFECRACKER_FILEIO_SMOKE_DONE"
