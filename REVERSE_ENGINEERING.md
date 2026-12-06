@@ -13,3 +13,5 @@ Il modulo Safecracker monta i membri VISE come archivio di ScummVM e delega l'es
 Le patch esistenti gestiscono `updateLock` e il seek dei video in pausa. La documentazione precedente descrive sei fotogrammi QuickTime per anello, con incrementi di cinque unità Lingo `movieTime`. Il seek esatto evita di ricadere nel fotogramma precedente e il canale in pausa conserva il tempo richiesto dallo script.
 
 Restano da ricostruire il grafo degli eventi, le variabili persistenti, le dipendenze fra enigmi e i percorsi di salvataggio. I nomi delle directory e dei file multimediali, da soli, non stabiliscono questi comportamenti.
+
+Nel test dal CD, Director ha segnalato lo Xtra `svcoi` come non implementato, diversi parent script come non gestiti e un tentativo fallito di aprire `B:\MEDIA\SOUNDS\nullSound`. L'introduzione, il menu e il sollevamento della cornetta sono comunque osservati. Serve identificare gli handler chiamanti prima di attribuire a questi avvisi un problema di progressione.

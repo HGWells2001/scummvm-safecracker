@@ -1,7 +1,7 @@
 # Ripresa
 
-Il checkpoint di partenza verificato su `origin/main` è `69cbad17bd23a1f9c9518625240fb641298e06a9`. Il commit che introduce questo documento aggiunge l'audit iniziale e i test VISE. Verificare che il checkout e il ramo remoto contengano il checkpoint più recente prima di proseguire.
+Il checkpoint di audit e test VISE è stato verificato su `origin/main` come `60fcd1afa7501f22a39a89ce5c5b3ff7cfa572f0`. Questa revisione di ripresa aggiunge le osservazioni della prova interattiva.
 
 Il rilevamento e l'introduzione dal CD funzionano nella build portatile Windows. Il test di estrazione VISE sul CD e i quattro casi sintetici sono passati. La verifica end-to-end rimane aperta.
 
-Alla ripresa, avviare dal CD con un percorso di test separato, raggiungere il lucchetto dal menu e registrare il comportamento dei tre anelli, il rientro nella scena e il risultato del salvataggio.
+Alla ripresa, partire dalla cabina telefonica con un percorso di test isolato. Si è verificato il sollevamento della cornetta dal corpo del telefono, con il menu interno accessibile. Tracciare il termine del messaggio e la transizione verso la strada. Verificare il salvataggio fuori dalla cabina e raggiungere il cancello per provare gli anelli e il rientro nella scena.
