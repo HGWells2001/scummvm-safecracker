@@ -35,3 +35,9 @@ I tre file `PADLOCK1.MOV`, `PADLOCK2.MOV` e `PADLOCK3.MOV` contengono ciascuno s
 Nel test Windows con tracciamento, il clic in coordinate Director (410, 227) colpiva lo sprite 13. Il clic successivo ha osservato `movieTime` aggiornato da 0 a 5. La sua area risultava larga 378 pixel invece di 58 e il fotogramma era allargato fino ai controlli a destra. Il costruttore Director 4/5 leggeva i parametri del video senza inizializzare `_scaleX` e `_scaleY`, che determinano le dimensioni iniziali del cast. La patch 0005 imposta entrambi al 100%, come l'altro costruttore.
 
 Ripetendo il percorso su Windows con la patch, l'area dello sprite 13 è risultata 58 × 28. Cinque clic per anello dalla posizione iniziale hanno allineato i simboli musicali, attivato il filmato di apertura e mostrato il cancello aperto senza il fotogramma allargato.
+
+## Contesti Lingo vuoti
+
+Il clic sul pannello a sinistra della porta ha interrotto la partita con `RIFXArchive::getResource(): Archive does not contain 'Lnam' 0`. La tabella `KEY*` di `PANEL.DXR` associa il contesto 153 al filmato. Il contesto è lungo 528 byte e fa riferimento alla tabella nomi 157. L'archivio del filmato principale contiene invece sei risorse `Lctx` di lunghezza zero referenziate da altrettanti cast.
+
+La build precedente riproduce `Lnam 0` in un filmato sintetico con un contesto vuoto collegato tramite `KEY*`. La patch 0006 evita la lettura dell'intestazione quando la lunghezza è zero. Con la patch il test raggiunge il caricamento dello score e verifica, in un secondo filmato, che un contesto presente carichi ancora la sua tabella nomi. Resta da stabilire quale contesto venga letto nel passaggio al pannello durante una partita normale.
