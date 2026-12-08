@@ -2,8 +2,8 @@
 
 | Enigma | Posizione e stato iniziale | Controlli | Risultato atteso | Evidenza | Aperto |
 |---|---|---|---|---|---|
-| Lucchetto del cancello | Cancello iniziale, chiuso | Clic sui tre anelli | Rotazione per clic e apertura quando i tre simboli musicali sono allineati | Build Windows con patch 0005, nuova partita dal CD. I tre anelli ruotano, il filmato di apertura si avvia e il cancello resta visibilmente aperto al termine. Prima di risolverlo, Back e rientro riportano gli anelli ai simboli iniziali | Verificare lo stato aperto dopo rientro e caricamento |
-| Tastierino della villa | A sinistra della porta d'ingresso, porta chiusa | Pannello numerico | Il codice della telefonata sblocca l'ingresso | Pannello raggiunto dal CD dopo il cancello. Le patch 0006 e 0009 permettono alla prova isolata di caricare `MAIN_ENG.CXT` e mantenere il fotogramma del tastierino | Verificare codice, sblocco e accesso alla reception durante una partita |
+| Lucchetto del cancello | Cancello iniziale, chiuso | Clic sui tre anelli | Rotazione per clic e apertura quando i tre simboli musicali sono allineati | I tre anelli ruotano e il filmato di apertura lascia visibile il cancello aperto. Prima della soluzione, Back e rientro riportano gli anelli ai simboli iniziali. Con la patch 0013, Save scrive il nodo 21 e Restore ritorna oltre il cancello consentendo di raggiungere la fontana | Verificare il ritorno al cancello dall’esterno dopo la soluzione |
+| Tastierino della villa | A sinistra della porta d'ingresso, porta chiusa | Pannello numerico | Il codice della telefonata sblocca l'ingresso | Partita dal CD con le patch fino alla 0013. Il pannello resta interattivo, rifiuta il codice incompleto, accetta la combinazione originale e sblocca il portone. L’ingresso porta alla reception `R01` | Verificare la telefonata che fornisce il codice e il ritorno sul portone dopo il caricamento |
 
 ## Filmati da associare agli enigmi
 
