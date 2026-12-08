@@ -1,0 +1,51 @@
+diff --git a/engines/director/lingo/xlibs/f/fileio.cpp b/engines/director/lingo/xlibs/f/fileio.cpp
+index 66b8f95..795d613 100644
+--- a/engines/director/lingo/xlibs/f/fileio.cpp
++++ b/engines/director/lingo/xlibs/f/fileio.cpp
+@@ -459,6 +459,32 @@ XOBJSTUB(FileIO::m_setFilterMask, 0)
+ void FileIO::m_readChar(int nargs) {
+ 	FileObject *me = static_cast<FileObject *>(g_lingo->_state->me.u.obj);
+ 
++	// The Windows FileIO Xtra returns a string and reports EOF through
++	// status(), despite its method description saying it returns a number.
++	// Handle the Windows single-byte code pages here.
++	Common::CodePage encoding = g_director->getPlatformEncoding();
++	if (me->getObjType() == kXtraObj && g_director->getPlatform() == Common::kPlatformWindows &&
++			encoding >= Common::kWindows1250 && encoding <= Common::kWindows1257) {
++		if (!me->_inStream) {
++			me->_lastError = me->_outStream ? kErrorWriteOnly : kErrorFileNotOpen;
++			g_lingo->pushVoid();
++			return;
++		}
++
++		char ch = me->_inStream->readByte();
++		Common::String result;
++		if (me->_inStream->err()) {
++			me->_lastError = kErrorIO;
++		} else if (me->_inStream->eos()) {
++			me->_lastError = kErrorEOF;
++		} else {
++			me->_lastError = kErrorNone;
++			result = Common::U32String(Common::String(ch), encoding).encode(Common::kUtf8);
++		}
++		g_lingo->push(result);
++		return;
++	}
++
+ 	if (!me->_inStream || me->_inStream->eos() || me->_inStream->err()) {
+ 		g_lingo->push(Datum(kErrorEOF));
+ 		return;
+diff --git a/engines/director/lingo/xlibs/f/fileio.h b/engines/director/lingo/xlibs/f/fileio.h
+index 056f530..2e62a5c 100644
+--- a/engines/director/lingo/xlibs/f/fileio.h
++++ b/engines/director/lingo/xlibs/f/fileio.h
+@@ -48,7 +48,8 @@ enum FileIOError {
+ 	kErrorNoSuchDrive = -56,
+ 	kErrorReadOnly = -61, // undocumented
+ 	kErrorNoDiskInDrive = -65,
+-	kErrorDirectoryNotFound = -120
++	kErrorDirectoryNotFound = -120,
++	kErrorWriteOnly = -124
+ };
+ 
+ class FileObject : public Object<FileObject> {

@@ -22,6 +22,8 @@ scummvmAssertEqual(FileIO(mStatus), 0)
 FileIO(mOpenFile, saveName, 1)
 scummvmAssertEqual(FileIO(mStatus), 0)
 scummvmAssertEqual(FileIO(mReadFile), "director fileio round trip")
+scummvmAssertEqual(FileIO(mSetPosition, 0), 0)
+scummvmAssertEqual(FileIO(mReadChar), charToNum("d"))
 FileIO(mCloseFile)
 
 FileIO(mOpenFile, "fileio-blocked", 2)
