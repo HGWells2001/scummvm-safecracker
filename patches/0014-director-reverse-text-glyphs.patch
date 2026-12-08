@@ -1,0 +1,13 @@
+diff --git a/engines/director/graphics.cpp b/engines/director/graphics.cpp
+--- a/engines/director/graphics.cpp
++++ b/engines/director/graphics.cpp
+@@ -458,6 +458,9 @@
+ 			} else {
+ 				*dst = (src == p->backColor) ? *dst : src;
+ 			}
++		} else if (p->sprite == kTextSprite && p->srfMask) {
++			// The glyph mask already selected the pixels. Invert their RGB channels.
++			*dst ^= p->colorWhite ^ p->colorBlack;
+ 		} else {
+ 			// In 32-bit mode, this is the opposite??
+ 			*dst ^= ~(src);
