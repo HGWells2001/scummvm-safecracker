@@ -4,7 +4,7 @@
 
 La patch 0016 è verificata su `origin/main` al commit `58ea14dd7aa7b6fcf91cef39667236ff986c1c9f`. In `work\sccompile\darwin-solved-20261208-114338`, il file `safecracker-Untitled game.txtg.txtr.txtb.txtd.txts.txt` contiene la partita salvata dal menu a `R01`, nodo 9, con il 6%, sei voci d’inventario e le casseforti Blue Safe e Darwin risolte. La copia nella directory `work\sccompile\darwin-restore-20261208-114801` ha lo stesso SHA-256. I salvataggi restano in locale.
 
-Avviare `work\sccompile\scummvm-rich-text-alpha.exe` con le DLL di `D:\22\_SCUMMVM_PORTATILE` nel `PATH` e usare la directory di prova `darwin-restore-20261208-114801` per i salvataggi. Selezionare Restore dal menu principale. La build strumentata `work\sccompile\scummvm-restore-rte-alpha.exe` verifica il caricamento, il trascinamento e il cartello leggibile per Darwin già risolto. La cattura di confronto resta in locale in `work\sccompile\darwin-rte-alpha-hgpuapr9\darwin-cracked.png`. Provare le chiavi su `FILE2` e `STRONGBX`.
+Avviare `work\sccompile\scummvm-clickon.exe` con le DLL di `D:\22\_SCUMMVM_PORTATILE` nel `PATH` e usare la directory di prova `darwin-restore-20261208-114801` per i salvataggi. Selezionare Restore dal menu principale. Con `work\sccompile\scummvm-sweeper-probe.exe`, la regressione `--check-panorama` verifica il trascinamento e il cartello per Darwin già risolto. La regressione `--check-sweeper` verifica il percorso dal nodo 9 fino alla prima casella scoperta. Il comando è nel README. Proseguire con bandierine e vittoria oppure provare le chiavi su `FILE2` e `STRONGBX`, la cui analisi è verificata su `origin/main` al commit `a68198a292f01ac70add511faff523b6cb9b97bf`.
 
 ## Prove precedenti
 

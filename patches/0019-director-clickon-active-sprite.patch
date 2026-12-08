@@ -1,0 +1,22 @@
+diff --git a/engines/director/lingo/lingo-events.cpp b/engines/director/lingo/lingo-events.cpp
+index f58d776..77771b7 100644
+--- a/engines/director/lingo/lingo-events.cpp
++++ b/engines/director/lingo/lingo-events.cpp
+@@ -140,11 +140,12 @@ void Movie::resolveScriptEvent(LingoEvent &event) {
+ 			eventHandlerSourceType2str(event.eventHandlerSourceType), event.mousePos.x, event.mousePos.y, spriteId);
+ 
+ 		if (event.event == kEventMouseDown || event.event == kEventRightMouseDown) {
+-			_lastClickedSpriteId = spriteId; // the clickOn
+-		} else 	if (event.event == kEventMouseUp || event.event == kEventRightMouseUp) {
+-			// Do not override when clicked on Score
+-			if (spriteId)
+-				_lastClickedSpriteId = spriteId;
++			// clickOn includes active sprites with scripts that have no mouse handler.
++			_lastClickedSpriteId = _score->getActiveSpriteIDFromPos(event.mousePos);
++		} else if (event.event == kEventMouseUp || event.event == kEventRightMouseUp) {
++			const uint16 activeSprite = _score->getActiveSpriteIDFromPos(event.mousePos);
++			if (activeSprite)
++				_lastClickedSpriteId = activeSprite;
+ 		}
+ 
+ 	}

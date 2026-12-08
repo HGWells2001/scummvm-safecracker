@@ -57,6 +57,7 @@ git apply /percorso/scummvm-safecracker/patches/0015-director-line-position.patc
 git apply /percorso/scummvm-safecracker/patches/0016-director-external-cast-text.patch
 git apply /percorso/scummvm-safecracker/patches/0017-director-qtvr-movie-lifetime.patch
 git apply /percorso/scummvm-safecracker/patches/0018-director-rich-text-alpha.patch
+git apply /percorso/scummvm-safecracker/patches/0019-director-clickon-active-sprite.patch
 ```
 
 Copia `engines/safecracker` dal repository nella cartella `engines` del checkout ScummVM. Compila entrambi i motori come statici.
@@ -87,6 +88,8 @@ Esegui `py -3 -B tests/run-qtvr-lifetime-smoke.py <percorso-scummvm.exe> --cd "D
 Per la build di prova applica anche `tests/restore-probe.patch`. Esegui `py -3 -B tests/run-restore-probe.py <percorso-scummvm.exe> --cd "D:\Giochi scumm\SC" --extrapath <cartella-supporto> --save <salvataggio-post-Darwin>` con il salvataggio locale a `R01`, nodo 9, dopo aver raccolto tutte e tre le ricompense. La prova attende il menu originale, invia il clic su Restore e seleziona dalla finestra di dialogo una copia temporanea del salvataggio. Verifica nodo, orientamento, orario, inventario e casseforti risolte, poi termina la sessione di prova.
 
 Con `--check-panorama` la verifica prosegue con un trascinamento e un clic su Darwin. Controlla che la visuale ruoti e che la patch 0018 disegni i glifi del cartello lasciando visibile lo sfondo originale. La cattura dello stage viene salvata nella directory temporanea della prova.
+
+Con `--check-sweeper` la verifica segue gli hotspot originali della reception fino al computer, lo avvia, seleziona New Game e clicca sulla griglia. Controlla che il primo clic scopra la casella e inizializzi dieci mine.
 
 ## Riferimenti
 

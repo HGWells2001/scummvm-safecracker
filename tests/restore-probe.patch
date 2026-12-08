@@ -1,5 +1,5 @@
 diff --git a/engines/director/lingo/xtras/q/qtvrxtra.cpp b/engines/director/lingo/xtras/q/qtvrxtra.cpp
-index 6e36464..5665eb2 100644
+index 6e36464..1d0a357 100644
 --- a/engines/director/lingo/xtras/q/qtvrxtra.cpp
 +++ b/engines/director/lingo/xtras/q/qtvrxtra.cpp
 @@ -19,6 +19,8 @@
@@ -20,10 +20,84 @@ index 6e36464..5665eb2 100644
  const char *const QtvrxtraXtra::xlibName = "QTVRXtra";
  const XlibFileDesc QtvrxtraXtra::fileNames[] = {
  	{ "qtvrxtra",	nullptr },
-@@ -571,6 +575,50 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
+@@ -571,6 +575,124 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
  		return;
  	}
  
++	static int sweepRouteStep = 0;
++	static int sweepRotations = 0;
++	static int observedSweepNode = -1;
++	static const int nodes[] = {9, 8, 7, 5, 6};
++	static const int hotspots[] = {122, 31, 243, 241, 177};
++	if (getenv("SAFECRACKER_SWEEPER_PROBE") && me->_video->getQTVRType() == Common::QuickTimeParser::QTVRType::PANORAMA &&
++			observedSweepNode != me->_video->getCurrentNodeID()) {
++		observedSweepNode = me->_video->getCurrentNodeID();
++		warning("SWEEPER_PROBE observes node=%d step=%d", observedSweepNode, sweepRouteStep);
++	}
++	if (getenv("SAFECRACKER_SWEEPER_PROBE") && sweepRouteStep < 5 &&
++			me->_video->getQTVRType() == Common::QuickTimeParser::QTVRType::PANORAMA &&
++			me->_video->getCurrentNodeID() == nodes[sweepRouteStep]) {
++		const int target = hotspots[sweepRouteStep];
++		Common::Point point(pos);
++		bool found = false;
++		int chosen = target;
++		for (int y = 16; y < me->_rect.height() - 16 && !found; y += 4) {
++			for (int x = 16; x < me->_rect.width() - 16; x += 4) {
++				me->_video->handleMouseMove(x, y);
++				const int id = me->_video->getRolloverHotspotID();
++				if (id == target || (sweepRouteStep == 0 && (id == 146 || id == 200 || id == 44)) ||
++						(sweepRouteStep == 1 && id == 108) || (sweepRouteStep == 2 && id == 248) ||
++						(sweepRouteStep == 3 && (id == 49 || id == 201))) {
++					point = Common::Point(x + me->_rect.left, y + me->_rect.top);
++					chosen = id;
++					found = true;
++					break;
++				}
++			}
++		}
++		const int drag = 160;
++		if (!found && sweepRotations < 28) {
++			for (int y = 48; y < me->_rect.height() - 48 && !found; y += 12) {
++				for (int x = 24; x < me->_rect.width() - drag - 24; x += 8) {
++					me->_video->handleMouseMove(x, y);
++					const auto *spot = me->_video->getRolloverHotspot();
++					if (spot && spot->type != MKTAG('l', 'i', 'n', 'k'))
++						continue;
++					point = Common::Point(x + me->_rect.left, y + me->_rect.top);
++					found = true;
++					break;
++				}
++			}
++			if (found) {
++				Common::Event e;
++				e.mouse = point;
++				e.type = Common::EVENT_MOUSEMOVE;
++				g_system->getEventManager()->pushEvent(e);
++				e.type = Common::EVENT_LBUTTONDOWN;
++				g_system->getEventManager()->pushEvent(e);
++				e.mouse.x += drag;
++				e.type = Common::EVENT_MOUSEMOVE;
++				g_system->getEventManager()->pushEvent(e);
++				e.type = Common::EVENT_LBUTTONUP;
++				g_system->getEventManager()->pushEvent(e);
++				++sweepRotations;
++				warning("SWEEPER_PROBE rotate node=%d target=%d pan=%.3f", nodes[sweepRouteStep], target, me->_video->getPanAngle());
++			}
++		} else if (found) {
++			Common::Event e;
++			e.mouse = point;
++			e.type = Common::EVENT_MOUSEMOVE;
++			g_system->getEventManager()->pushEvent(e);
++			e.type = Common::EVENT_LBUTTONDOWN;
++			g_system->getEventManager()->pushEvent(e);
++			e.type = Common::EVENT_LBUTTONUP;
++			g_system->getEventManager()->pushEvent(e);
++			warning("SWEEPER_PROBE click node=%d hotspot=%d point=%d,%d", nodes[sweepRouteStep], chosen, point.x, point.y);
++			++sweepRouteStep;
++			sweepRotations = 0;
++		}
++	}
++
 +	static int probePhase = 0;
 +	if (getenv("SAFECRACKER_PANORAMA_PROBE") && probePhase < 2 &&
 +			me->_video->getQTVRType() == Common::QuickTimeParser::QTVRType::PANORAMA &&
@@ -72,7 +146,7 @@ index 6e36464..5665eb2 100644
  	me->_exitMouseOver = false;
  
 diff --git a/engines/director/score.cpp b/engines/director/score.cpp
-index f54b01f..2b66633 100644
+index f54b01f..326cd40 100644
 --- a/engines/director/score.cpp
 +++ b/engines/director/score.cpp
 @@ -38,6 +38,7 @@
@@ -97,10 +171,80 @@ index f54b01f..2b66633 100644
  #include "director/palette-fade.h"
  
  Score::Score(Movie *movie, bool haveInteractivity) {
-@@ -355,6 +359,74 @@ void Score::step() {
+@@ -355,6 +359,144 @@ void Score::step() {
  
  	update();
  
++	if (getenv("SAFECRACKER_SWEEPER_PROBE") &&
++			_movie->getArchive()->getPathName().baseName().equalsIgnoreCase("SWEEPER.DXR")) {
++		static bool consoleStarted = false;
++		if (!consoleStarted && _curFrameNumber == 3 && !_lingo->_globalvars.contains("gGameHorizOrigo")) {
++			for (Channel *channel : _channels) {
++				if (!channel || !channel->_sprite || !channel->_sprite->_cast || channel->_sprite->_castId.member != 60)
++					continue;
++				const Common::Rect bounds = channel->getBbox();
++				if (bounds.isEmpty())
++					continue;
++				Common::Event e;
++				e.mouse = Common::Point((bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2);
++				e.type = Common::EVENT_MOUSEMOVE;
++				g_system->getEventManager()->pushEvent(e);
++				e.type = Common::EVENT_LBUTTONDOWN;
++				g_system->getEventManager()->pushEvent(e);
++				e.type = Common::EVENT_LBUTTONUP;
++				g_system->getEventManager()->pushEvent(e);
++				consoleStarted = true;
++				warning("SWEEPER_PROBE computer input frame=%u point=%d,%d", _curFrameNumber, e.mouse.x, e.mouse.y);
++				break;
++			}
++		}
++		static int sweepBoardPhase = 0;
++		if (_lingo->_globalvars.contains("gGameHorizOrigo") && sweepBoardPhase < 3) {
++			Common::Point click;
++			bool sendClick = false;
++			if (sweepBoardPhase == 0) {
++				for (Channel *channel : _channels) {
++					if (!channel || !channel->_sprite || !channel->_sprite->_cast)
++						continue;
++					const CastMemberID id = channel->_sprite->_castId;
++					if (id.member != 41 && id.member != 43)
++						continue;
++					const Common::Rect bounds = channel->getBbox();
++					if (!bounds.isEmpty()) {
++						click = Common::Point((bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2);
++						sendClick = true;
++						warning("SWEEPER_PROBE new game button=%s", id.asString().c_str());
++						break;
++					}
++				}
++			} else if (_curFrameNumber == 6 && _lingo->_globalvars["gGameOver"].asInt() == 0) {
++				const int x = _lingo->_globalvars["gGameHorizOrigo"].asInt();
++				const int y = _lingo->_globalvars["gGameVertOrigo"].asInt();
++				click = Common::Point(x + 8, y + 8);
++				sendClick = sweepBoardPhase == 1;
++				if (sendClick)
++					warning("SWEEPER_PROBE board target active=%d mouse=%d bbox=%s", getActiveSpriteIDFromPos(click), getMouseSpriteIDFromPos(click), _channels[2]->getBbox().toString().c_str());
++			}
++			if (sendClick) {
++				Common::Event event;
++				event.mouse = click;
++				event.type = Common::EVENT_MOUSEMOVE;
++				g_system->getEventManager()->pushEvent(event);
++				event.type = Common::EVENT_LBUTTONDOWN;
++				g_system->getEventManager()->pushEvent(event);
++				event.type = Common::EVENT_LBUTTONUP;
++				g_system->getEventManager()->pushEvent(event);
++				++sweepBoardPhase;
++				warning("SWEEPER_PROBE board phase=%d point=%d,%d", sweepBoardPhase, click.x, click.y);
++			}
++			if (sweepBoardPhase == 2 && _lingo->_globalvars["gFirstClick"].asInt() == 0) {
++				warning("SWEEPER_PROBE first reveal state mines=%d gameOver=%d", _lingo->_globalvars["gNumMines"].asInt(), _lingo->_globalvars["gGameOver"].asInt());
++				screenShot();
++				_playState = kPlayStopped;
++			}
++		}
++	}
++
 +	static bool restoreClicked = false;
 +	static bool restoreObserved = false;
 +	static float initialPan = 0.0f;
@@ -142,7 +286,7 @@ index f54b01f..2b66633 100644
 +			for (const char *name : {"gGoToRoomList", "gGameTime", "gPercentDone", "gInventoryList", "gCrackedList"})
 +				warning("RESTORE_PROBE %s=%s", name, _lingo->_globalvars[name].asString().c_str());
 +			initialPan = video->getPanAngle();
-+			if (getenv("SAFECRACKER_PANORAMA_PROBE")) {
++			if (getenv("SAFECRACKER_PANORAMA_PROBE") || getenv("SAFECRACKER_SWEEPER_PROBE")) {
 +				Common::Event move;
 +				move.type = Common::EVENT_MOUSEMOVE;
 +				move.mouse = Common::Point(320, 175);

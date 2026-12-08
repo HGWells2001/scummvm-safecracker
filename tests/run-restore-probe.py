@@ -20,7 +20,9 @@ def main():
     parser.add_argument("--cd", required=True, type=Path)
     parser.add_argument("--extrapath", required=True, type=Path)
     parser.add_argument("--save", required=True, type=Path)
-    parser.add_argument("--check-panorama", action="store_true", help="also drag the view and click Darwin")
+    followup = parser.add_mutually_exclusive_group()
+    followup.add_argument("--check-panorama", action="store_true", help="also drag the view and click Darwin")
+    followup.add_argument("--check-sweeper", action="store_true", help="also walk to the computer and start Sweeper")
     args = parser.parse_args()
     exe = args.scummvm.resolve(strict=True)
     cd = args.cd.resolve(strict=True)
@@ -48,11 +50,14 @@ def main():
                    SDL_VIDEODRIVER="offscreen", SDL_RENDER_DRIVER="software",
                    PATH=str(support) + os.pathsep + os.environ.get("PATH", ""))
         env.pop("SAFECRACKER_PANORAMA_PROBE", None)
+        env.pop("SAFECRACKER_SWEEPER_PROBE", None)
         if args.check_panorama:
             env["SAFECRACKER_PANORAMA_PROBE"] = "1"
+        if args.check_sweeper:
+            env["SAFECRACKER_SWEEPER_PROBE"] = "1"
         for _ in range(3):
             try:
-                result = subprocess.run(command, env=env, cwd=root, capture_output=True, timeout=120)
+                result = subprocess.run(command, env=env, cwd=root, capture_output=True, timeout=180)
             except subprocess.TimeoutExpired as failure:
                 raise SystemExit("Restore probe timed out.") from failure
             log = log_file.read_text(errors="replace") if log_file.exists() else ""
@@ -72,6 +77,18 @@ def main():
                 "PANORAMA_PROBE rendered crackedSign on channel 32",
                 "PANORAMA_PROBE found visible glyphs on colored background",
             )
+        if args.check_sweeper:
+            markers += (
+                "SWEEPER_PROBE observes node=8 step=1",
+                "SWEEPER_PROBE observes node=7 step=2",
+                "SWEEPER_PROBE observes node=5 step=3",
+                "SWEEPER_PROBE observes node=6 step=4",
+                "SWEEPER_PROBE click node=6 hotspot=177",
+                "SWEEPER_PROBE computer input",
+                "SWEEPER_PROBE new game button",
+                "SWEEPER_PROBE board target active=2 mouse=0",
+                "SWEEPER_PROBE first reveal state mines=10 gameOver=0",
+            )
         inventory_line = next((line for line in log.splitlines() if "RESTORE_PROBE gInventoryList=" in line), "")
         items = set(re.findall(r'"([^"]+)": \[#objName:', inventory_line))
         missing = [marker for marker in markers if marker not in log]
@@ -86,6 +103,8 @@ def main():
     print("Restore loaded R01 node 9, the saved orientation, all six items and both completed puzzles.")
     if args.check_panorama:
         print("The restored view moved and Darwin rendered the already-cracked sign.")
+    if args.check_sweeper:
+        print("The game reached Sweeper through the reception and revealed the first tile.")
 
 
 if __name__ == "__main__":
