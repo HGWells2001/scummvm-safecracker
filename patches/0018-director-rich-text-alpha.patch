@@ -1,0 +1,67 @@
+diff --git a/engines/director/castmember/richtext.cpp b/engines/director/castmember/richtext.cpp
+index b29aa87..61d5848 100644
+--- a/engines/director/castmember/richtext.cpp
++++ b/engines/director/castmember/richtext.cpp
+@@ -191,6 +191,20 @@ Graphics::MacWidget *RichTextCastMember::createWidget(Common::Rect &bbox, Channe
+ 	if (channel->_sprite->_ink == kInkTypeBackgndTrans)
+ 		src = _picture;
+ 
++	if (src == _picture && dstBpp != 1 && src->_surface.getPixels()) {
++		// Keep the alpha coverage intact until the glyphs are composited onto the stage.
++		Graphics::Surface *target = widget->getSurface()->surfacePtr();
++		if (src->_surface.w != bbox.width() || src->_surface.h != bbox.height()) {
++			Graphics::Surface *scaled = src->_surface.scale(bbox.width(), bbox.height(), false);
++			target->copyFrom(*scaled);
++			scaled->free();
++			delete scaled;
++		} else {
++			target->copyFrom(src->_surface);
++		}
++		return widget;
++	}
++
+ 	if (dstBpp == 1) {
+ 		dithered = src->_surface.convertTo(g_director->_wm->_pixelformat, nullptr, 0, g_director->_wm->getPalette(), g_director->_wm->getPaletteSize());
+ 	}
+diff --git a/engines/director/rte.cpp b/engines/director/rte.cpp
+index 3a9c0d5..4756044 100644
+--- a/engines/director/rte.cpp
++++ b/engines/director/rte.cpp
+@@ -124,13 +124,12 @@ Graphics::ManagedSurface *RTE2::createSurface(uint32 foreColor, uint32 bgColor,
+ 	result->create((int16)_width, (int16)_height, pf);
+ 
+ 	if (renderBg) {
+-		// Fill it with the background colour
+ 		result->fillRect(Common::Rect(_width, _height), bgColor);
++		result->blitFrom(surface, nullptr);
++	} else {
++		result->copyRectToSurface(surface, 0, 0, Common::Rect(surface.w, surface.h));
+ 	}
+ 
+-	// Blit the alpha text map
+-	result->blitFrom(surface, nullptr);
+-
+ 	surface.free();
+ 
+ 	if (ConfMan.getBool("dump_scripts")) {
+diff --git a/engines/director/window.cpp b/engines/director/window.cpp
+index 241e805..f4ef96c 100644
+--- a/engines/director/window.cpp
++++ b/engines/director/window.cpp
+@@ -463,6 +463,16 @@ void Window::inkBlitFrom(Channel *channel, Common::Rect destRect, Graphics::Mana
+ 		renderStartTime = g_system->getMillis();
+ 	}
+ 
++	// RTE2 stores glyph coverage independently of its RGB values.
++	if (castType == kCastRichText && pd.ink == kInkTypeBackgndTrans && pd.srf &&
++			pd.srf->format.aBits() && !blitTo->format.isCLUT8()) {
++		Common::Rect source = destRect;
++		source.translate(-srcRect.left, -srcRect.top);
++		const byte opacity = 255 - CLIP<int>(pd.alpha, 0, 255);
++		blitTo->simpleBlitFrom(*pd.srf, source, Common::Point(destRect.left, destRect.top), 0, true, opacity);
++		return;
++	}
++
+ 	if (pd.ms) {
+ 		pd.inkBlitShape(srcRect);
+ 	} else if (pd.srf) {

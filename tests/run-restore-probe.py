@@ -70,6 +70,7 @@ def main():
                 "PANORAMA_PROBE live drag node=9",
                 "PANORAMA_PROBE hotspot 180 found=1",
                 "PANORAMA_PROBE rendered crackedSign on channel 32",
+                "PANORAMA_PROBE found visible glyphs on colored background",
             )
         inventory_line = next((line for line in log.splitlines() if "RESTORE_PROBE gInventoryList=" in line), "")
         items = set(re.findall(r'"([^"]+)": \[#objName:', inventory_line))
@@ -84,7 +85,7 @@ def main():
                 raise SystemExit("The test did not capture the already-cracked sign.")
     print("Restore loaded R01 node 9, the saved orientation, all six items and both completed puzzles.")
     if args.check_panorama:
-        print("The restored view moved and Darwin selected the already-cracked sign.")
+        print("The restored view moved and Darwin rendered the already-cracked sign.")
 
 
 if __name__ == "__main__":

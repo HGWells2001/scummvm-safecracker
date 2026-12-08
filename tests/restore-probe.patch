@@ -173,7 +173,7 @@ index f54b01f..2b66633 100644
  		warning("Score::startLoop(): ran frame %0d", _vm->_framesRan);
  		_vm->_framesRan++;
 diff --git a/engines/director/window.cpp b/engines/director/window.cpp
-index 241e805..47c4099 100644
+index f4ef96c..0b077b1 100644
 --- a/engines/director/window.cpp
 +++ b/engines/director/window.cpp
 @@ -19,9 +19,13 @@
@@ -200,7 +200,7 @@ index 241e805..47c4099 100644
  bool commandsWindowCallback(Graphics::WindowClick click, Common::Event &event, void *window) {
  	Window *w = (Window*)window;
  	return w->processWMEvent(click, event);
-@@ -334,6 +341,27 @@ bool Window::render(bool forceRedraw, Graphics::ManagedSurface *blitTo) {
+@@ -334,6 +341,49 @@ bool Window::render(bool forceRedraw, Graphics::ManagedSurface *blitTo) {
  
  	debugC(7, kDebugImages, "Window::render(): Draw cycle finished in %d ms, %d dirty rects",  g_system->getMillis() - renderStartTime, dirtyRects.size());
  
@@ -210,6 +210,28 @@ index 241e805..47c4099 100644
 +		if (sign->_visible && info && info->name.equalsIgnoreCase("crackedSign")) {
 +			probeCrackedSignRendered = true;
 +			warning("PANORAMA_PROBE rendered crackedSign on channel 32");
++			const Graphics::ManagedSurface *glyphs = sign->getPlotData().srf;
++			if (glyphs && glyphs->format.aBits()) {
++				const Common::Rect bounds = sign->getBbox();
++				const Common::Rect visible = bounds.findIntersectingRect(blitTo->getBounds());
++				bool foreground = false;
++				bool background = false;
++				for (int y = visible.top; y < visible.bottom; ++y) {
++					for (int x = visible.left; x < visible.right; ++x) {
++						const int sx = x - bounds.left;
++						const int sy = y - bounds.top;
++						if (sx >= glyphs->w || sy >= glyphs->h)
++							continue;
++						byte a, r, g, b;
++						glyphs->format.colorToARGB(glyphs->getPixel(sx, sy), a, r, g, b);
++						blitTo->format.colorToRGB(blitTo->getPixel(x, y), r, g, b);
++						foreground |= a == 255 && r < 32 && g < 32 && b < 32;
++						background |= a == 0 && r > 100 && r > g + b;
++					}
++				}
++				if (foreground && background)
++					warning("PANORAMA_PROBE found visible glyphs on colored background");
++			}
 +#ifdef USE_PNG
 +			Common::OutSaveFile *snapshot = g_system->getSavefileManager()->openForSaving("darwin-cracked.png", false);
 +			if (snapshot) {
