@@ -4,8 +4,10 @@ set the scummvmVersion to 500
 openXLib("FileIO")
 scummvmAssert(objectp(FileIO))
 
--- An empty selection is the value returned by a dismissed save dialog.
+-- A dismissed save dialog can return EMPTY or VOID.
 FileIO(mCreateFile, EMPTY)
+scummvmAssertEqual(FileIO(mStatus), -43)
+FileIO(mCreateFile, VOID)
 scummvmAssertEqual(FileIO(mStatus), -43)
 
 set saveName to "fileio-smoke"

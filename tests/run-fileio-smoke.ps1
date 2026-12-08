@@ -2,7 +2,9 @@ param(
     [Parameter(Mandatory = $true)]
     [string] $ScummVM,
 
-    [string] $ExtraPath
+    [string] $ExtraPath,
+
+    [string] $CD
 )
 
 $ErrorActionPreference = 'Stop'
@@ -36,4 +38,36 @@ if ($exitCode -ne 0 -or
     -not ($output -match '^-- "SAFECRACKER_FILEIO_SMOKE_DONE"$') -or
     ($output -match 'BUILDBOT|ASSERTION FAILED')) {
     throw 'Director FileIO smoke test failed.'
+}
+
+if ($CD) {
+    $gamePath = (Resolve-Path -LiteralPath $CD).Path
+    $supportPath = Split-Path -Parent $executable
+    if ($ExtraPath) {
+        $supportPath = (Resolve-Path -LiteralPath $ExtraPath).Path
+    }
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'fileio-xtra-smoke.lingo') -Destination $scratch
+    $retailConfig = Join-Path $scratch 'safecracker.ini'
+    '[scummvm]', 'enable_unsupported_game_warning=false' | Set-Content -LiteralPath $retailConfig
+    $arguments = @(
+        "--config=$retailConfig"
+        "--path=$gamePath"
+        "--savepath=$scratch"
+        "--extrapath=$scratch"
+        "--themepath=$supportPath"
+        '--debugflags=fewframesonly'
+        '--start-movie=startup=fileio-xtra-smoke.lingo'
+        'safecracker:safecracker'
+    )
+    $ErrorActionPreference = 'Continue'
+    $output = & $executable @arguments 2>&1 | ForEach-Object { "$_" }
+    $exitCode = $LASTEXITCODE
+    $ErrorActionPreference = 'Stop'
+    if ($exitCode -ne 0 -or
+        -not ($output -match '^-- "SAFECRACKER_FILEIO_XTRA_DONE"$') -or
+        ($output -match 'LB::b_scummvmassert|Xtra not found')) {
+        $output | Write-Output
+        throw 'Safecracker FileIO Xtra smoke test failed.'
+    }
+    Write-Output 'Safecracker FileIO Xtra smoke test passed.'
 }

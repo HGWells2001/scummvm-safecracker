@@ -46,6 +46,7 @@ git apply /percorso/scummvm-safecracker/patches/0004-director-qtvr-link-result.p
 git apply /percorso/scummvm-safecracker/patches/0005-director-video-scale-default.patch
 git apply /percorso/scummvm-safecracker/patches/0006-director-empty-script-context.patch
 git apply /percorso/scummvm-safecracker/patches/0007-director-directsound-looping.patch
+git apply /percorso/scummvm-safecracker/patches/0008-director-fileio-dialog-results.patch
 ```
 
 Copia `engines/safecracker` dal repository nella cartella `engines` del checkout ScummVM. Compila entrambi i motori come statici.
@@ -58,6 +59,8 @@ La build Windows x64 di verifica include Director, SDL2, PNG e zlib. Per gli alt
 ### Test FileIO su Windows
 
 Esegui `tests\run-fileio-smoke.ps1 -ScummVM <percorso-scummvm.exe>` con una build che includa Director e la patch 0003. Se i dati del tema sono in un'altra cartella, passa `-ExtraPath <cartella>`. Il test usa una directory temporanea isolata con soli dati sintetici e verifica annullamento, scrittura e rilettura e destinazione non scrivibile.
+
+Con `-CD "D:\Giochi scumm\SC"` il test avvia anche il motore Safecracker dal CD e verifica la scrittura e la lettura riga per riga tramite FileIO Xtra. Usa un salvataggio sintetico.
 
 Il test dei contesti di script usa due filmati sintetici. Esegui `py -3 tests/run-lctx-smoke.py <percorso-scummvm.exe>` con Director e la patch 0006. Se necessario, aggiungi `--extrapath <cartella>` per i dati di supporto. Con `--cd "D:\Giochi scumm\SC"` la prova carica anche il pannello originale dal CD e verifica il collegamento al cast principale. ScummVM avvia e chiude le prove automaticamente.
 

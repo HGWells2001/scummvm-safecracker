@@ -1,0 +1,29 @@
+on startUp
+  set sampleFile to new(xtra("fileio"))
+  scummvmAssert(objectp(sampleFile))
+
+  createFile(sampleFile, VOID)
+  scummvmAssertEqual(status(sampleFile), -43)
+
+  createFile(sampleFile, "synthetic-lines")
+  scummvmAssertEqual(status(sampleFile), 0)
+  openFile(sampleFile, "synthetic-lines", 2)
+  scummvmAssertEqual(status(sampleFile), 0)
+  writeString(sampleFile, "test marker" & RETURN)
+  writeString(sampleFile, "second row with spaces" & RETURN)
+  writeChar(sampleFile, RETURN)
+  closeFile(sampleFile)
+  scummvmAssertEqual(status(sampleFile), 0)
+
+  openFile(sampleFile, "synthetic-lines", 1)
+  scummvmAssertEqual(status(sampleFile), 0)
+  set nextLine to readLine(sampleFile)
+  scummvmAssertEqual(nextLine, "test marker" & RETURN)
+  delete char -30000 of nextLine
+  scummvmAssertEqual(nextLine, "test marker")
+  scummvmAssertEqual(readLine(sampleFile), "second row with spaces" & RETURN)
+  scummvmAssertEqual(readLine(sampleFile), RETURN)
+  scummvmAssertEqual(readLine(sampleFile), EMPTY)
+  closeFile(sampleFile)
+  put "SAFECRACKER_FILEIO_XTRA_DONE"
+end
