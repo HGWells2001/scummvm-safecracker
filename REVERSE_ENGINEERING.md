@@ -30,6 +30,8 @@ Lo script di Restore legge la lista degli enigmi con `readChar` finché trova il
 
 Il MovieScript 4 del cast condiviso chiama `QTVRMouseOver`. Un risultato `jump` attiva l'aggiornamento della bussola e dell'indicatore della scena. Nella build precedente, l'indicatore restava su `phonebox` anche dopo l'uscita dalla cabina e l'attraversamento della strada. Nel codice di Director, `QTVRMouseDown` registrava il cambio di nodo ma dava precedenza al tipo dell'hotspot quando il decoder ne conservava uno. La patch 0004 dà precedenza al salto completato e mantiene il formato preesistente del risultato.
 
+Il decoder panoramico applica il movimento del puntatore durante `decodeNextFrame`, mentre il pulsante risulta premuto. Se `QTVRMouseDown` esaurisce la coda con movimento e rilascio nello stesso ciclo, il pulsante viene azzerato prima che il decoder applichi il movimento. La patch 0012 elabora un fotogramma prima di inoltrare il rilascio quando la panoramica ha ricevuto un movimento nello stesso ciclo.
+
 Per riprodurre la verifica, avviare una partita dal CD, trascinare la panoramica verso la porta a vetri, aprirla e cliccare sul passaggio verso il marciapiede. Avanzare verso le strisce pedonali e attraversare. Verificare che l'indicatore della scena segua i nodi osservati. Proseguire sul lato della villa fino al cancello.
 
 ## Lucchetto e scala video

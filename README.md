@@ -50,6 +50,7 @@ git apply /percorso/scummvm-safecracker/patches/0008-director-fileio-dialog-resu
 git apply /percorso/scummvm-safecracker/patches/0009-director-cast-filename-resolution.patch
 git apply /percorso/scummvm-safecracker/patches/0010-director-frame-mouse-down.patch
 git apply /percorso/scummvm-safecracker/patches/0011-director-fileio-readchar.patch
+git apply /percorso/scummvm-safecracker/patches/0012-director-qtvr-queued-drag.patch
 ```
 
 Copia `engines/safecracker` dal repository nella cartella `engines` del checkout ScummVM. Compila entrambi i motori come statici.
