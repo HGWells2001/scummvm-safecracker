@@ -53,6 +53,7 @@ git apply /percorso/scummvm-safecracker/patches/0011-director-fileio-readchar.pa
 git apply /percorso/scummvm-safecracker/patches/0012-director-qtvr-queued-drag.patch
 git apply /percorso/scummvm-safecracker/patches/0013-director-qtvr-mouseover-exit.patch
 git apply /percorso/scummvm-safecracker/patches/0014-director-reverse-text-glyphs.patch
+git apply /percorso/scummvm-safecracker/patches/0015-director-line-position.patch
 ```
 
 Copia `engines/safecracker` dal repository nella cartella `engines` del checkout ScummVM. Compila entrambi i motori come statici.
