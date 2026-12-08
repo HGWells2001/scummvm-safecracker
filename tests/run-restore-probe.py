@@ -90,7 +90,11 @@ def main():
                 "SWEEPER_PROBE new game button",
                 "DirectorSound::playCastMember(): playing cast ID member 24 of castLib 1",
                 "SWEEPER_PROBE board target active=2 mouse=0",
+                "SWEEPER_PROBE flag marker=! locks=1",
+                "SWEEPER_PROBE flag marker=? locks=1",
+                "SWEEPER_PROBE flag marker=9 locks=0",
                 "SWEEPER_PROBE first reveal state mines=10 gameOver=0",
+                "SWEEPER_PROBE timer advanced",
             )
         inventory_line = next((line for line in log.splitlines() if "RESTORE_PROBE gInventoryList=" in line), "")
         items = set(re.findall(r'"([^"]+)": \[#objName:', inventory_line))
@@ -107,7 +111,7 @@ def main():
     if args.check_panorama:
         print("The restored view moved and Darwin rendered the already-cracked sign.")
     if args.check_sweeper:
-        print("The game reached Sweeper through the reception, played Click and revealed the first tile.")
+        print("The game reached Sweeper through the reception, played Click, cycled tile markers and revealed the first tile with a running timer.")
 
 
 if __name__ == "__main__":

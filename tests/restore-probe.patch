@@ -146,7 +146,7 @@ index 6e36464..1d0a357 100644
  	me->_exitMouseOver = false;
  
 diff --git a/engines/director/score.cpp b/engines/director/score.cpp
-index f54b01f..326cd40 100644
+index f54b01f..b750791 100644
 --- a/engines/director/score.cpp
 +++ b/engines/director/score.cpp
 @@ -38,6 +38,7 @@
@@ -171,7 +171,7 @@ index f54b01f..326cd40 100644
  #include "director/palette-fade.h"
  
  Score::Score(Movie *movie, bool haveInteractivity) {
-@@ -355,6 +359,144 @@ void Score::step() {
+@@ -355,6 +359,153 @@ void Score::step() {
  
  	update();
  
@@ -199,7 +199,7 @@ index f54b01f..326cd40 100644
 +			}
 +		}
 +		static int sweepBoardPhase = 0;
-+		if (_lingo->_globalvars.contains("gGameHorizOrigo") && sweepBoardPhase < 3) {
++		if (_lingo->_globalvars.contains("gGameHorizOrigo") && sweepBoardPhase < 6) {
 +			Common::Point click;
 +			bool sendClick = false;
 +			if (sweepBoardPhase == 0) {
@@ -221,24 +221,33 @@ index f54b01f..326cd40 100644
 +				const int x = _lingo->_globalvars["gGameHorizOrigo"].asInt();
 +				const int y = _lingo->_globalvars["gGameVertOrigo"].asInt();
 +				click = Common::Point(x + 8, y + 8);
-+				sendClick = sweepBoardPhase == 1;
-+				if (sendClick)
++				CastMember *marker = _channels[3]->_sprite->_cast;
++				const CastMemberInfo *info = marker ? marker->getInfo() : nullptr;
++				const int locks = _lingo->_globalvars["gLockCount"].asInt();
++				const char *expected[] = {"", "", "!", "?", "9"};
++				sendClick = sweepBoardPhase == 1 || (sweepBoardPhase < 5 && info &&
++					info->name == expected[sweepBoardPhase] && locks == (sweepBoardPhase < 4 ? 1 : 0));
++				if (sweepBoardPhase > 1 && sendClick)
++					warning("SWEEPER_PROBE flag marker=%s locks=%d", info->name.c_str(), locks);
++				if (sweepBoardPhase == 1)
 +					warning("SWEEPER_PROBE board target active=%d mouse=%d bbox=%s", getActiveSpriteIDFromPos(click), getMouseSpriteIDFromPos(click), _channels[2]->getBbox().toString().c_str());
 +			}
 +			if (sendClick) {
++				const bool rightClick = sweepBoardPhase > 0 && sweepBoardPhase < 4;
 +				Common::Event event;
 +				event.mouse = click;
 +				event.type = Common::EVENT_MOUSEMOVE;
 +				g_system->getEventManager()->pushEvent(event);
-+				event.type = Common::EVENT_LBUTTONDOWN;
++				event.type = rightClick ? Common::EVENT_RBUTTONDOWN : Common::EVENT_LBUTTONDOWN;
 +				g_system->getEventManager()->pushEvent(event);
-+				event.type = Common::EVENT_LBUTTONUP;
++				event.type = rightClick ? Common::EVENT_RBUTTONUP : Common::EVENT_LBUTTONUP;
 +				g_system->getEventManager()->pushEvent(event);
 +				++sweepBoardPhase;
 +				warning("SWEEPER_PROBE board phase=%d point=%d,%d", sweepBoardPhase, click.x, click.y);
 +			}
-+			if (sweepBoardPhase == 2 && _lingo->_globalvars["gFirstClick"].asInt() == 0) {
++			if (sweepBoardPhase == 5 && _lingo->_globalvars["gFirstClick"].asInt() == 0 && _lingo->_globalvars["gTime"].asInt() > 0) {
 +				warning("SWEEPER_PROBE first reveal state mines=%d gameOver=%d", _lingo->_globalvars["gNumMines"].asInt(), _lingo->_globalvars["gGameOver"].asInt());
++				warning("SWEEPER_PROBE timer advanced");
 +				screenShot();
 +				_playState = kPlayStopped;
 +			}
