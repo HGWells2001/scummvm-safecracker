@@ -4,7 +4,7 @@
 
 La patch 0016 è verificata su `origin/main` al commit `58ea14dd7aa7b6fcf91cef39667236ff986c1c9f`. In `work\sccompile\darwin-solved-20261208-114338`, il file `safecracker-Untitled game.txtg.txtr.txtb.txtd.txts.txt` contiene la partita salvata dal menu a `R01`, nodo 9, con il 6%, sei voci d’inventario e le casseforti Blue Safe e Darwin risolte. La copia nella directory `work\sccompile\darwin-restore-20261208-114801` ha lo stesso SHA-256. I salvataggi restano in locale.
 
-Avviare `work\sccompile\scummvm-qtvr-lifetime.exe` con le DLL di `D:\22\_SCUMMVM_PORTATILE` nel `PATH` e usare la directory di prova `darwin-restore-20261208-114801` per i salvataggi. Selezionare Restore dal menu principale. La build strumentata locale `work\sccompile\scummvm-restore-probe.exe` ha già ricaricato il progresso dall’originale. Verificare il trascinamento della panoramica, lo stato visivo di Darwin e l’uso delle chiavi alle porte di `R06` e `R27`.
+Avviare `work\sccompile\scummvm-qtvr-lifetime.exe` con le DLL di `D:\22\_SCUMMVM_PORTATILE` nel `PATH` e usare la directory di prova `darwin-restore-20261208-114801` per i salvataggi. Selezionare Restore dal menu principale. La build strumentata locale `work\sccompile\scummvm-restore-probe.exe` ha già ricaricato il progresso dall’originale. Verificare il trascinamento della panoramica, lo stato visivo di Darwin e l’uso delle chiavi su `FILE2` e `STRONGBX`.
 
 ## Prove precedenti
 
