@@ -1,0 +1,75 @@
+"""Verify the retail Restore path against a local post-Darwin save."""
+
+import argparse
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+
+EXPECTED_INVENTORY = {
+    "25c coin x 7", "Banana", "Key (room 06)", "Key (room 27)",
+    "Photo with code", "Pieces of codekey",
+}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("scummvm", type=Path, help="build with tests/restore-probe.patch")
+    parser.add_argument("--cd", required=True, type=Path)
+    parser.add_argument("--extrapath", required=True, type=Path)
+    parser.add_argument("--save", required=True, type=Path)
+    args = parser.parse_args()
+    exe = args.scummvm.resolve(strict=True)
+    cd = args.cd.resolve(strict=True)
+    support = args.extrapath.resolve(strict=True)
+    saved_bytes = args.save.read_bytes()
+
+    with tempfile.TemporaryDirectory(prefix="safecracker-restore-") as directory:
+        root = Path(directory)
+        config = root / "scummvm.ini"
+        config.write_text(
+            "[scummvm]\nenable_unsupported_game_warning=false\n"
+            "vsync=false\naspect_ratio=false\nscale_factor=1\ngui_theme=scummmodern\n",
+            encoding="ascii",
+        )
+        save = root / "safecracker-restore-probe.txt"
+        save.write_bytes(saved_bytes)
+        log_file = root / "scummvm.log"
+        command = [
+            str(exe), f"--config={config}", f"--path={cd}", f"--savepath={root}",
+            f"--logfile={log_file}", f"--extrapath={support}", f"--themepath={support}",
+            "--gfx-mode=surfacesdl", "--no-fullscreen", "--debuglevel=3",
+            "--debugflags=events", "safecracker:safecracker",
+        ]
+        env = dict(os.environ, SAFECRACKER_RESTORE_PROBE="1", SDL_AUDIODRIVER="dummy",
+                   SDL_VIDEODRIVER="offscreen", SDL_RENDER_DRIVER="software",
+                   PATH=str(support) + os.pathsep + os.environ.get("PATH", ""))
+        for _ in range(3):
+            try:
+                result = subprocess.run(command, env=env, cwd=root, capture_output=True, timeout=120)
+            except subprocess.TimeoutExpired as failure:
+                raise SystemExit("Restore probe timed out.") from failure
+            log = log_file.read_text(errors="replace") if log_file.exists() else ""
+            if not (result.returncode and "SDL_BlitSurface failed" in log and "RESTORE_PROBE" not in log):
+                break
+        markers = (
+            "RESTORE_PROBE menu input", "RESTORE_PROBE file chooser keyboard input",
+            "RESTORE_PROBE live panorama node=9 pan=264.900 tilt=0.000",
+            'RESTORE_PROBE gGoToRoomList=["R01", "9", "264.899994", "0.000000"]',
+            "RESTORE_PROBE gGameTime=20,03", "RESTORE_PROBE gPercentDone=0,6",
+            'RESTORE_PROBE gCrackedList=["BLUESAFE": 0, "DARWIN": 0]',
+        )
+        inventory_line = next((line for line in log.splitlines() if "RESTORE_PROBE gInventoryList=" in line), "")
+        items = set(re.findall(r'"([^"]+)": \[#objName:', inventory_line))
+        missing = [marker for marker in markers if marker not in log]
+        if result.returncode or missing or items != EXPECTED_INVENTORY:
+            raise SystemExit(f"Restore probe failed (exit {result.returncode}, missing {missing}, inventory {sorted(items)}).")
+        if save.read_bytes() != saved_bytes:
+            raise SystemExit("Restore changed the copy of the input save.")
+    print("Restore loaded R01 node 9, the saved orientation, all six items and both completed puzzles.")
+
+
+if __name__ == "__main__":
+    main()

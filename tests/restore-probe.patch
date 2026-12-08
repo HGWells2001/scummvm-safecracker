@@ -1,0 +1,93 @@
+diff --git a/engines/director/score.cpp b/engines/director/score.cpp
+index f54b01f..f973530 100644
+--- a/engines/director/score.cpp
++++ b/engines/director/score.cpp
+@@ -50,6 +50,7 @@
+ #include "director/castmember/filmloop.h"
+ #include "director/castmember/movie.h"
+ #include "director/castmember/transition.h"
++#include "director/lingo/xtras/q/qtvrxtra.h"
+ #include "director/debugger/debugtools.h"
+ 
+ namespace Director {
+@@ -355,6 +356,48 @@ void Score::step() {
+ 
+ 	update();
+ 
++	static bool restoreClicked = false;
++	static bool restoreObserved = false;
++	if (getenv("SAFECRACKER_RESTORE_PROBE")) {
++		if (!restoreClicked && _curFrameNumber == 14) {
++			for (Channel *channel : _channels) {
++				if (!channel || !channel->_sprite || !channel->_sprite->_cast)
++					continue;
++				const CastMemberInfo *info = channel->_sprite->_cast->getInfo();
++				if (!info || !info->name.equalsIgnoreCase("restore"))
++					continue;
++				const Common::Rect bounds = channel->getBbox();
++				if (bounds.isEmpty())
++					continue;
++				Common::Event click;
++				click.mouse = Common::Point((bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2);
++				click.type = Common::EVENT_MOUSEMOVE;
++				g_system->getEventManager()->pushEvent(click);
++				click.type = Common::EVENT_LBUTTONDOWN;
++				g_system->getEventManager()->pushEvent(click);
++				click.type = Common::EVENT_LBUTTONUP;
++				g_system->getEventManager()->pushEvent(click);
++				warning("RESTORE_PROBE menu input frame=%u point=%d,%d", _curFrameNumber, click.mouse.x, click.mouse.y);
++				restoreClicked = true;
++				break;
++			}
++		}
++		if (restoreClicked && !restoreObserved && _lingo->_globalvars.contains("gSceneName") &&
++				_lingo->_globalvars["gSceneName"].asString().equalsIgnoreCase("R01")) {
++			const Datum &pano = _lingo->_globalvars["gQTVRPano"];
++			if (pano.type != OBJECT)
++				return;
++			Video::QuickTimeDecoder *video = static_cast<QtvrxtraXtraObject *>(pano.u.obj)->_video;
++			if (!video || !video->isVR())
++				return;
++			restoreObserved = true;
++			warning("RESTORE_PROBE live panorama node=%d pan=%.3f tilt=%.3f", video->getCurrentNodeID(), video->getPanAngle(), video->getTiltAngle());
++			for (const char *name : {"gGoToRoomList", "gGameTime", "gPercentDone", "gInventoryList", "gCrackedList"})
++				warning("RESTORE_PROBE %s=%s", name, _lingo->_globalvars[name].asString().c_str());
++			_playState = kPlayStopped;
++		}
++	}
++
+ 	if (debugChannelSet(-1, kDebugFewFramesOnly) || debugChannelSet(-1, kDebugScreenshot)) {
+ 		warning("Score::startLoop(): ran frame %0d", _vm->_framesRan);
+ 		_vm->_framesRan++;
+diff --git a/gui/filebrowser-dialog.cpp b/gui/filebrowser-dialog.cpp
+index 88f690c..8e9e6d3 100644
+--- a/gui/filebrowser-dialog.cpp
++++ b/gui/filebrowser-dialog.cpp
+@@ -19,7 +19,10 @@
+  *
+  */
+ 
++#define FORBIDDEN_SYMBOL_EXCEPTION_getenv
++
+ #include "gui/filebrowser-dialog.h"
++#include "common/events.h"
+ 
+ #include "common/system.h"
+ #include "common/algorithm.h"
+@@ -74,6 +77,16 @@ void FileBrowserDialog::open() {
+ 	Dialog::open();
+ 
+ 	updateListing();
++	if (getenv("SAFECRACKER_RESTORE_PROBE") && _mode == kFBModeLoad && _fileList->getList().size() == 1) {
++		setFocusWidget(_fileList);
++		Common::Event selection;
++		selection.type = Common::EVENT_KEYDOWN;
++		selection.kbd = Common::KeyState(Common::KEYCODE_DOWN);
++		g_system->getEventManager()->pushEvent(selection);
++		selection.kbd = Common::KeyState(Common::KEYCODE_RETURN, Common::ASCII_RETURN);
++		g_system->getEventManager()->pushEvent(selection);
++		warning("RESTORE_PROBE file chooser keyboard input");
++	}
+ }
+ 
+ void FileBrowserDialog::handleCommand(CommandSender *sender, uint32 cmd, uint32 data) {
