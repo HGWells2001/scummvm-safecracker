@@ -22,6 +22,8 @@ Il dump locale di Director associa gli hotspot della stanza iniziale al MovieScr
 
 Lo ScoreScript 19 controlla i pulsanti del menu interno tramite lo stato del mouse nel ciclo dei fotogrammi. Il MovieScript 18 usa FileIO per serializzare e ripristinare la scena, il nodo panoramico, gli angoli, l'inventario, il tempo, la percentuale e l'elenco degli enigmi risolti. La patch FileIO interviene sul confine fra lo script e il gestore salvataggi di ScummVM. I dump dei filmati restano nella directory di prova locale.
 
+Nel fotogramma 48, la traccia del clic su Save registra pressione e rilascio dentro lo sprite 3 prima della successiva esecuzione di `exitFrame`. Il polling restituiva 0 e l'handler non raggiungeva `saveGame`. La patch 0010 mantiene per una lettura il fronte di pressione sinistro nel medesimo fotogramma. Lo stato fisico resta disponibile per `stillDown`. Una nuova partita dal CD ha scritto un salvataggio nella cabina con un clic breve.
+
 ## Collegamenti QTVR
 
 Il MovieScript 4 del cast condiviso chiama `QTVRMouseOver`. Un risultato `jump` attiva l'aggiornamento della bussola e dell'indicatore della scena. Nella build precedente, l'indicatore restava su `phonebox` anche dopo l'uscita dalla cabina e l'attraversamento della strada. Nel codice di Director, `QTVRMouseDown` registrava il cambio di nodo ma dava precedenza al tipo dell'hotspot quando il decoder ne conservava uno. La patch 0004 dà precedenza al salto completato e mantiene il formato preesistente del risultato.

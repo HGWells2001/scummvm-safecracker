@@ -48,6 +48,7 @@ git apply /percorso/scummvm-safecracker/patches/0006-director-empty-script-conte
 git apply /percorso/scummvm-safecracker/patches/0007-director-directsound-looping.patch
 git apply /percorso/scummvm-safecracker/patches/0008-director-fileio-dialog-results.patch
 git apply /percorso/scummvm-safecracker/patches/0009-director-cast-filename-resolution.patch
+git apply /percorso/scummvm-safecracker/patches/0010-director-frame-mouse-down.patch
 ```
 
 Copia `engines/safecracker` dal repository nella cartella `engines` del checkout ScummVM. Compila entrambi i motori come statici.

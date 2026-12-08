@@ -1,0 +1,96 @@
+diff --git a/engines/director/events.cpp b/engines/director/events.cpp
+index f843756..14816ce 100644
+--- a/engines/director/events.cpp
++++ b/engines/director/events.cpp
+@@ -258,6 +258,12 @@ bool Movie::processSysEvent(Common::Event &event) {
+ 		} else {
+ 			pos = event.mouse;
+ 
++			// A Windows Director 5 score can poll mouseDown in exitFrame.
++			// Preserve a click that starts and ends before its next poll.
++			if (event.type == Common::EVENT_LBUTTONDOWN && _vm->getPlatform() == Common::kPlatformWindows &&
++					_vm->getVersion() >= 500 && _vm->getVersion() < 600)
++				sc->rememberMouseDown();
++
+ 			if (g_director->getVersion() >= 600) {
+ 				if (_lastClickedSpriteId && _lastClickedSpriteId != spriteId) {
+ 					processInputEvent(kEventMouseUpOutSide, _lastClickedSpriteId, pos);
+diff --git a/engines/director/lingo/lingo-the.cpp b/engines/director/lingo/lingo-the.cpp
+index dcf0884..5400529 100644
+--- a/engines/director/lingo/lingo-the.cpp
++++ b/engines/director/lingo/lingo-the.cpp
+@@ -866,7 +866,9 @@ Datum Lingo::getTheEntity(int entity, Datum &id, int field) {
+ 		if (Director::DT::isMouseInputIgnored()) {
+ 			d = 0;
+ 		} else {
+-			d = g_system->getEventManager()->getButtonState() & (1 << Common::MOUSE_BUTTON_LEFT | 1 << Common::MOUSE_BUTTON_RIGHT) ? 1 : 0;
++			bool click = score->consumeExitFrameMouseDown();
++			int buttons = g_system->getEventManager()->getButtonState();
++			d = click || (buttons & (Common::EventManager::LBUTTON | Common::EventManager::RBUTTON)) ? 1 : 0;
+ 		}
+ 		break;
+ 	case kTheMouseDownScript:
+diff --git a/engines/director/score.cpp b/engines/director/score.cpp
+index c761286..f54b01f 100644
+--- a/engines/director/score.cpp
++++ b/engines/director/score.cpp
+@@ -630,6 +630,18 @@ void Score::updateNextFrameTime() {
+ 		_nextFrameTime += 1000;
+ }
+ 
++void Score::rememberMouseDown() {
++	_mouseDownFrame = _curFrameNumber;
++}
++
++bool Score::consumeExitFrameMouseDown() {
++	if (!_pollingExitFrameMouse || !_mouseDownFrame || _mouseDownFrame != _curFrameNumber)
++		return false;
++
++	_mouseDownFrame = 0;
++	return true;
++}
++
+ void Score::update() {
+ 	if (_activeFade) {
+ 		_activeFade = _soundManager->fadeChannels();
+@@ -671,7 +683,10 @@ void Score::update() {
+ 		// exitFrame is not called in this case.
+ 		if (_haveInteractivity && !_window->_skipFrameAdvance && !_exitFrameCalled) {
+ 			// Exit the current frame. This can include scopeless ScoreScripts.
++			_pollingExitFrameMouse = true;
+ 			_movie->processEvent(kEventExitFrame);
++			_pollingExitFrameMouse = false;
++			_mouseDownFrame = 0;
+ 			_exitFrameCalled = true;
+ 			_skipIdle = false;
+ 		}
+@@ -705,6 +720,7 @@ void Score::update() {
+ 	CastMemberID oldSound2 = _currentFrame->_mainChannels.sound2;
+ 
+ 	// change current frame and load frame data, if required
++	_mouseDownFrame = 0;
+ 	updateCurrentFrame();
+ 
+ 	// set the delay time/condition until the next frame
+diff --git a/engines/director/score.h b/engines/director/score.h
+index 413ac7e..7e31643 100644
+--- a/engines/director/score.h
++++ b/engines/director/score.h
+@@ -95,6 +95,8 @@ public:
+ 	void step();
+ 	void stopPlay();
+ 	void setDelay(uint32 ticks);
++	void rememberMouseDown();
++	bool consumeExitFrameMouseDown();
+ 
+ 	void setCurrentFrame(uint16 frameId);
+ 	uint16 getCurrentFrameNum() { return _curFrameNumber; }
+@@ -259,6 +261,8 @@ private:
+ 
+ 	int _previousBuildBotBuild = -1;
+ 	bool _firstRun = true;
++	uint16 _mouseDownFrame = 0;
++	bool _pollingExitFrameMouse = false;
+ };
+ 
+ } // End of namespace Director
