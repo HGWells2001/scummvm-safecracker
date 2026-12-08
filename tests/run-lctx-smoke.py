@@ -120,13 +120,13 @@ def verify_retail_panel(args):
         expected = (
             "Loading movie 'PANEL.DXR'",
             "Loading Lnam resource (157)",
-            "Loading external cast 'MAIN_ENG.DXR'",
-            "Ignoring empty Lctx in cast 3",
+            "Loading external cast 'MAIN_ENG.CXT'",
+            "Loading CASt resources for libId 3",
         )
         if status or any(marker not in output for marker in expected) or "Archive does not contain" in output:
             print(output[-6000:])
             raise SystemExit("Director did not load the retail panel and bind its main cast.")
-    print("The retail PANEL.DXR loaded its scripts and linked MAIN_ENG.DXR.")
+    print("The retail PANEL.DXR loaded its scripts and linked MAIN_ENG.CXT.")
 
 
 def main():

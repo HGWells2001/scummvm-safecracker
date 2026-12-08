@@ -47,6 +47,7 @@ git apply /percorso/scummvm-safecracker/patches/0005-director-video-scale-defaul
 git apply /percorso/scummvm-safecracker/patches/0006-director-empty-script-context.patch
 git apply /percorso/scummvm-safecracker/patches/0007-director-directsound-looping.patch
 git apply /percorso/scummvm-safecracker/patches/0008-director-fileio-dialog-results.patch
+git apply /percorso/scummvm-safecracker/patches/0009-director-cast-filename-resolution.patch
 ```
 
 Copia `engines/safecracker` dal repository nella cartella `engines` del checkout ScummVM. Compila entrambi i motori come statici.
@@ -62,7 +63,7 @@ Esegui `tests\run-fileio-smoke.ps1 -ScummVM <percorso-scummvm.exe>` con una buil
 
 Con `-CD "D:\Giochi scumm\SC"` il test avvia anche il motore Safecracker dal CD e verifica la scrittura e la lettura riga per riga tramite FileIO Xtra. Usa un salvataggio sintetico.
 
-Il test dei contesti di script usa due filmati sintetici. Esegui `py -3 tests/run-lctx-smoke.py <percorso-scummvm.exe>` con Director e la patch 0006. Se necessario, aggiungi `--extrapath <cartella>` per i dati di supporto. Con `--cd "D:\Giochi scumm\SC"` la prova carica anche il pannello originale dal CD e verifica il collegamento al cast principale. ScummVM avvia e chiude le prove automaticamente.
+Il test dei contesti di script usa due filmati sintetici. Esegui `py -3 tests/run-lctx-smoke.py <percorso-scummvm.exe>` con Director e la patch 0006. Se necessario, aggiungi `--extrapath <cartella>` per i dati di supporto. Con la patch 0009 e `--cd "D:\Giochi scumm\SC"` la prova carica anche il pannello originale dal CD e verifica il collegamento a `MAIN_ENG.CXT`. ScummVM avvia e chiude le prove automaticamente.
 
 ### Test DirectSound
 

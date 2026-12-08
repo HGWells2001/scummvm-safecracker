@@ -41,6 +41,9 @@ static const Director::DirectorGameDescription gameDescriptions[] = {
 
 static const DebugChannelDef debugChannels[] = {
 	{Director::kDebugLoading, "loading", "Director resource loading"},
+	{Director::kDebugEvents, "events", "Director event and frame processing"},
+	{Director::kDebugCompile, "compile", "Lingo script loading and compilation"},
+	{Director::kDebugLingoExec, "lingoexec", "Lingo script execution"},
 	{Director::kDebugLingoThe, "lingothe", "Lingo property access"},
 	{Director::kDebugImages, "images", "Image and video rendering"},
 	{Director::kDebugFewFramesOnly, "fewframesonly", "Run only the first frames"},
