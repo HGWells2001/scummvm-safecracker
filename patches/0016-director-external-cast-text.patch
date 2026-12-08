@@ -1,0 +1,88 @@
+diff --git a/engines/director/archive.h b/engines/director/archive.h
+--- a/engines/director/archive.h
++++ b/engines/director/archive.h
+@@ -121,6 +121,9 @@
+ 
+ 	void listUnaccessedChunks();
+ 
++	bool getTextOverride(int member, Common::String &text) const;
++	void setTextOverride(int member, const Common::String &text);
++
+ protected:
+ 	void dumpChunk(Resource &res, Common::DumpFile &out);
+ 	Common::SeekableReadStream *_stream;
+diff --git a/engines/director/archive.cpp b/engines/director/archive.cpp
+--- a/engines/director/archive.cpp
++++ b/engines/director/archive.cpp
+@@ -32,6 +32,10 @@
+ 
+ namespace Director {
+ 
++// An external cast can be reloaded for another movie while its archive stays open.
++using TextOverrides = Common::HashMap<int, Common::String>;
++static Common::HashMap<const Archive *, TextOverrides> archiveTextOverrides;
++
+ // Base Archive code
+ 
+ Archive::Archive() {
+@@ -65,6 +69,7 @@
+ }
+ 
+ void Archive::close() {
++	archiveTextOverrides.erase(this);
+ 	listUnaccessedChunks();
+ 
+ 	_types.clear();
+@@ -73,6 +78,20 @@
+ 		delete _stream;
+ 
+ 	_stream = nullptr;
++}
++
++bool Archive::getTextOverride(int member, Common::String &text) const {
++	if (!archiveTextOverrides.contains(this))
++		return false;
++	const TextOverrides &overrides = archiveTextOverrides.getVal(this);
++	if (!overrides.contains(member))
++		return false;
++	text = overrides.getVal(member);
++	return true;
++}
++
++void Archive::setTextOverride(int member, const Common::String &text) {
++	archiveTextOverrides[this].setVal(member, text);
+ }
+ 
+ void Archive::listUnaccessedChunks() {
+diff --git a/engines/director/castmember/text.cpp b/engines/director/castmember/text.cpp
+--- a/engines/director/castmember/text.cpp
++++ b/engines/director/castmember/text.cpp
+@@ -27,6 +27,7 @@
+ #include "graphics/macgui/macwindowmanager.h"
+ 
+ #include "director/director.h"
++#include "director/archive.h"
+ #include "director/cast.h"
+ #include "director/channel.h"
+ #include "director/movie.h"
+@@ -425,6 +426,8 @@
+ 	Common::U32String formatting = Common::String::format("\001\016%04x%02x%04x%04x%04x%04x", _fontId, _textSlant, _fontSize, _fgpalinfo1, _fgpalinfo2, _fgpalinfo3);
+ 	_ftext = formatting + _ptext;
+ 	_modified = true;
++	if (_type == kCastText && _cast->_isExternal && _cast->getArchive())
++		_cast->getArchive()->setTextOverride(_castId, text);
+ }
+ 
+ int TextCastMember::getLineCount() {
+@@ -644,6 +647,11 @@
+ 	}
+ 
+ 	_loaded = true;
++	if (_type == kCastText && _cast->_isExternal && _cast->getArchive()) {
++		Common::String text;
++		if (_cast->getArchive()->getTextOverride(_castId, text))
++			setRawText(text);
++	}
+ }
+ 
+ void TextCastMember::unload() {
