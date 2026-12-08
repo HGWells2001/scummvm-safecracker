@@ -46,6 +46,7 @@ static const DebugChannelDef debugChannels[] = {
 	{Director::kDebugLingoExec, "lingoexec", "Lingo script execution"},
 	{Director::kDebugLingoThe, "lingothe", "Lingo property access"},
 	{Director::kDebugImages, "images", "Image and video rendering"},
+	{Director::kDebugSound, "sound", "Director sound playback"},
 	{Director::kDebugFewFramesOnly, "fewframesonly", "Run only the first frames"},
 	DEBUG_CHANNEL_END
 };

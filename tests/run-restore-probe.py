@@ -43,8 +43,10 @@ def main():
         command = [
             str(exe), f"--config={config}", f"--path={cd}", f"--savepath={root}",
             f"--logfile={log_file}", f"--extrapath={support}", f"--themepath={support}",
-            "--gfx-mode=surfacesdl", "--no-fullscreen", "--debuglevel=3",
-            "--debugflags=events", "safecracker:safecracker",
+            "--gfx-mode=surfacesdl", "--no-fullscreen",
+            "--debuglevel=5" if args.check_sweeper else "--debuglevel=3",
+            "--debugflags=events,sound" if args.check_sweeper else "--debugflags=events",
+            "safecracker:safecracker",
         ]
         env = dict(os.environ, SAFECRACKER_RESTORE_PROBE="1", SDL_AUDIODRIVER="dummy",
                    SDL_VIDEODRIVER="offscreen", SDL_RENDER_DRIVER="software",
@@ -86,6 +88,7 @@ def main():
                 "SWEEPER_PROBE click node=6 hotspot=177",
                 "SWEEPER_PROBE computer input",
                 "SWEEPER_PROBE new game button",
+                "DirectorSound::playCastMember(): playing cast ID member 24 of castLib 1",
                 "SWEEPER_PROBE board target active=2 mouse=0",
                 "SWEEPER_PROBE first reveal state mines=10 gameOver=0",
             )
@@ -104,7 +107,7 @@ def main():
     if args.check_panorama:
         print("The restored view moved and Darwin rendered the already-cracked sign.")
     if args.check_sweeper:
-        print("The game reached Sweeper through the reception and revealed the first tile.")
+        print("The game reached Sweeper through the reception, played Click and revealed the first tile.")
 
 
 if __name__ == "__main__":
