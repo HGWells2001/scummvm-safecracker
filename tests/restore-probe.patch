@@ -1,8 +1,89 @@
+diff --git a/engines/director/lingo/xtras/q/qtvrxtra.cpp b/engines/director/lingo/xtras/q/qtvrxtra.cpp
+index 6e36464..5665eb2 100644
+--- a/engines/director/lingo/xtras/q/qtvrxtra.cpp
++++ b/engines/director/lingo/xtras/q/qtvrxtra.cpp
+@@ -19,6 +19,8 @@
+  *
+  */
+ 
++#define FORBIDDEN_SYMBOL_EXCEPTION_getenv
++
+ #include "common/system.h"
+ #include "common/tokenizer.h"
+ 
+@@ -160,6 +162,8 @@ IsQTVRMovie object me --> integer (non-zero if the movie is a valid, open QTVR m
+  */
+ 
+ namespace Director {
++
++bool probeClickedDarwin = false;
+ const char *const QtvrxtraXtra::xlibName = "QTVRXtra";
+ const XlibFileDesc QtvrxtraXtra::fileNames[] = {
+ 	{ "qtvrxtra",	nullptr },
+@@ -571,6 +575,50 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
+ 		return;
+ 	}
+ 
++	static int probePhase = 0;
++	if (getenv("SAFECRACKER_PANORAMA_PROBE") && probePhase < 2 &&
++			me->_video->getQTVRType() == Common::QuickTimeParser::QTVRType::PANORAMA &&
++			me->_video->getCurrentNodeID() == 9) {
++		Common::Point point(pos);
++		const int target = probePhase == 0 ? 0 : 180;
++		bool found = false;
++		for (int y = 24; y < me->_rect.height() - 24 && !found; y += 4) {
++			for (int x = 24; x < me->_rect.width() - 56; x += 4) {
++				me->_video->handleMouseMove(x, y);
++				if (me->_video->getRolloverHotspotID() != target)
++					continue;
++				if (probePhase == 0) {
++					me->_video->handleMouseMove(x + 32, y);
++					if (me->_video->getRolloverHotspotID() != 0)
++						continue;
++				}
++				point = Common::Point(x + me->_rect.left, y + me->_rect.top);
++				found = true;
++				break;
++			}
++		}
++		warning("PANORAMA_PROBE hotspot %d found=%d point=%d,%d", target, found, point.x, point.y);
++		if (!found)
++			probePhase = 2;
++		probeClickedDarwin = found && probePhase == 1;
++		if (probePhase < 2) {
++			Common::Event input;
++			input.mouse = point;
++			input.type = Common::EVENT_MOUSEMOVE;
++			g_system->getEventManager()->pushEvent(input);
++			input.type = Common::EVENT_LBUTTONDOWN;
++			g_system->getEventManager()->pushEvent(input);
++			if (probePhase == 0) {
++				input.mouse.x += 32;
++				input.type = Common::EVENT_MOUSEMOVE;
++				g_system->getEventManager()->pushEvent(input);
++			}
++			input.type = Common::EVENT_LBUTTONUP;
++			g_system->getEventManager()->pushEvent(input);
++			++probePhase;
++		}
++	}
++
+ 	// An exit request ends the current mouse-over session only.
+ 	me->_exitMouseOver = false;
+ 
 diff --git a/engines/director/score.cpp b/engines/director/score.cpp
-index f54b01f..f973530 100644
+index f54b01f..2b66633 100644
 --- a/engines/director/score.cpp
 +++ b/engines/director/score.cpp
-@@ -50,6 +50,7 @@
+@@ -38,6 +38,7 @@
+ 
+ #include "director/director.h"
+ #include "director/debugger.h"
++#include "director/archive.h"
+ #include "director/cast.h"
+ #include "director/frame.h"
+ #include "director/score.h"
+@@ -50,10 +51,13 @@
  #include "director/castmember/filmloop.h"
  #include "director/castmember/movie.h"
  #include "director/castmember/transition.h"
@@ -10,12 +91,20 @@ index f54b01f..f973530 100644
  #include "director/debugger/debugtools.h"
  
  namespace Director {
-@@ -355,6 +356,48 @@ void Score::step() {
+ 
++extern bool probeCrackedSignRendered;
++
+ #include "director/palette-fade.h"
+ 
+ Score::Score(Movie *movie, bool haveInteractivity) {
+@@ -355,6 +359,74 @@ void Score::step() {
  
  	update();
  
 +	static bool restoreClicked = false;
 +	static bool restoreObserved = false;
++	static float initialPan = 0.0f;
++	static bool dragObserved = false;
 +	if (getenv("SAFECRACKER_RESTORE_PROBE")) {
 +		if (!restoreClicked && _curFrameNumber == 14) {
 +			for (Channel *channel : _channels) {
@@ -52,13 +141,93 @@ index f54b01f..f973530 100644
 +			warning("RESTORE_PROBE live panorama node=%d pan=%.3f tilt=%.3f", video->getCurrentNodeID(), video->getPanAngle(), video->getTiltAngle());
 +			for (const char *name : {"gGoToRoomList", "gGameTime", "gPercentDone", "gInventoryList", "gCrackedList"})
 +				warning("RESTORE_PROBE %s=%s", name, _lingo->_globalvars[name].asString().c_str());
-+			_playState = kPlayStopped;
++			initialPan = video->getPanAngle();
++			if (getenv("SAFECRACKER_PANORAMA_PROBE")) {
++				Common::Event move;
++				move.type = Common::EVENT_MOUSEMOVE;
++				move.mouse = Common::Point(320, 175);
++				g_system->getEventManager()->pushEvent(move);
++			} else {
++				_playState = kPlayStopped;
++			}
++		} else if (restoreObserved && getenv("SAFECRACKER_PANORAMA_PROBE")) {
++			const Datum &pano = _lingo->_globalvars["gQTVRPano"];
++			Video::QuickTimeDecoder *video = pano.type == OBJECT ? static_cast<QtvrxtraXtraObject *>(pano.u.obj)->_video : nullptr;
++			if (!dragObserved && video && ABS(video->getPanAngle() - initialPan) > 0.01f) {
++				warning("PANORAMA_PROBE live drag node=%d pan=%.3f before=%.3f", video->getCurrentNodeID(), video->getPanAngle(), initialPan);
++				dragObserved = true;
++			}
++			if (probeCrackedSignRendered && dragObserved)
++				_playState = kPlayStopped;
++			if (_movie->getArchive()->getPathName().baseName().equalsIgnoreCase("DARWIN.DXR")) {
++				warning("PANORAMA_PROBE DARWIN movie frame=%u", _curFrameNumber);
++				if (_curFrameNumber > 1) {
++					screenShot();
++					_playState = kPlayStopped;
++				}
++			}
 +		}
 +	}
 +
  	if (debugChannelSet(-1, kDebugFewFramesOnly) || debugChannelSet(-1, kDebugScreenshot)) {
  		warning("Score::startLoop(): ran frame %0d", _vm->_framesRan);
  		_vm->_framesRan++;
+diff --git a/engines/director/window.cpp b/engines/director/window.cpp
+index 241e805..47c4099 100644
+--- a/engines/director/window.cpp
++++ b/engines/director/window.cpp
+@@ -19,9 +19,13 @@
+  *
+  */
+ 
++#define FORBIDDEN_SYMBOL_EXCEPTION_getenv
++
+ #include "common/debug.h"
++#include "image/png.h"
+ #include "common/file.h"
+ #include "common/system.h"
++#include "common/savefile.h"
+ #include "common/macresman.h"
+ 
+ #include "graphics/macgui/macwindowmanager.h"
+@@ -43,6 +47,9 @@
+ 
+ namespace Director {
+ 
++extern bool probeClickedDarwin;
++bool probeCrackedSignRendered = false;
++
+ bool commandsWindowCallback(Graphics::WindowClick click, Common::Event &event, void *window) {
+ 	Window *w = (Window*)window;
+ 	return w->processWMEvent(click, event);
+@@ -334,6 +341,27 @@ bool Window::render(bool forceRedraw, Graphics::ManagedSurface *blitTo) {
+ 
+ 	debugC(7, kDebugImages, "Window::render(): Draw cycle finished in %d ms, %d dirty rects",  g_system->getMillis() - renderStartTime, dirtyRects.size());
+ 
++	if (probeClickedDarwin && !probeCrackedSignRendered && getenv("SAFECRACKER_PANORAMA_PROBE") && score->_channels.size() > 32) {
++		Channel *sign = score->_channels[32];
++		const CastMemberInfo *info = sign->_sprite->_cast ? sign->_sprite->_cast->getInfo() : nullptr;
++		if (sign->_visible && info && info->name.equalsIgnoreCase("crackedSign")) {
++			probeCrackedSignRendered = true;
++			warning("PANORAMA_PROBE rendered crackedSign on channel 32");
++#ifdef USE_PNG
++			Common::OutSaveFile *snapshot = g_system->getSavefileManager()->openForSaving("darwin-cracked.png", false);
++			if (snapshot) {
++				Graphics::Surface raw = blitTo->rawSurface();
++				Graphics::Surface *rgba = raw.convertTo(Graphics::PixelFormat::createFormatRGBA32(), _vm->getPalette());
++				Image::writePNG(*snapshot, *rgba);
++				snapshot->finalize();
++				delete snapshot;
++				rgba->free();
++				delete rgba;
++			}
++#endif
++		}
++	}
++
+ 	dirtyRects.clear();
+ 	_window->setContentDirty(true);
+ 
 diff --git a/gui/filebrowser-dialog.cpp b/gui/filebrowser-dialog.cpp
 index 88f690c..8e9e6d3 100644
 --- a/gui/filebrowser-dialog.cpp

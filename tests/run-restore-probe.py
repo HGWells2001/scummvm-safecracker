@@ -20,6 +20,7 @@ def main():
     parser.add_argument("--cd", required=True, type=Path)
     parser.add_argument("--extrapath", required=True, type=Path)
     parser.add_argument("--save", required=True, type=Path)
+    parser.add_argument("--check-panorama", action="store_true", help="also drag the view and click Darwin")
     args = parser.parse_args()
     exe = args.scummvm.resolve(strict=True)
     cd = args.cd.resolve(strict=True)
@@ -46,6 +47,9 @@ def main():
         env = dict(os.environ, SAFECRACKER_RESTORE_PROBE="1", SDL_AUDIODRIVER="dummy",
                    SDL_VIDEODRIVER="offscreen", SDL_RENDER_DRIVER="software",
                    PATH=str(support) + os.pathsep + os.environ.get("PATH", ""))
+        env.pop("SAFECRACKER_PANORAMA_PROBE", None)
+        if args.check_panorama:
+            env["SAFECRACKER_PANORAMA_PROBE"] = "1"
         for _ in range(3):
             try:
                 result = subprocess.run(command, env=env, cwd=root, capture_output=True, timeout=120)
@@ -61,6 +65,12 @@ def main():
             "RESTORE_PROBE gGameTime=20,03", "RESTORE_PROBE gPercentDone=0,6",
             'RESTORE_PROBE gCrackedList=["BLUESAFE": 0, "DARWIN": 0]',
         )
+        if args.check_panorama:
+            markers += (
+                "PANORAMA_PROBE live drag node=9",
+                "PANORAMA_PROBE hotspot 180 found=1",
+                "PANORAMA_PROBE rendered crackedSign on channel 32",
+            )
         inventory_line = next((line for line in log.splitlines() if "RESTORE_PROBE gInventoryList=" in line), "")
         items = set(re.findall(r'"([^"]+)": \[#objName:', inventory_line))
         missing = [marker for marker in markers if marker not in log]
@@ -68,7 +78,13 @@ def main():
             raise SystemExit(f"Restore probe failed (exit {result.returncode}, missing {missing}, inventory {sorted(items)}).")
         if save.read_bytes() != saved_bytes:
             raise SystemExit("Restore changed the copy of the input save.")
+        if args.check_panorama:
+            snapshot = root / "darwin-cracked.png"
+            if not snapshot.is_file() or not snapshot.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
+                raise SystemExit("The test did not capture the already-cracked sign.")
     print("Restore loaded R01 node 9, the saved orientation, all six items and both completed puzzles.")
+    if args.check_panorama:
+        print("The restored view moved and Darwin selected the already-cracked sign.")
 
 
 if __name__ == "__main__":
