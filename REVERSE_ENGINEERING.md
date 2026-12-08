@@ -34,6 +34,8 @@ Il decoder panoramico applica il movimento del puntatore durante `decodeNextFram
 
 Il menu interno chiama `QTVRExitMouseOver` prima di cambiare fotogramma. Il flag rimaneva impostato e faceva uscire dai cicli successivi prima che arrivasse il trascinamento. La riapertura di QuickTime VR lasciava anche il widget precedente registrato. In una build diagnostica, la rimozione del vecchio widget ha corretto il destinatario degli eventi senza riattivare la rotazione. La patch 0013 reimposta il flag prima dei callback a ogni nuova chiamata di `QTVRMouseOver`.
 
+La patch 0017 sostituisce decoder e widget solo dopo il caricamento riuscito. Director clona l’oggetto Xtra prima di eseguire `new`. La copia ora parte chiusa ed evita di condividere le risorse della panoramica sorgente. Il test su `R00.MOV` e `R01.MOV` ha anche riprodotto un crash nel distruttore del decoder quando il mosaico era già pronto e la superficie ingrandita non era stata ancora allocata. Il rilascio di quest’ultima verifica se esiste.
+
 Per riprodurre la verifica, avviare una partita dal CD, trascinare la panoramica verso la porta a vetri, aprirla e cliccare sul passaggio verso il marciapiede. Avanzare verso le strisce pedonali e attraversare. Verificare che l'indicatore della scena segua i nodi osservati. Proseguire sul lato della villa fino al cancello.
 
 ## Lucchetto e scala video

@@ -55,6 +55,7 @@ git apply /percorso/scummvm-safecracker/patches/0013-director-qtvr-mouseover-exi
 git apply /percorso/scummvm-safecracker/patches/0014-director-reverse-text-glyphs.patch
 git apply /percorso/scummvm-safecracker/patches/0015-director-line-position.patch
 git apply /percorso/scummvm-safecracker/patches/0016-director-external-cast-text.patch
+git apply /percorso/scummvm-safecracker/patches/0017-director-qtvr-movie-lifetime.patch
 ```
 
 Copia `engines/safecracker` dal repository nella cartella `engines` del checkout ScummVM. Compila entrambi i motori come statici.
@@ -75,6 +76,10 @@ Il test dei contesti di script usa due filmati sintetici. Esegui `py -3 tests/ru
 ### Test DirectSound
 
 Esegui `py -3 tests/run-directsound-smoke.py <percorso-scummvm.exe>` con Director, SDL e la patch 0007. Puoi passare `--extrapath <cartella>` per i dati di supporto. La prova genera un breve WAV sintetico e controlla la durata della riproduzione, l'attivazione e la disattivazione della ripetizione, lo stop e il riuso del canale.
+
+### Test di riapertura QuickTime VR
+
+Esegui `py -3 -B tests/run-qtvr-lifetime-smoke.py <percorso-scummvm.exe> --cd "D:\Giochi scumm\SC" --extrapath <cartella-supporto>` con una build SDL che include Safecracker e la patch 0017. Il test automatico usa due panoramiche del CD e verifica istanze distinte, riapertura, preservazione della panoramica in caso d'errore e chiusura ripetuta.
 
 ## Riferimenti
 

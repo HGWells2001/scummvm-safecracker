@@ -1,0 +1,164 @@
+diff --git a/engines/director/lingo/xtras/q/qtvrxtra.cpp b/engines/director/lingo/xtras/q/qtvrxtra.cpp
+index 91e92f1..6e36464 100644
+--- a/engines/director/lingo/xtras/q/qtvrxtra.cpp
++++ b/engines/director/lingo/xtras/q/qtvrxtra.cpp
+@@ -245,14 +245,23 @@ static const BuiltinProto xlibBuiltins[] = {
+ 
+ QtvrxtraXtraObject::QtvrxtraXtraObject(ObjectType ObjectType) :Object<QtvrxtraXtraObject>("Qtvrxtra") {
+ 	_objType = ObjectType;
++}
+ 
+-	_video = nullptr;
++QtvrxtraXtraObject::QtvrxtraXtraObject(const QtvrxtraXtraObject &other) : Object<QtvrxtraXtraObject>(other) {
++	// Lingo clones the receiver before invoking new(). Each clone starts closed.
++}
+ 
+-	_visible = false;
++QtvrxtraXtraObject::~QtvrxtraXtraObject() {
++	closeMovie();
++}
+ 
++void QtvrxtraXtraObject::closeMovie() {
++	_visible = false;
+ 	_passMouseDown = false;
+-
++	delete _widget;
+ 	_widget = nullptr;
++	delete _video;
++	_video = nullptr;
+ }
+ 
+ bool QtvrxtraXtraObject::hasProp(const Common::String &propName) {
+@@ -295,10 +304,7 @@ void QtvrxtraXtra::m_forget(int nargs) {
+ 
+ 	QtvrxtraXtraObject *me = (QtvrxtraXtraObject *)g_lingo->_state->me.u.obj;
+ 
+-	if (me->_video) {
+-		me->_video->close();
+-		delete me->_video;
+-	}
++	me->closeMovie();
+ }
+ 
+ void QtvrxtraXtra::m_QTVREnter(int nargs) {
+@@ -350,24 +356,19 @@ void QtvrxtraXtra::m_QTVROpen(int nargs) {
+ 	g_lingo->printArgs("QtvrxtraXtra::m_QTVROpen", nargs);
+ 	ARGNUMCHECK(3);
+ 
+-	Common::String visiblityStr = g_lingo->pop().asString();
++	Common::String visibilityStr = g_lingo->pop().asString();
+ 	Common::String rectStr = g_lingo->pop().asString();
+ 	Common::String pathStr = g_lingo->pop().asString();
+ 
+ 	QtvrxtraXtraObject *me = (QtvrxtraXtraObject *)g_lingo->_state->me.u.obj;
+ 
+-	if (visiblityStr.equalsIgnoreCase("visible")) {
+-		me->_visible = true;
+-	} else if (visiblityStr.equalsIgnoreCase("invisible")) {
+-		me->_visible = false;
+-	} else {
+-		Common::String error = Common::String::format("Error: Invalid visibility string: ('%s')!", visiblityStr.c_str());
++	const bool visible = visibilityStr.equalsIgnoreCase("visible");
++	if (!visible && !visibilityStr.equalsIgnoreCase("invisible")) {
++		Common::String error = Common::String::format("Error: Invalid visibility string: ('%s')!", visibilityStr.c_str());
+ 		g_lingo->push(error);
+ 		return;
+ 	}
+ 
+-	me->_rect = stringToRect(rectStr);
+-
+ 	Common::Path path = findMoviePath(pathStr);
+ 	if (path.empty()) {
+ 		Common::String error = Common::String::format("Error: Movie file ('%s') not found!", pathStr.c_str());
+@@ -375,14 +376,19 @@ void QtvrxtraXtra::m_QTVROpen(int nargs) {
+ 		return;
+ 	}
+ 
+-	me->_video = new Video::QuickTimeDecoder();
++	Video::QuickTimeDecoder *video = new Video::QuickTimeDecoder();
+ 	debugC(5, kDebugXObj, "QtvrxtraXtra::m_QTVROpen(): Loading QT file ('%s')", path.toString().c_str());
+-	if (!me->_video->loadFile(path)) {
++	if (!video->loadFile(path)) {
++		delete video;
+ 		Common::String error = Common::String::format("Error: Failed to load movie file ('%s')!", path.toString().c_str());
+ 		g_lingo->push(error);
+ 		return;
+ 	}
+ 
++	me->closeMovie();
++	me->_video = video;
++	me->_visible = visible;
++	me->_rect = stringToRect(rectStr);
+ 	me->_video->setTargetSize(me->_rect.width(), me->_rect.height());
+ 	me->_video->setOrigin(me->_rect.left, me->_rect.top);
+ 
+@@ -398,13 +404,7 @@ void QtvrxtraXtra::m_QTVRClose(int nargs) {
+ 
+ 	QtvrxtraXtraObject *me = (QtvrxtraXtraObject *)g_lingo->_state->me.u.obj;
+ 
+-	if (me->_video) {
+-		me->_video->close();
+-		delete me->_video;
+-		me->_video = nullptr;
+-
+-		delete me->_widget;
+-	}
++	me->closeMovie();
+ }
+ 
+ void QtvrxtraXtra::m_QTVRUpdate(int nargs) {
+@@ -439,7 +439,7 @@ void QtvrxtraXtra::m_QTVRIdle(int nargs) {
+ 
+ 	QtvrxtraXtraObject *me = (QtvrxtraXtraObject *)g_lingo->_state->me.u.obj;
+ 
+-	if (!me->_visible)
++	if (!me->_visible || !me->_video)
+ 		return;
+ 
+ 	Graphics::Surface const *frame = me->_video->decodeNextFrame();
+diff --git a/engines/director/lingo/xtras/q/qtvrxtra.h b/engines/director/lingo/xtras/q/qtvrxtra.h
+index 0f84571..4a8cd16 100644
+--- a/engines/director/lingo/xtras/q/qtvrxtra.h
++++ b/engines/director/lingo/xtras/q/qtvrxtra.h
+@@ -40,17 +40,20 @@ public:
+ class QtvrxtraXtraObject : public Object<QtvrxtraXtraObject> {
+ public:
+ 	QtvrxtraXtraObject(ObjectType objType);
++	QtvrxtraXtraObject(const QtvrxtraXtraObject &other);
++	~QtvrxtraXtraObject() override;
++	void closeMovie();
+ 
+ 	bool hasProp(const Common::String &propName) override;
+ 	Datum getProp(const Common::String &propName) override;
+ 
+-	Video::QuickTimeDecoder *_video;
+-	QtvrxtraWidget *_widget;
++	Video::QuickTimeDecoder *_video = nullptr;
++	QtvrxtraWidget *_widget = nullptr;
+ 
+ 	Common::Rect _rect;
+-	bool _visible;
++	bool _visible = false;
+ 
+-	bool _passMouseDown;
++	bool _passMouseDown = false;
+ 	bool _exitMouseOver = false;
+ 
+ 	Common::String _rolloverHotSpotHandler;
+diff --git a/video/qtvr_decoder.cpp b/video/qtvr_decoder.cpp
+index bd348f8..37e3eb3 100644
+--- a/video/qtvr_decoder.cpp
++++ b/video/qtvr_decoder.cpp
+@@ -518,8 +518,10 @@ QuickTimeDecoder::PanoTrackHandler::~PanoTrackHandler() {
+ 		_constructedPano->free();
+ 		delete _constructedPano;
+ 
+-		_upscaledConstructedPano->free();
+-		delete _upscaledConstructedPano;
++		if (_upscaledConstructedPano) {
++			_upscaledConstructedPano->free();
++			delete _upscaledConstructedPano;
++		}
+ 
+ 		if (_constructedHotspots) {
+ 			_constructedHotspots->free();
