@@ -46,6 +46,8 @@ La ripetizione del percorso iniziale con tutti i gettoni parte dal file `work\sc
 
 ## Prove precedenti
 
+La regressione di `BLUEPRNT` è pubblicata al commit `d1e442d4b7eacab77356c8f61cd83b254023cfb8`. La prova successiva verifica la bilancia fino al 59% partendo da R59. Il salvataggio locale della prova separata `work\sccompile\balance-from-keybox-ifgxb_cy\safecracker-balance-checkpoint.txt` ripristina R58 al nodo 65 al 57% e contiene la chiave del barile. La traversata con i gettoni da 50 e da 3d ha raggiunto R46 al 51% nel file `work\sccompile\coins-progression-m3fnddmh\piano\safecracker-piano-output.txt`.
+
 La patch 0006 e la prova sul pannello originale sono su `origin/main` al commit `0293e9cf3a67d3240bc658d961d8556984122129`. Le patch 0007 e 0008 aggiungono la ripetizione DirectSound e correggono l'annullamento dei selettori FileIO sul target Windows. La prova opzionale `-CD` del test FileIO verifica l'API Xtra con un salvataggio sintetico.
 
 Il rilevamento e l'introduzione dal CD funzionano nella build portatile Windows. Il test di estrazione VISE sul CD e i quattro casi sintetici sono passati. La verifica end-to-end rimane aperta.
