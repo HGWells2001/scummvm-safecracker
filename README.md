@@ -99,6 +99,8 @@ Con `--check-clock` la prova prosegue da `FILE2`, apre l’ascensore di R18 con 
 
 Con `--check-keybox` la prova prosegue da `STRONGBX`, usa la chiave appena raccolta per aprire il portachiavi di R09 e verifica l’indizio e le tre chiavi che contiene.
 
+Aggiungi `--check-persistence` a `--check-clock` o `--check-keybox` per tornare alla panoramica, inviare Ctrl+S al gioco e scrivere un nuovo salvataggio nella cartella temporanea. Una seconda esecuzione carica il salvataggio dal menu Restore e confronta nodo, orientamento, avanzamento, lista degli enigmi risolti e inventario.
+
 ## Riferimenti
 
 - [Tabella di rilevamento Director](https://github.com/scummvm/scummvm/blob/master/engines/director/detection_tables.h)

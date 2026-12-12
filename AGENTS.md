@@ -5,4 +5,5 @@
 - Esegui `py -3 -B -m unittest discover -s tests -v`. Imposta `SAFECRACKER_CD` alla cartella del CD per includere il test VISE reale.
 - Esegui `scummvm.exe --detect --path="D:\Giochi scumm\SC"` e avvia `safecracker:safecracker` con un file di configurazione e un percorso dei salvataggi isolati.
 - Usa i dati e gli script originali attraverso l'interprete. Registra le differenze osservate e testa ogni regressione attraverso gli ingressi normali del gioco.
+- Esegui `tests/run-restore-probe.py` con `--check-keybox --check-persistence` o `--check-clock --check-persistence` e la build strumentata per ripetere Save e Restore dal salvataggio post-Darwin. Per le prove in una finestra Windows, usa `--gfx-mode=opengl` se SurfaceSDL fallisce all’avvio.
 - Aggiorna i documenti di stato dopo ogni verifica. Pubblica solo codice, test sintetici e documentazione, senza dati del CD, credenziali, log grezzi o salvataggi.

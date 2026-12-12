@@ -185,7 +185,7 @@ index 6e36464..a719c17 100644
  	me->_exitMouseOver = false;
  
 diff --git a/engines/director/score.cpp b/engines/director/score.cpp
-index f54b01f..33400c1 100644
+index f54b01f..406908e 100644
 --- a/engines/director/score.cpp
 +++ b/engines/director/score.cpp
 @@ -38,6 +38,7 @@
@@ -210,7 +210,7 @@ index f54b01f..33400c1 100644
  #include "director/palette-fade.h"
  
  Score::Score(Movie *movie, bool haveInteractivity) {
-@@ -355,6 +359,348 @@ void Score::step() {
+@@ -355,6 +359,391 @@ void Score::step() {
  
  	update();
  
@@ -219,6 +219,48 @@ index f54b01f..33400c1 100644
 +	const bool checkClock = getenv("SAFECRACKER_CLOCK_PROBE") != nullptr;
 +	const bool checkKeybox = getenv("SAFECRACKER_KEYBOX_PROBE") != nullptr;
 +	const bool continueAfterReward = checkClock || checkKeybox;
++	const bool saveCheckpoint = getenv("SAFECRACKER_SAVE_CHECKPOINT") != nullptr;
++	static uint savePhase = 0;
++	static uint32 saveLastInput = 0;
++	auto sendCheckpointClick = [&](Common::Point point) {
++		Common::Event event;
++		event.mouse = point;
++		event.type = Common::EVENT_MOUSEMOVE;
++		g_system->getEventManager()->pushEvent(event);
++		event.type = Common::EVENT_LBUTTONDOWN;
++		g_system->getEventManager()->pushEvent(event);
++		event.type = Common::EVENT_LBUTTONUP;
++		g_system->getEventManager()->pushEvent(event);
++		++savePhase;
++		saveLastInput = g_system->getMillis();
++		warning("CHECKPOINT_PROBE click phase=%u frame=%d point=%d,%d", savePhase, _curFrameNumber, point.x, point.y);
++	};
++	auto finishProgression = [&]() {
++		if (!saveCheckpoint) {
++			_playState = kPlayStopped;
++		} else if (!savePhase) {
++			savePhase = 1;
++			saveLastInput = g_system->getMillis();
++		}
++	};
++	if (savePhase && g_system->getMillis() - saveLastInput >= 800) {
++		const auto movie = _movie->getArchive()->getPathName().baseName();
++		if (savePhase == 1 && (movie.equalsIgnoreCase("CLOCK.DXR") || movie.equalsIgnoreCase("KEYBOX.DXR"))) {
++			sendCheckpointClick(Common::Point(605, 293));
++		} else if (movie.equalsIgnoreCase("MAIN_ENG.DXR")) {
++			if (savePhase == 2 && _curFrameNumber == 20) {
++				Common::Event saveKey;
++				saveKey.type = Common::EVENT_KEYDOWN;
++				saveKey.kbd = Common::KeyState(Common::KEYCODE_s, 's', Common::KBD_CTRL);
++				g_system->getEventManager()->pushEvent(saveKey);
++				++savePhase;
++				saveLastInput = g_system->getMillis();
++				warning("CHECKPOINT_PROBE native Save shortcut");
++			} else if (savePhase == 3 && _lingo->_globalvars["gPrefsFileName"].asString().contains(getenv("SAFECRACKER_SAVE_CHECKPOINT"))) {
++				_playState = kPlayStopped;
++			}
++		}
++	}
 +	auto progressionClickPoint = [this](uint channel) {
 +		const Common::Rect bounds = _channels[channel]->getBbox();
 +		const Common::Point center((bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2);
@@ -345,12 +387,12 @@ index f54b01f..33400c1 100644
 +			lastClick = g_system->getMillis();
 +			++phase;
 +		}
-+		if (phase == 7) {
++		if (phase == 7 && !savePhase) {
 +			const auto inventory = _lingo->_globalvars["gInventoryList"].asString();
 +			if (inventory.contains("#objName: 20,") && inventory.contains("#objName: 22,") &&
 +					inventory.contains("#objName: 23,") && inventory.contains("#objName: 24,")) {
 +				warning("KEYS_PROBE KEYBOX collected gInventoryList=%s", inventory.c_str());
-+				_playState = kPlayStopped;
++				finishProgression();
 +			}
 +		}
 +	}
@@ -399,11 +441,11 @@ index f54b01f..33400c1 100644
 +					break;
 +				}
 +			}
-+			if (isClock && clockOpened && clockPhase == count) {
++			if (isClock && clockOpened && clockPhase == count && !savePhase) {
 +				const auto inventory = _lingo->_globalvars["gInventoryList"].asString();
 +				if (inventory.contains("#objName: 45,") && inventory.contains("#objName: 12, #fileName: \"fs000000001000\"")) {
 +					warning("KEYS_PROBE CLOCK collected gInventoryList=%s", inventory.c_str());
-+					_playState = kPlayStopped;
++					finishProgression();
 +				}
 +			}
 +		}
@@ -493,6 +535,7 @@ index f54b01f..33400c1 100644
 +	static float initialPan = 0.0f;
 +	static bool dragObserved = false;
 +	if (getenv("SAFECRACKER_RESTORE_PROBE")) {
++		const char *restoreRoom = getenv("SAFECRACKER_RESTORE_ROOM");
 +		if (!restoreClicked && _curFrameNumber == 14) {
 +			for (Channel *channel : _channels) {
 +				if (!channel || !channel->_sprite || !channel->_sprite->_cast)
@@ -517,7 +560,7 @@ index f54b01f..33400c1 100644
 +			}
 +		}
 +		if (restoreClicked && !restoreObserved && _lingo->_globalvars.contains("gSceneName") &&
-+				_lingo->_globalvars["gSceneName"].asString().equalsIgnoreCase("R01")) {
++				_lingo->_globalvars["gSceneName"].asString().equalsIgnoreCase(restoreRoom ? restoreRoom : "R01")) {
 +			const Datum &pano = _lingo->_globalvars["gQTVRPano"];
 +			if (pano.type != OBJECT)
 +				return;
@@ -638,7 +681,7 @@ index f4ef96c..0b077b1 100644
  	_window->setContentDirty(true);
  
 diff --git a/gui/filebrowser-dialog.cpp b/gui/filebrowser-dialog.cpp
-index 88f690c..8e9e6d3 100644
+index 88f690c..b6c44cf 100644
 --- a/gui/filebrowser-dialog.cpp
 +++ b/gui/filebrowser-dialog.cpp
 @@ -19,7 +19,10 @@
@@ -652,10 +695,18 @@ index 88f690c..8e9e6d3 100644
  
  #include "common/system.h"
  #include "common/algorithm.h"
-@@ -74,6 +77,16 @@ void FileBrowserDialog::open() {
+@@ -74,6 +77,24 @@ void FileBrowserDialog::open() {
  	Dialog::open();
  
  	updateListing();
++	if (const char *name = getenv("SAFECRACKER_SAVE_CHECKPOINT")) {
++		if (_mode == kFBModeSave) {
++			_fileName->setEditString(Common::U32String(name));
++			warning("CHECKPOINT_PROBE save chooser accepted");
++			handleCommand(nullptr, kChooseCmd, 0);
++			return;
++		}
++	}
 +	if (getenv("SAFECRACKER_RESTORE_PROBE") && _mode == kFBModeLoad && _fileList->getList().size() == 1) {
 +		setFocusWidget(_fileList);
 +		Common::Event selection;

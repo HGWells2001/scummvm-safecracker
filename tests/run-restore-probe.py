@@ -1,6 +1,7 @@
 """Verify the retail Restore path against a local post-Darwin save."""
 
 import argparse
+from collections import Counter
 import os
 from pathlib import Path
 import re
@@ -16,11 +17,81 @@ KEY_PUZZLES = {
     "STRONGBX": ("Key (room 27)", 10, 172, "STRONGBOX", 41),
     "FILE2": ("Key (room 06)", 6, 166, "FILE2", 15),
 }
+CHECKPOINT_NAME = "progression-checkpoint"
+CHECKPOINT_REWARDS = {
+    "R09": {"STRONGBX": 0, "KEYBOX": 0},
+    "R34": {"FILE2": 0, "CLOCK": 0},
+}
 
 
 def inventory_names(log, marker):
     line = next((line for line in log.splitlines() if marker in line), "")
     return set(re.findall(r'"([^"]+)": \[#objName:', line))
+
+
+def run_probe(command, env, root, log_file, timeout):
+    for _ in range(3):
+        try:
+            result = subprocess.run(command, env=env, cwd=root, capture_output=True, timeout=timeout)
+        except subprocess.TimeoutExpired as failure:
+            raise SystemExit("Restore probe timed out.") from failure
+        log = log_file.read_text(errors="replace") if log_file.exists() else ""
+        if not (result.returncode and "SDL_BlitSurface failed" in log and "RESTORE_PROBE" not in log):
+            break
+    return result.returncode, log
+
+
+def object_codes(line):
+    return Counter(map(int, re.findall(r"#objName: (\d+),", line)))
+
+
+def verify_checkpoint(root, command, env, room):
+    original = root / f"safecracker-{CHECKPOINT_NAME}.txt"
+    saved = original.read_bytes()
+    lines = saved.decode("cp1252").splitlines()
+    if lines[:2] != ["Safecracker saved game file", room]:
+        raise SystemExit(f"Unexpected checkpoint header or room {lines[:2]}.")
+    _, node, pan, tilt = lines[1:5]
+    count = int(lines[5].split()[1])
+    objects = object_codes("\n".join(lines[6:6 + count]))
+    percent = lines[lines.index("%done") + 1]
+    cracked = lines[lines.index("crackList") + 1]
+    required = {20, 22, 23, 24} if room == "R09" else {12, 15, 45}
+    consumed = {4, 41} if room == "R09" else {3}
+    puzzles = {"BLUESAFE": 0, "DARWIN": 0, **CHECKPOINT_REWARDS[room]}
+    if (percent != "1,0" or dict((name, int(value)) for name, value in re.findall(r'"([^"]+)": (\d+)', cracked)) != puzzles
+            or sum(objects.values()) != count or required - objects.keys() or consumed & objects.keys()):
+        raise SystemExit(f"Unexpected checkpoint progress or inventory in {room}.")
+
+    reload = root / "reload"
+    reload.mkdir()
+    copy = reload / original.name
+    copy.write_bytes(saved)
+    config = reload / "scummvm.ini"
+    config.write_bytes((root / "scummvm.ini").read_bytes())
+    log_file = reload / "scummvm.log"
+    overrides = {"--config": config, "--savepath": reload, "--logfile": log_file}
+    restore_command = [
+        f"{name}={overrides[name]}" if (name := arg.partition("=")[0]) in overrides else arg
+        for arg in command
+    ]
+    restore_env = {
+        name: value for name, value in env.items()
+        if not name.startswith("SAFECRACKER_")
+    }
+    restore_env.update(SAFECRACKER_RESTORE_PROBE="1", SAFECRACKER_RESTORE_ROOM=room)
+    exit_code, log = run_probe(restore_command, restore_env, reload, log_file, timeout=125)
+    markers = (
+        "RESTORE_PROBE menu input", "RESTORE_PROBE file chooser keyboard input",
+        f"RESTORE_PROBE live panorama node={node} pan={float(pan):.3f} tilt={float(tilt):.3f}",
+        f'RESTORE_PROBE gGoToRoomList=["{room}", "{node}", "{pan}", "{tilt}"]',
+        f"RESTORE_PROBE gPercentDone={percent}", f"RESTORE_PROBE gCrackedList={cracked}",
+    )
+    missing = [marker for marker in markers if marker not in log]
+    inventory = next((line for line in log.splitlines() if "RESTORE_PROBE gInventoryList=" in line), "")
+    if exit_code or missing or object_codes(inventory) != objects or copy.read_bytes() != saved:
+        raise SystemExit(f"Checkpoint Restore failed (exit {exit_code}, missing {missing}, inventory {object_codes(inventory)}).")
+    print(f"Save and Restore retained {room} node {node}, its orientation, 10% and all {count} inventory entries.")
 
 
 def main():
@@ -35,7 +106,10 @@ def main():
     followup.add_argument("--check-key", choices=KEY_PUZZLES, help="also reach the puzzle and use its original key")
     followup.add_argument("--check-clock", action="store_true", help="also collect the FILE2 clue and reach the clock via the elevator")
     followup.add_argument("--check-keybox", action="store_true", help="also collect the key to room 09 and open KEYBOX")
+    parser.add_argument("--check-persistence", action="store_true", help="save and reload the rewards from --check-clock or --check-keybox")
     args = parser.parse_args()
+    if args.check_persistence and not (args.check_clock or args.check_keybox):
+        parser.error("--check-persistence requires --check-clock or --check-keybox")
     exe = args.scummvm.resolve(strict=True)
     cd = args.cd.resolve(strict=True)
     support = args.extrapath.resolve(strict=True)
@@ -73,6 +147,8 @@ def main():
         env.pop("SAFECRACKER_FILE2_PROBE", None)
         env.pop("SAFECRACKER_CLOCK_PROBE", None)
         env.pop("SAFECRACKER_KEYBOX_PROBE", None)
+        env.pop("SAFECRACKER_SAVE_CHECKPOINT", None)
+        env.pop("SAFECRACKER_RESTORE_ROOM", None)
         if args.check_panorama:
             env["SAFECRACKER_PANORAMA_PROBE"] = "1"
         if args.check_sweeper:
@@ -83,14 +159,9 @@ def main():
             env["SAFECRACKER_CLOCK_PROBE"] = "1"
         if args.check_keybox:
             env["SAFECRACKER_KEYBOX_PROBE"] = "1"
-        for _ in range(3):
-            try:
-                result = subprocess.run(command, env=env, cwd=root, capture_output=True, timeout=210 if args.check_clock else 180)
-            except subprocess.TimeoutExpired as failure:
-                raise SystemExit("Restore probe timed out.") from failure
-            log = log_file.read_text(errors="replace") if log_file.exists() else ""
-            if not (result.returncode and "SDL_BlitSurface failed" in log and "RESTORE_PROBE" not in log):
-                break
+        if args.check_persistence:
+            env["SAFECRACKER_SAVE_CHECKPOINT"] = CHECKPOINT_NAME
+        exit_code, log = run_probe(command, env, root, log_file, timeout=210 if args.check_clock else 180)
         markers = (
             "RESTORE_PROBE menu input", "RESTORE_PROBE file chooser keyboard input",
             "RESTORE_PROBE live panorama node=9 pan=264.900 tilt=0.000",
@@ -148,10 +219,12 @@ def main():
                 "KEYS_PROBE KEYBOX opened gPercentDone=1,0",
                 "KEYS_PROBE KEYBOX collected gInventoryList=",
             )
+        if args.check_persistence:
+            markers += ("CHECKPOINT_PROBE native Save shortcut", "CHECKPOINT_PROBE save chooser accepted")
         items = inventory_names(log, "RESTORE_PROBE gInventoryList=")
         missing = [marker for marker in markers if marker not in log]
-        if result.returncode or missing or items != EXPECTED_INVENTORY:
-            raise SystemExit(f"Restore probe failed (exit {result.returncode}, missing {missing}, inventory {sorted(items)}).")
+        if exit_code or missing or items != EXPECTED_INVENTORY:
+            raise SystemExit(f"Restore probe failed (exit {exit_code}, missing {missing}, inventory {sorted(items)}).")
         if key_puzzle:
             opened_items = inventory_names(log, "KEYS_PROBE opened gInventoryList=")
             if opened_items != EXPECTED_INVENTORY - {key}:
@@ -169,6 +242,8 @@ def main():
             snapshot = root / "darwin-cracked.png"
             if not snapshot.is_file() or not snapshot.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
                 raise SystemExit("The test did not capture the already-cracked sign.")
+        if args.check_persistence:
+            verify_checkpoint(root, command, env, "R34" if args.check_clock else "R09")
     print("Restore loaded R01 node 9, the saved orientation, all six items and both completed puzzles.")
     if args.check_panorama:
         print("The restored view moved and Darwin rendered the already-cracked sign.")

@@ -8,7 +8,9 @@ Avviare `work\sccompile\scummvm-sweeper-sound-release.exe` con le DLL di `D:\22\
 
 Le prove `--check-key STRONGBX` e `--check-key FILE2` passano con `work\sccompile\scummvm-retail-reward-probe.exe`. Partono dal salvataggio a `R01` e passano per `R18` e `R27`. La prova di `FILE2` prosegue via il nodo 12 di `R27` e il nodo 11 di `R06`. Le aperture sono pubblicate su `origin/main` al commit `3cab85d8c9760734b512b1ed096dbeccd8664a10`. Le prove estese raccolgono la chiave di R09 o l’indizio per l’orologio.
 
-La build ordinaria `work\sccompile\scummvm-clock-release.exe` incorpora la patch 0021, pubblicata su `origin/main` al commit `b6b25f4748a16342beea6e873d02f550ea0708df`. La build di prova `work\sccompile\scummvm-progression-hit-probe.exe` raggiunge `R34` tramite l’ascensore e raccoglie le ricompense dell’orologio. La prova di `KEYBOX` passa per i nodi 9, 2 e 3 di R27 dopo il ritorno da `STRONGBX`, raggiunge R09 attraverso R06 e R07 e raccoglie tutte e quattro le ricompense. Verificare la persistenza delle ricompense attraverso Save e Restore.
+La build ordinaria `work\sccompile\scummvm-clock-release.exe` incorpora la patch 0021, pubblicata su `origin/main` al commit `b6b25f4748a16342beea6e873d02f550ea0708df`. Le prove da Darwin raggiungono `R34` tramite l’ascensore e `R09` da `STRONGBX` via `R06` e `R07`. La build `work\sccompile\scummvm-progression-persistence-probe.exe` accetta `--check-persistence` insieme alla prova di una delle due stanze.
+
+I salvataggi locali verificati sono `work\sccompile\keybox-hotkey-test-v4rwcrem\safecracker-keybox-checkpoint.txt` per R09 e `work\sccompile\clock-hotkey-test-237cu6rt\safecracker-clock-checkpoint.txt` per R34. Riprendere da una copia del primo per usare le chiavi di R07, R13 e R52. Il secondo permette di riprendere dal piano superiore con il cifrario e il frammento della cassaforte finale. Il progetto rimane incompleto.
 
 ## Prove precedenti
 
