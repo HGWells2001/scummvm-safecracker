@@ -26,6 +26,8 @@
 | Cassaforte dello stemma `HARNESK` | `R18`, nodo 15, hotspot 168 | Tre quadranti, maniglia e oggetti nel vano | Chiave di R24 e frammento T-1001 | Aperta dal salvataggio di R12 al 37%, con chiave e frammento raccolti | Chiave usata in `HANDDRY` |
 | Asciugamani `HANDDRY` | `R24`, nodo 5, hotspot 153 | Selezione e Use durante il timer | Frammento T-1001 | Il ciclo accetta la chiave e lascia raccogliere un terzo frammento T-1001. La partita con `FOURDL2` arriva al 39% | Proseguire verso l’ascensore |
 | Radio `RADIO` | `R36`, nodo 4, hotspot 156 | Pulsanti delle bande, sintonia tenuta premuta, O | Frammenti T-1001 e cassaforte finale | L’indizio di `VOICE` conduce alle quattro stazioni, poi si apre il vano. La partita raggiunge il 45% | Proseguire in R44 |
+| Cassaforte della nave `AMIRAL` | `R44`, nodo 6, hotspot 165 | Dieci passi del quadrante nei due sensi, raccolta nel vano | Frammento T-1001 | Si apre dopo il secondo passaggio alla riproduzione inversa. Restore conserva il 47% | Proseguire in R46 |
+| Registratore e pianoforte `TAPEREC`, `PIANO` | `R46`, nodi 6 e 3, hotspot 163 e 157 | Riproduzione e quattordici note nell’ottava corretta | Cifrario per R49 e frammento finale | La riproduzione del nastro e l’apertura del pianoforte sono state esercitate nella stessa partita, al 51% | Usare il cifrario in `PYRAMID` |
 
 ## Posizione dei filmati nel grafo
 

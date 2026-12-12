@@ -38,6 +38,8 @@ Le regressioni e i salvataggi di R12 e R13 sono pubblicati su `origin/main` al c
 
 Le verifiche di R14, R18 e R24 sono pubblicate su `origin/main` al commit `3d19b0938b2b4e0201d9dd654e9494485ef5f08d`. La partita prosegue nel salvataggio `work\sccompile\clock-from-keybox-u7jz3pxb\safecracker-clock-handdry-checkpoint.txt` in R34 al 41%. Il salvataggio dopo la radio è `work\sccompile\radio-from-keybox-1es2t22h\safecracker-radio-checkpoint.txt`, in R36 al nodo 4, al 45% e con tredici voci. Riprendere da una copia e proseguire verso la nave in R44.
 
+Le verifiche di R34 e R36 sono pubblicate su `origin/main` al commit `fccde874fd108492ab8e4126705e56e79e057c1d`. La correzione di SurfaceSDL è pubblicata al commit `aa28de8c7a39b491d45289d95af372cadc7ea921`. La build ordinaria `work\sccompile\scummvm-surface-release.exe` ha caricato il file `work\sccompile\amiral-from-keybox-ig3o5xji\safecracker-amiral-checkpoint.txt` al 47%. La finestra è in pausa in R44. Il salvataggio dopo il nastro e il pianoforte è `work\sccompile\piano-from-keybox-0lz4tq05\safecracker-piano-checkpoint.txt` in R46 al nodo 3, al 51% con quattordici voci. Riprendere da una copia e usare il terzo cifrario in `PYRAMID` in R49.
+
 ## Prove precedenti
 
 La patch 0006 e la prova sul pannello originale sono su `origin/main` al commit `0293e9cf3a67d3240bc658d961d8556984122129`. Le patch 0007 e 0008 aggiungono la ripetizione DirectSound e correggono l'annullamento dei selettori FileIO sul target Windows. La prova opzionale `-CD` del test FileIO verifica l'API Xtra con un salvataggio sintetico.

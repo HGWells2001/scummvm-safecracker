@@ -124,6 +124,8 @@ Con `--check-locker`, usa il salvataggio di R13 per verificare la sovrapposizion
 
 `--check-clock --check-persistence` accetta anche il salvataggio dopo `HANDDRY` in R24. Da lì entra in ascensore, raggiunge R34 e aggiunge il cifrario e il frammento ai progressi già salvati. `--check-radio --check-persistence` parte dal salvataggio di R34 di questa partita e verifica la sintonia, i frammenti e Restore in R36.
 
+`--check-amiral --check-persistence` usa il salvataggio di R36, gira il quadrante della nave e ricarica R44 dopo la raccolta del frammento. Da quel salvataggio, `--check-piano --check-persistence` riproduce il nastro, suona la melodia e verifica la persistenza del cifrario e del frammento in R46.
+
 ## Riferimenti
 
 - [Tabella di rilevamento Director](https://github.com/scummvm/scummvm/blob/master/engines/director/detection_tables.h)
