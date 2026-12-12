@@ -129,6 +129,8 @@ Con `--check-locker`, usa il salvataggio di R13 per verificare la sovrapposizion
 
 `--check-pyramid --check-persistence` parte dal salvataggio del pianoforte in R46. Usa il terzo cifrario tra gli oggetti reali, allinea i livelli, prende le due ricompense e ricarica R49. `tests/lingo-sort-after-setat.lingo` esercita anche l’ordinamento dopo un’assegnazione indicizzata, con un elenco di stringhe e uno numerico.
 
+`--check-blueprint --check-persistence` usa il salvataggio in R55 al nodo 35 dopo la discesa dalla biblioteca. Attraversa il passaggio verso R59, aggiunge la pergamena di `BLUEPRNT.DXR` al fascio e ricarica R59 al nodo 24.
+
 ## Riferimenti
 
 - [Tabella di rilevamento Director](https://github.com/scummvm/scummvm/blob/master/engines/director/detection_tables.h)

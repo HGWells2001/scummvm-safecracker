@@ -30,6 +30,7 @@
 | Registratore e pianoforte `TAPEREC`, `PIANO` | `R46`, nodi 6 e 3, hotspot 163 e 157 | Riproduzione e quattordici note nell’ottava corretta | Cifrario per R49 e frammento finale | La riproduzione del nastro e l’apertura del pianoforte sono state esercitate nella stessa partita, al 51% | Usare il cifrario in `PYRAMID` |
 | Piramide `PYRAMID` | `R49`, nodo 5, hotspot 158 | Use con il terzo cifrario, rotazione dei livelli, foto e busta | Frammento fotografico e codice finale | La patch 0025 consente il confronto dei livelli ordinati nello script Lingo. La partita raggiunge il 55% e salva il risultato | Usare la foto nel dispensatore e il codice in R52 |
 | Passaggio della biblioteca | `R37`, nodo 16, hotspot 163 | Tirare la corda | Accesso a R55 | La scena originale arriva al nodo 35 di R55 e consente di salvare in cantina | Verificare anche la risalita |
+| Progetto in cantina `BLUEPRNT` | `R59`, nodo 24, hotspot 152 | Attraversare il passaggio da R55 e sollevare la pergamena | Sesta pergamena raccolta per T-1001 | Apertura, raccolta e ripristino verificati al 57% | Riunire le pergamene mancanti |
 
 ## Posizione dei filmati nel grafo
 
