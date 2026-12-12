@@ -77,6 +77,10 @@ Le prove attraverso Restore confermano le due aperture e il consumo delle chiavi
 
 La chiave raccolta da `STRONGBX` ha codice 41, quello che lo script di `KEYBOX` attende con Use. `KEYBOX` si trova al nodo 10 di `R09`, hotspot 159. Lo script originale registra altri due punti percentuali e il filmato contiene chiavi e un indizio. Il grafo indica un percorso da `R27` attraverso `R06` e `R07` fino a `R09`.
 
+L’accesso al piano dell’orologio passa per `PANELFL1`, hotspot 169 al nodo 8 di `R18`. Il filmato imposta il nodo 36 come destinazione di ritorno dopo il codice. Il nodo 36 conduce alla cabina al nodo 37. Il pulsante 2 esegue `elev2Btn`, che chiude la cabina, muove la panoramica e apre al nodo 40. Da lì il grafo conduce all’orologio di `R34`, nodo 3, attraverso l’annesso del cannone. Il filmato dell’orologio controlla la sequenza III, VII, I. [The Walkthrough King, ascensore e orologio](https://www.walkthroughking.com/text/safecracker.aspx)
+
+Al terzo clic il filmato `HANDLES.MOV` arriva a 300 unità, torna a 0 e riparte. Prima della patch 0021, la sottrazione di uno dal tempo del decoder a zero produceva un valore senza segno oltre la soglia e il limite superiore lo riportava al termine del filmato. Il ciclo Lingo proseguiva da 301 e superava il punto di arresto richiesto. La patch arrotonda a unità intere da un prodotto a 64 bit e restituisce 0 quando il decoder è a 0 ms.
+
 `handlePanoAnim` consulta il campo `fOpenOnce` e l’elenco `gCrackedList`. Dopo Restore, un clic sull’hotspot 180 di Darwin seleziona `crackedSign` e lascia il giocatore nella panoramica. Il cast Rich Text originale usa glifi neri con copertura alpha nel bitmap `RTE2`. Convertendo il widget in RGB565 prima del blit, sia i glifi sia i pixel trasparenti diventavano neri. Con inchiostro `BackgndTrans` il rettangolo nero copriva il fondo rosso di `crackedBkg`. La patch 0018 conserva l’alpha fino alla composizione dei glifi sullo stage truecolor.
 
 ## Griglia di SWEEPER

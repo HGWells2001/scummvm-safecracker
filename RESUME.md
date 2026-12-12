@@ -8,6 +8,8 @@ Avviare `work\sccompile\scummvm-sweeper-sound-release.exe` con le DLL di `D:\22\
 
 Le prove `--check-key STRONGBX` e `--check-key FILE2` passano con `work\sccompile\scummvm-retail-reward-probe.exe`. Partono dal salvataggio a `R01` e passano per `R18` e `R27`. La prova di `FILE2` prosegue via il nodo 12 di `R27` e il nodo 11 di `R06`. Le aperture sono pubblicate su `origin/main` al commit `3cab85d8c9760734b512b1ed096dbeccd8664a10`. Le prove estese raccolgono la chiave di R09 o l’indizio per l’orologio.
 
+La build ordinaria `work\sccompile\scummvm-clock-release.exe` incorpora la patch 0021. La build strumentata `work\sccompile\scummvm-clock-fixed.exe` supporta `--check-clock` con lo stesso salvataggio, raggiunge `R34` tramite l’ascensore e apre l’orologio. Riprendere da `CLOCK` per la raccolta delle ricompense. Per `KEYBOX`, la prova locale torna da `STRONGBX` alla panoramica con la chiave di R09, ma il percorso di prova si è fermato in R27 prima di raggiungere R09.
+
 ## Prove precedenti
 
 La patch 0006 e la prova sul pannello originale sono su `origin/main` al commit `0293e9cf3a67d3240bc658d961d8556984122129`. Le patch 0007 e 0008 aggiungono la ripetizione DirectSound e correggono l'annullamento dei selettori FileIO sul target Windows. La prova opzionale `-CD` del test FileIO verifica l'API Xtra con un salvataggio sintetico.

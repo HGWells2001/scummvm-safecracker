@@ -59,6 +59,7 @@ git apply /percorso/scummvm-safecracker/patches/0017-director-qtvr-movie-lifetim
 git apply /percorso/scummvm-safecracker/patches/0018-director-rich-text-alpha.patch
 git apply /percorso/scummvm-safecracker/patches/0019-director-clickon-active-sprite.patch
 git apply /percorso/scummvm-safecracker/patches/0020-director-snd-null-command.patch
+git apply /percorso/scummvm-safecracker/patches/0021-director-video-time-zero.patch
 ```
 
 Copia `engines/safecracker` dal repository nella cartella `engines` del checkout ScummVM. Compila entrambi i motori come statici.
@@ -93,6 +94,8 @@ Con `--check-panorama` la verifica prosegue con un trascinamento e un clic su Da
 Con `--check-sweeper` la verifica segue gli hotspot originali della reception, avvia il computer e seleziona New Game. Controlla il suono Click nel mixer, il ciclo dei marcatori con il tasto destro, la prima casella scoperta, l’inizializzazione delle dieci mine e l’avanzamento del timer.
 
 Con `--check-key STRONGBX` o `--check-key FILE2` la verifica attraversa le stanze dopo Restore e apre il meccanismo selezionato con la sua chiave. Controlla che l’inventario perda la chiave di apertura, che l’avanzamento salga all’8% e che il successivo clic aggiunga rispettivamente la chiave di R09 o l’indizio per l’orologio.
+
+Con `--check-clock` la prova prosegue da `FILE2`, apre l’ascensore di R18 con il tastierino, sale al secondo piano e risolve l’orologio di R34. Verifica l’avanzamento al 10%.
 
 ## Riferimenti
 

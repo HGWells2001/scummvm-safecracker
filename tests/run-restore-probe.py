@@ -33,12 +33,14 @@ def main():
     followup.add_argument("--check-panorama", action="store_true", help="also drag the view and click Darwin")
     followup.add_argument("--check-sweeper", action="store_true", help="also walk to the computer and start Sweeper")
     followup.add_argument("--check-key", choices=KEY_PUZZLES, help="also reach the puzzle and use its original key")
+    followup.add_argument("--check-clock", action="store_true", help="also collect the FILE2 clue and reach the clock via the elevator")
     args = parser.parse_args()
     exe = args.scummvm.resolve(strict=True)
     cd = args.cd.resolve(strict=True)
     support = args.extrapath.resolve(strict=True)
     saved_bytes = args.save.read_bytes()
-    key_puzzle = KEY_PUZZLES.get(args.check_key)
+    key_movie = "FILE2" if args.check_clock else args.check_key
+    key_puzzle = KEY_PUZZLES.get(key_movie)
 
     with tempfile.TemporaryDirectory(prefix="safecracker-restore-") as directory:
         root = Path(directory)
@@ -66,15 +68,18 @@ def main():
         env.pop("SAFECRACKER_SWEEPER_PROBE", None)
         env.pop("SAFECRACKER_STRONGBOX_PROBE", None)
         env.pop("SAFECRACKER_FILE2_PROBE", None)
+        env.pop("SAFECRACKER_CLOCK_PROBE", None)
         if args.check_panorama:
             env["SAFECRACKER_PANORAMA_PROBE"] = "1"
         if args.check_sweeper:
             env["SAFECRACKER_SWEEPER_PROBE"] = "1"
         if key_puzzle:
             env[f"SAFECRACKER_{key_puzzle[3]}_PROBE"] = "1"
+        if args.check_clock:
+            env["SAFECRACKER_CLOCK_PROBE"] = "1"
         for _ in range(3):
             try:
-                result = subprocess.run(command, env=env, cwd=root, capture_output=True, timeout=180)
+                result = subprocess.run(command, env=env, cwd=root, capture_output=True, timeout=210 if args.check_clock else 180)
             except subprocess.TimeoutExpired as failure:
                 raise SystemExit("Restore probe timed out.") from failure
             log = log_file.read_text(errors="replace") if log_file.exists() else ""
@@ -115,10 +120,18 @@ def main():
             key, node, hotspot, _, reward_code = key_puzzle
             markers += (
                 f"KEYS_PROBE click node={node} hotspot={hotspot}",
-                f"Loading movie '{args.check_key}.DXR'",
+                f"Loading movie '{key_movie}.DXR'",
                 f"KEYS_PROBE selected original inventory entry {key}",
-                f'KEYS_PROBE opened gCrackedList=["BLUESAFE": 0, "DARWIN": 0, "{args.check_key}": 0]',
+                f'KEYS_PROBE opened gCrackedList=["BLUESAFE": 0, "DARWIN": 0, "{key_movie}": 0]',
                 "KEYS_PROBE opened gPercentDone=0,8",
+            )
+        if args.check_clock:
+            markers += (
+                "Loading movie 'PANELFL1.DXR'",
+                "KEYS_PROBE click node=37 hotspot=172",
+                "KEYS_PROBE observes node=40",
+                "Loading movie 'CLOCK.DXR'",
+                "KEYS_PROBE CLOCK solved 1,0",
             )
         items = inventory_names(log, "RESTORE_PROBE gInventoryList=")
         missing = [marker for marker in markers if marker not in log]
@@ -130,7 +143,7 @@ def main():
                 raise SystemExit(f"Key-use probe did not consume {key} (inventory {sorted(opened_items)}).")
             collected = next((line for line in log.splitlines() if "KEYS_PROBE collected gInventoryList=" in line), "")
             if f"#objName: {reward_code}," not in collected:
-                raise SystemExit(f"Key-use probe did not collect the reward from {args.check_key}.")
+                raise SystemExit(f"Key-use probe did not collect the reward from {key_movie}.")
         if save.read_bytes() != saved_bytes:
             raise SystemExit("Restore changed the copy of the input save.")
         if args.check_panorama:
@@ -143,7 +156,9 @@ def main():
     if args.check_sweeper:
         print("The game reached Sweeper through the reception, played Click, cycled tile markers and revealed the first tile with a running timer.")
     if key_puzzle:
-        print(f"The game reached {args.check_key}, used {key_puzzle[0]}, raised completion to 8% and collected its reward.")
+        print(f"The game reached {key_movie}, used {key_puzzle[0]}, raised completion to 8% and collected its reward.")
+    if args.check_clock:
+        print("The game unlocked and rode the elevator, then solved the clock in R34 and reached 10%.")
 
 
 if __name__ == "__main__":
