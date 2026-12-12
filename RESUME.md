@@ -8,7 +8,7 @@ Avviare `work\sccompile\scummvm-sweeper-sound-release.exe` con le DLL di `D:\22\
 
 Le prove `--check-key STRONGBX` e `--check-key FILE2` passano con `work\sccompile\scummvm-retail-reward-probe.exe`. Partono dal salvataggio a `R01` e passano per `R18` e `R27`. La prova di `FILE2` prosegue via il nodo 12 di `R27` e il nodo 11 di `R06`. Le aperture sono pubblicate su `origin/main` al commit `3cab85d8c9760734b512b1ed096dbeccd8664a10`. Le prove estese raccolgono la chiave di R09 o l’indizio per l’orologio.
 
-La build ordinaria `work\sccompile\scummvm-clock-release.exe` incorpora la patch 0021. La build strumentata `work\sccompile\scummvm-clock-fixed.exe` supporta `--check-clock` con lo stesso salvataggio, raggiunge `R34` tramite l’ascensore e apre l’orologio. Riprendere da `CLOCK` per la raccolta delle ricompense. Per `KEYBOX`, la prova locale torna da `STRONGBX` alla panoramica con la chiave di R09, ma il percorso di prova si è fermato in R27 prima di raggiungere R09.
+La build ordinaria `work\sccompile\scummvm-clock-release.exe` incorpora la patch 0021, pubblicata su `origin/main` al commit `b6b25f4748a16342beea6e873d02f550ea0708df`. La build di prova `work\sccompile\scummvm-progression-hit-probe.exe` raggiunge `R34` tramite l’ascensore e raccoglie le ricompense dell’orologio. La prova di `KEYBOX` passa per i nodi 9, 2 e 3 di R27 dopo il ritorno da `STRONGBX`, raggiunge R09 attraverso R06 e R07 e raccoglie tutte e quattro le ricompense. Verificare la persistenza delle ricompense attraverso Save e Restore.
 
 ## Prove precedenti
 

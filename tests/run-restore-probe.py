@@ -34,12 +34,15 @@ def main():
     followup.add_argument("--check-sweeper", action="store_true", help="also walk to the computer and start Sweeper")
     followup.add_argument("--check-key", choices=KEY_PUZZLES, help="also reach the puzzle and use its original key")
     followup.add_argument("--check-clock", action="store_true", help="also collect the FILE2 clue and reach the clock via the elevator")
+    followup.add_argument("--check-keybox", action="store_true", help="also collect the key to room 09 and open KEYBOX")
     args = parser.parse_args()
     exe = args.scummvm.resolve(strict=True)
     cd = args.cd.resolve(strict=True)
     support = args.extrapath.resolve(strict=True)
     saved_bytes = args.save.read_bytes()
     key_movie = "FILE2" if args.check_clock else args.check_key
+    if args.check_keybox:
+        key_movie = "STRONGBX"
     key_puzzle = KEY_PUZZLES.get(key_movie)
 
     with tempfile.TemporaryDirectory(prefix="safecracker-restore-") as directory:
@@ -69,6 +72,7 @@ def main():
         env.pop("SAFECRACKER_STRONGBOX_PROBE", None)
         env.pop("SAFECRACKER_FILE2_PROBE", None)
         env.pop("SAFECRACKER_CLOCK_PROBE", None)
+        env.pop("SAFECRACKER_KEYBOX_PROBE", None)
         if args.check_panorama:
             env["SAFECRACKER_PANORAMA_PROBE"] = "1"
         if args.check_sweeper:
@@ -77,6 +81,8 @@ def main():
             env[f"SAFECRACKER_{key_puzzle[3]}_PROBE"] = "1"
         if args.check_clock:
             env["SAFECRACKER_CLOCK_PROBE"] = "1"
+        if args.check_keybox:
+            env["SAFECRACKER_KEYBOX_PROBE"] = "1"
         for _ in range(3):
             try:
                 result = subprocess.run(command, env=env, cwd=root, capture_output=True, timeout=210 if args.check_clock else 180)
@@ -132,6 +138,15 @@ def main():
                 "KEYS_PROBE observes node=40",
                 "Loading movie 'CLOCK.DXR'",
                 "KEYS_PROBE CLOCK solved 1,0",
+                "KEYS_PROBE CLOCK collected gInventoryList=",
+            )
+        if args.check_keybox:
+            markers += (
+                "KEYS_PROBE click node=10 hotspot=159",
+                "Loading movie 'KEYBOX.DXR'",
+                'KEYS_PROBE KEYBOX opened gCrackedList=["BLUESAFE": 0, "DARWIN": 0, "KEYBOX": 0, "STRONGBX": 0]',
+                "KEYS_PROBE KEYBOX opened gPercentDone=1,0",
+                "KEYS_PROBE KEYBOX collected gInventoryList=",
             )
         items = inventory_names(log, "RESTORE_PROBE gInventoryList=")
         missing = [marker for marker in markers if marker not in log]
@@ -144,6 +159,10 @@ def main():
             collected = next((line for line in log.splitlines() if "KEYS_PROBE collected gInventoryList=" in line), "")
             if f"#objName: {reward_code}," not in collected:
                 raise SystemExit(f"Key-use probe did not collect the reward from {key_movie}.")
+        if args.check_keybox:
+            final_items = inventory_names(log, "KEYS_PROBE KEYBOX opened gInventoryList=")
+            if final_items != EXPECTED_INVENTORY - {"Key (room 27)"}:
+                raise SystemExit(f"KEYBOX did not consume the key to room 09 (inventory {sorted(final_items)}).")
         if save.read_bytes() != saved_bytes:
             raise SystemExit("Restore changed the copy of the input save.")
         if args.check_panorama:
@@ -158,7 +177,9 @@ def main():
     if key_puzzle:
         print(f"The game reached {key_movie}, used {key_puzzle[0]}, raised completion to 8% and collected its reward.")
     if args.check_clock:
-        print("The game unlocked and rode the elevator, then solved the clock in R34 and reached 10%.")
+        print("The game unlocked and rode the elevator, solved the clock in R34 and collected its cipher and final-safe code.")
+    if args.check_keybox:
+        print("The game opened KEYBOX with the key from STRONGBX, reached 10% and collected its keys and clue.")
 
 
 if __name__ == "__main__":

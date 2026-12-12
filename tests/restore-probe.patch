@@ -1,5 +1,5 @@
 diff --git a/engines/director/lingo/xtras/q/qtvrxtra.cpp b/engines/director/lingo/xtras/q/qtvrxtra.cpp
-index 6e36464..bcb2f20 100644
+index 6e36464..a719c17 100644
 --- a/engines/director/lingo/xtras/q/qtvrxtra.cpp
 +++ b/engines/director/lingo/xtras/q/qtvrxtra.cpp
 @@ -19,6 +19,8 @@
@@ -20,7 +20,7 @@ index 6e36464..bcb2f20 100644
  const char *const QtvrxtraXtra::xlibName = "QTVRXtra";
  const XlibFileDesc QtvrxtraXtra::fileNames[] = {
  	{ "qtvrxtra",	nullptr },
-@@ -571,6 +575,145 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
+@@ -571,6 +575,163 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
  		return;
  	}
  
@@ -35,6 +35,11 @@ index 6e36464..bcb2f20 100644
 +		{6, 238}, {7, 43}, {9, 248}, {10, 156}, {32, 158}, {14, 103}, {4, 32}, {3, 153}, {12, 155}, {11, 79}, {6, 166},
 +		{6, 83}, {5, 156}, {11, 158}, {12, 201}, {4, 7}, {6, 169}, {14, 171}, {32, 81}, {9, 117}, {7, 201}, {8, 169},
 +		{36, 245}, {37, 172}, {40, 33}, {39, 45}, {22, 200}, {23, 162}, {34, 164}, {12, 39}, {6, 200}, {5, 80}, {4, 230}, {3, 159}, {0, 0}};
++	static const RouteStep keybox[] = {{9, 122}, {8, 31}, {7, 243}, {5, 163}, {18, 165}, {31, 249},
++		{6, 238}, {7, 43}, {9, 248}, {10, 156}, {32, 158}, {14, 103}, {4, 165}, {9, 201}, {10, 172},
++		{10, 29}, {9, 231}, {2, 139}, {3, 153}, {12, 155}, {11, 79}, {6, 202}, {7, 50}, {8, 48},
++		{1, 153}, {9, 155}, {13, 225}, {4, 129}, {6, 228}, {9, 67}, {10, 153}, {14, 155},
++		{11, 75}, {9, 200}, {10, 159}, {0, 0}};
 +	static const RouteStep file2[] = {{9, 122}, {8, 31}, {7, 243}, {5, 163}, {18, 165}, {31, 249},
 +		{6, 238}, {7, 43}, {9, 248}, {10, 156}, {32, 158}, {14, 103}, {4, 32}, {3, 153}, {12, 155}, {11, 79}, {6, 166}, {0, 0}};
 +	const RouteStep *route = nullptr;
@@ -42,6 +47,8 @@ index 6e36464..bcb2f20 100644
 +	if (getenv("SAFECRACKER_SWEEPER_PROBE")) {
 +		route = sweeper;
 +		marker = "SWEEPER_PROBE";
++	} else if (getenv("SAFECRACKER_KEYBOX_PROBE")) {
++		route = keybox;
 +	} else if (getenv("SAFECRACKER_CLOCK_PROBE")) {
 +		route = clock;
 +	} else if (getenv("SAFECRACKER_STRONGBOX_PROBE")) {
@@ -56,6 +63,7 @@ index 6e36464..bcb2f20 100644
 +	}
 +	if (route && route[routeStep].node &&
 +			(route != clock || routeStep < 17 || g_lingo->_globalvars["gInventoryList"].asString().contains("#objName: 15,")) &&
++			(route != keybox || routeStep < 15 || g_lingo->_globalvars["gInventoryList"].asString().contains("#objName: 41,")) &&
 +			me->_video->getQTVRType() == Common::QuickTimeParser::QTVRType::PANORAMA &&
 +			me->_video->getCurrentNodeID() == route[routeStep].node) {
 +		const RouteStep step = route[routeStep];
@@ -76,18 +84,26 @@ index 6e36464..bcb2f20 100644
 +				}
 +			}
 +		}
-+		const int drag = 160;
 +		if (!found && rotations < 28) {
-+			for (int y = 48; y < me->_rect.height() - 48 && !found; y += 12) {
-+				for (int x = 24; x < me->_rect.width() - drag - 24; x += 8) {
-+					me->_video->handleMouseMove(x, y);
-+					const auto *spot = me->_video->getRolloverHotspot();
-+					if (spot && spot->type != MKTAG('l', 'i', 'n', 'k'))
-+						continue;
-+					point = Common::Point(x + me->_rect.left, y + me->_rect.top);
-+					found = true;
-+					break;
++			int drag = 160;
++			const int preferred = route == keybox && routeStep == 16 ? -1 : 1;
++			for (int direction : {preferred, -preferred}) {
++				drag = direction * 160;
++				for (int y = 8; y < me->_rect.height() - 8 && !found; y += 8) {
++					for (int x = 8; x < me->_rect.width() - 8; x += 8) {
++						if (x + drag < 8 || x + drag >= me->_rect.width() - 8)
++							continue;
++						me->_video->handleMouseMove(x, y);
++						const auto *spot = me->_video->getRolloverHotspot();
++						if (spot && spot->type != MKTAG('l', 'i', 'n', 'k'))
++							continue;
++						point = Common::Point(x + me->_rect.left, y + me->_rect.top);
++						found = true;
++						break;
++					}
 +				}
++				if (found)
++					break;
 +			}
 +			if (found) {
 +				Common::Event e;
@@ -103,6 +119,8 @@ index 6e36464..bcb2f20 100644
 +				g_system->getEventManager()->pushEvent(e);
 +				++rotations;
 +				warning("%s rotate node=%d target=%d pan=%.3f", marker, step.node, step.hotspot, me->_video->getPanAngle());
++			} else {
++				warning("%s no drag start node=%d target=%d pan=%.3f", marker, step.node, step.hotspot, me->_video->getPanAngle());
 +			}
 +		} else if (found) {
 +			Common::Event e;
@@ -167,7 +185,7 @@ index 6e36464..bcb2f20 100644
  	me->_exitMouseOver = false;
  
 diff --git a/engines/director/score.cpp b/engines/director/score.cpp
-index f54b01f..f9869ab 100644
+index f54b01f..33400c1 100644
 --- a/engines/director/score.cpp
 +++ b/engines/director/score.cpp
 @@ -38,6 +38,7 @@
@@ -192,15 +210,31 @@ index f54b01f..f9869ab 100644
  #include "director/palette-fade.h"
  
  Score::Score(Movie *movie, bool haveInteractivity) {
-@@ -355,6 +359,280 @@ void Score::step() {
+@@ -355,6 +359,348 @@ void Score::step() {
  
  	update();
  
 +	const bool checkStrongbox = getenv("SAFECRACKER_STRONGBOX_PROBE") != nullptr;
 +	const bool checkFile2 = getenv("SAFECRACKER_FILE2_PROBE") != nullptr;
 +	const bool checkClock = getenv("SAFECRACKER_CLOCK_PROBE") != nullptr;
-+	static bool clockBackClicked = false;
-+	static bool clockResumedPanorama = false;
++	const bool checkKeybox = getenv("SAFECRACKER_KEYBOX_PROBE") != nullptr;
++	const bool continueAfterReward = checkClock || checkKeybox;
++	auto progressionClickPoint = [this](uint channel) {
++		const Common::Rect bounds = _channels[channel]->getBbox();
++		const Common::Point center((bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2);
++		if (getMouseSpriteIDFromPos(center) == channel && getActiveSpriteIDFromPos(center) == channel)
++			return center;
++		for (int y = MAX<int>(0, bounds.top); y < bounds.bottom; ++y) {
++			for (int x = MAX<int>(1, bounds.left); x < bounds.right; ++x) {
++				const Common::Point point(x, y);
++				if (getMouseSpriteIDFromPos(point) == channel && getActiveSpriteIDFromPos(point) == channel)
++					return point;
++			}
++		}
++		return Common::Point();
++	};
++	static bool puzzleBackClicked = false;
++	static bool puzzleResumedPanorama = false;
 +	const char *puzzleMovie = checkStrongbox ? "STRONGBX.DXR" : "FILE2.DXR";
 +	if ((checkStrongbox || checkFile2) && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase(puzzleMovie)) {
 +		static int keyPhase = 0;
@@ -255,10 +289,10 @@ index f54b01f..f9869ab 100644
 +		if (rewardClicked && inventory.contains(rewardCode) && !rewardCollectedAt) {
 +			warning("KEYS_PROBE collected gInventoryList=%s", inventory.c_str());
 +			rewardCollectedAt = g_system->getMillis();
-+			if (!checkClock)
++			if (!continueAfterReward)
 +				_playState = kPlayStopped;
 +		}
-+		if (checkClock && rewardCollectedAt && !clockBackClicked && g_system->getMillis() - rewardCollectedAt >= 800) {
++		if (continueAfterReward && rewardCollectedAt && !puzzleBackClicked && g_system->getMillis() - rewardCollectedAt >= 800) {
 +			Common::Event event;
 +			event.mouse = Common::Point(605, 293);
 +			event.type = Common::EVENT_MOUSEMOVE;
@@ -267,17 +301,60 @@ index f54b01f..f9869ab 100644
 +			g_system->getEventManager()->pushEvent(event);
 +			event.type = Common::EVENT_LBUTTONUP;
 +			g_system->getEventManager()->pushEvent(event);
-+			clockBackClicked = true;
++			puzzleBackClicked = true;
 +		}
 +	}
-+	if (clockBackClicked && !clockResumedPanorama && _curFrameNumber == 20 &&
++	if (puzzleBackClicked && !puzzleResumedPanorama && _curFrameNumber == 20 &&
 +			_movie->getArchive()->getPathName().baseName().equalsIgnoreCase("MAIN_ENG.DXR")) {
 +		Common::Event move;
 +		move.type = Common::EVENT_MOUSEMOVE;
 +		move.mouse = Common::Point(320, 175);
 +		g_system->getEventManager()->pushEvent(move);
-+		clockResumedPanorama = true;
++		puzzleResumedPanorama = true;
 +	}
++	if (checkKeybox && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase("KEYBOX.DXR")) {
++		static uint phase = 0;
++		static uint32 lastClick = 0;
++		static bool opened = false;
++		Common::Point point;
++		const Common::String selected = _lingo->_globalvars["gObjSelected"].asString();
++		if (phase == 0 && _curFrameNumber == 3) {
++			point = Common::Point(365, 376);
++		} else if (phase == 1 && selected == "Key (room 09)") {
++			point = Common::Point(321, 399);
++		} else if (phase >= 2 && _curFrameNumber == 6 && g_system->getMillis() - lastClick >= 700) {
++			if (!opened && _lingo->_globalvars["gCrackedList"].asString().contains("KEYBOX")) {
++				opened = true;
++				for (const char *name : {"gCrackedList", "gPercentDone", "gInventoryList"})
++					warning("KEYS_PROBE KEYBOX opened %s=%s", name, _lingo->_globalvars[name].asString().c_str());
++			}
++			static const uint rewardChannels[] = {2, 3, 4, 5, 5};
++			if (opened && phase - 2 < ARRAYSIZE(rewardChannels))
++				point = progressionClickPoint(rewardChannels[phase - 2]);
++		}
++		if (point.x) {
++			Common::Event event;
++			event.mouse = point;
++			event.type = Common::EVENT_MOUSEMOVE;
++			g_system->getEventManager()->pushEvent(event);
++			event.type = Common::EVENT_LBUTTONDOWN;
++			g_system->getEventManager()->pushEvent(event);
++			event.type = Common::EVENT_LBUTTONUP;
++			g_system->getEventManager()->pushEvent(event);
++			warning("KEYS_PROBE KEYBOX action=%u selected=%s", phase, selected.c_str());
++			lastClick = g_system->getMillis();
++			++phase;
++		}
++		if (phase == 7) {
++			const auto inventory = _lingo->_globalvars["gInventoryList"].asString();
++			if (inventory.contains("#objName: 20,") && inventory.contains("#objName: 22,") &&
++					inventory.contains("#objName: 23,") && inventory.contains("#objName: 24,")) {
++				warning("KEYS_PROBE KEYBOX collected gInventoryList=%s", inventory.c_str());
++				_playState = kPlayStopped;
++			}
++		}
++	}
++
 +	if (checkClock) {
 +		const Common::String movie = _movie->getArchive()->getPathName().baseName();
 +		const bool isPanel = movie.equalsIgnoreCase("PANELFL1.DXR");
@@ -287,23 +364,29 @@ index f54b01f..f9869ab 100644
 +			static uint clockPhase = 0;
 +			static uint32 lastClick = 0;
 +			static const int panelMembers[] = {3, 10, 3, 4, 13};
-+			static const int clockMembers[] = {8, 12, 6};
++			static const int clockMembers[] = {8, 12, 6, 63, 64, 67};
++			static const uint clockFrames[] = {4, 4, 4, 7, 7, 14};
++			static bool clockOpened = false;
 +			uint &phase = isPanel ? panelPhase : clockPhase;
 +			const uint count = isPanel ? ARRAYSIZE(panelMembers) : ARRAYSIZE(clockMembers);
-+			const uint frame = isPanel ? 7 : 4;
-+			if (_curFrameNumber == frame && phase < count && g_system->getMillis() - lastClick >= 700) {
++			if (isClock && !clockOpened && _lingo->_globalvars["gCrackedList"].asString().contains("CLOCK")) {
++				clockOpened = true;
++				warning("KEYS_PROBE CLOCK solved %s", _lingo->_globalvars["gPercentDone"].asString().c_str());
++			}
++			if (phase < count && _curFrameNumber == (isPanel ? 7 : clockFrames[phase]) && g_system->getMillis() - lastClick >= 700) {
 +				const int member = isPanel ? panelMembers[phase] : clockMembers[phase];
-+				for (Channel *channel : _channels) {
++				for (uint channelId = 1; channelId < _channels.size(); ++channelId) {
++					Channel *channel = _channels[channelId];
 +					if (!channel || !channel->_sprite || !channel->_sprite->_cast)
 +						continue;
 +					const auto id = channel->_sprite->_castId;
 +					if (id.castLib != 1 || id.member != member)
 +						continue;
-+					const auto bounds = channel->getBbox();
-+					if (bounds.isEmpty())
++					const Common::Point point = progressionClickPoint(channelId);
++					if (!point.x)
 +						continue;
 +					Common::Event event;
-+					event.mouse = Common::Point((bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2);
++					event.mouse = point;
 +					event.type = Common::EVENT_MOUSEMOVE;
 +					g_system->getEventManager()->pushEvent(event);
 +					event.type = Common::EVENT_LBUTTONDOWN;
@@ -316,9 +399,12 @@ index f54b01f..f9869ab 100644
 +					break;
 +				}
 +			}
-+			if (isClock && clockPhase == count && _lingo->_globalvars["gCrackedList"].asString().contains("CLOCK")) {
-+				warning("KEYS_PROBE CLOCK solved %s", _lingo->_globalvars["gPercentDone"].asString().c_str());
-+				_playState = kPlayStopped;
++			if (isClock && clockOpened && clockPhase == count) {
++				const auto inventory = _lingo->_globalvars["gInventoryList"].asString();
++				if (inventory.contains("#objName: 45,") && inventory.contains("#objName: 12, #fileName: \"fs000000001000\"")) {
++					warning("KEYS_PROBE CLOCK collected gInventoryList=%s", inventory.c_str());
++					_playState = kPlayStopped;
++				}
 +			}
 +		}
 +	}

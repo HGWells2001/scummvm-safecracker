@@ -95,7 +95,9 @@ Con `--check-sweeper` la verifica segue gli hotspot originali della reception, a
 
 Con `--check-key STRONGBX` o `--check-key FILE2` la verifica attraversa le stanze dopo Restore e apre il meccanismo selezionato con la sua chiave. Controlla che l’inventario perda la chiave di apertura, che l’avanzamento salga all’8% e che il successivo clic aggiunga rispettivamente la chiave di R09 o l’indizio per l’orologio.
 
-Con `--check-clock` la prova prosegue da `FILE2`, apre l’ascensore di R18 con il tastierino, sale al secondo piano e risolve l’orologio di R34. Verifica l’avanzamento al 10%.
+Con `--check-clock` la prova prosegue da `FILE2`, apre l’ascensore di R18 con il tastierino, sale al secondo piano e risolve l’orologio di R34. Verifica l’avanzamento al 10%, il cifrario e il frammento finale.
+
+Con `--check-keybox` la prova prosegue da `STRONGBX`, usa la chiave appena raccolta per aprire il portachiavi di R09 e verifica l’indizio e le tre chiavi che contiene.
 
 ## Riferimenti
 
