@@ -60,6 +60,7 @@ git apply /percorso/scummvm-safecracker/patches/0018-director-rich-text-alpha.pa
 git apply /percorso/scummvm-safecracker/patches/0019-director-clickon-active-sprite.patch
 git apply /percorso/scummvm-safecracker/patches/0020-director-snd-null-command.patch
 git apply /percorso/scummvm-safecracker/patches/0021-director-video-time-zero.patch
+git apply /percorso/scummvm-safecracker/patches/0022-director-d5-video-sprite-type.patch
 ```
 
 Copia `engines/safecracker` dal repository nella cartella `engines` del checkout ScummVM. Compila entrambi i motori come statici.
@@ -108,6 +109,8 @@ Con `--check-liberty --check-persistence`, la seconda esecuzione ripristina R05,
 Con `--check-fridge` e lo stesso salvataggio di R09, la prova raggiunge R21, regola gli indicatori tenendo premuti i pulsanti e verifica la raccolta del blocco e del frammento per T-1001.
 
 Con `--check-keychain`, usa il salvataggio successivo a `LIBERTY` in R05, nodo 9, con il 12% e undici voci. La prova usa il blocco da `FRIDGE` per aprire `BLOCKKEY`, poi inserisce le tre chiavi in `KEYSAFE` e raccoglie le ricompense. Aggiungi `--check-persistence` per verificare anche la partita risultante in R07.
+
+Con `--check-diasafe` e lo stesso salvataggio di R05, la prova usa il disco in R06, riproduce l’apertura della cassaforte e raccoglie il frammento.
 
 ## Riferimenti
 

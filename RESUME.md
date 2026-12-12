@@ -22,7 +22,9 @@ La build `work\sccompile\scummvm-keychain-rewards.exe` apre `FRIDGE`, `BLOCKKEY`
 
 La regressione `--check-keychain --check-persistence` ha aperto le tre casseforti e ha ricaricato R07 con orientamento e inventario invariati. Il salvataggio di R05 permette una prova più corta di `DIASAFE`. In questa prova la sequenza del disco arriva allo ScoreScript 14, che rimane in attesa di `movieRate = 0` sul canale 2.
 
-La regressione della catena di R07 è verificata su `origin/main` al commit `0c353e503e87174164992c64e7b1de2b11e1d0d0`. La diagnosi locale con `work\sccompile\scummvm-diasafe-raw.exe` e `run-diasafe-raw.py DIASAFE` conferma che il decoder di `DIAOPEN.MOV` resta prima del primo fotogramma. Riprendere confrontando il tipo dello sprite 2, le dimensioni e il percorso di creazione del widget.
+La regressione della catena di R07 è verificata su `origin/main` al commit `0c353e503e87174164992c64e7b1de2b11e1d0d0`. La build ordinaria `work\sccompile\scummvm-diasafe-release.exe` incorpora la patch 0022. Con `work\sccompile\scummvm-diasafe-fixed.exe`, la prova `--check-diasafe` ricomincia dal salvataggio in R05 e raccoglie il frammento dopo il filmato di apertura. Il passo successivo è proseguire dalla partita di R07 attraverso `DIASAFE` e andare verso R14.
+
+Il salvataggio di continuazione è `work\sccompile\diasafe-from-keybox-kb_fpkfn\safecracker-diasafe-keysafe-checkpoint.txt` in R06, nodo 4, al 24%. Proviene dalla stessa partita di R07. Il disco è stato consumato e il documento dei frammenti è `cs1101`. Riprendere da una copia di questo salvataggio.
 
 ## Prove precedenti
 

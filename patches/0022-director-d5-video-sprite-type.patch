@@ -1,0 +1,16 @@
+diff --git a/engines/director/sprite.cpp b/engines/director/sprite.cpp
+index cd001b8..bc8ca41 100644
+--- a/engines/director/sprite.cpp
++++ b/engines/director/sprite.cpp
+@@ -555,6 +555,11 @@ void Sprite::setPosition(int x, int y) {
+ }
+ 
+ bool Sprite::checkSpriteType() {
++	// Director 5 scores can retain the bitmap sprite type when a channel
++	// switches to a digital video cast member.
++	if (_spriteType == kBitmapSprite && _cast->_type == kCastDigitalVideo && g_director->getVersion() >= 500)
++		return true;
++
+ 	// check whether the sprite type match the cast type
+ 	// if it doesn't match, then we treat it as transparent
+ 	// this happens in warlock-mac data/stambul/c up

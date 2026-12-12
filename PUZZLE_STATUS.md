@@ -16,6 +16,7 @@
 | Cassaforte `LIBERTY` | `R05`, nodo 9, hotspot 159 | Nove lettere e maniglia | Apertura, chiave e disco | Dal salvataggio in R09 si raggiunge e apre il filmato originale. L’avanzamento al 12%, la chiave e il disco persistono dopo Save e Restore | Usare il disco in R06 |
 | Frigorifero `FRIDGE` | `R21`, nodo 3, hotspot 158 | Tre indicatori, maniglia e oggetti nel frigorifero | Apertura, blocco di ghiaccio e frammento per T-1001 | La regolazione dei tre indicatori funziona tenendo premuti i pulsanti originali. La prova da R09 arriva al 14%. La partita da R05 usa il blocco in `BLOCKKEY` e conserva il frammento | Verificare l’uso del frammento |
 | Cassaforte del blocco di ghiaccio `BLOCKKEY` | `R07`, nodo 9, hotspot 162 | Blocco di ghiaccio e Use | Apertura e chiave 16 | Nella prova da R05, Use consuma il blocco preso da `FRIDGE` e la chiave entra nell’inventario. Il contatore passa dal 16% al 20% mentre lo script di apertura richiede due punti per esecuzione | Confrontare il doppio incremento con il runtime originale |
+| Cassaforte del disco `DIASAFE` | `R06`, nodo 4, hotspot 160 | Disco da `LIBERTY`, Use e tre pulsanti | Apertura e frammento | Con la patch 0022, il filmato di apertura riproduce i fotogrammi e lascia raccogliere il frammento. La partita proseguita da `KEYSAFE` arriva al 24% e salva tre frammenti uniti | Raccogliere il frammento mancante e usare la chiave a pezzi in R14 |
 
 ## Posizione dei filmati nel grafo
 

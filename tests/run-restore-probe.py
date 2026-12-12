@@ -125,6 +125,7 @@ def main():
     followup.add_argument("--check-liberty", action="store_true", help="load the R09 KEYBOX checkpoint and collect the rewards in LIBERTY")
     followup.add_argument("--check-fridge", action="store_true", help="load the R09 KEYBOX checkpoint and open the kitchen refrigerator")
     followup.add_argument("--check-keychain", action="store_true", help="load the R05 LIBERTY checkpoint and open KEYSAFE with all three keys")
+    followup.add_argument("--check-diasafe", action="store_true", help="load the R05 LIBERTY checkpoint and use its disc in DIASAFE")
     parser.add_argument("--check-persistence", action="store_true", help="save and reload the rewards from --check-clock, --check-keybox, --check-liberty or --check-keychain")
     args = parser.parse_args()
     if args.check_persistence and not (args.check_clock or args.check_keybox or args.check_liberty or args.check_keychain):
@@ -134,7 +135,8 @@ def main():
     support = args.extrapath.resolve(strict=True)
     saved_bytes = args.save.read_bytes()
     from_keybox = args.check_keysafe or args.check_liberty or args.check_fridge
-    expected_inventory = LIBERTY_INVENTORY if args.check_keychain else KEYBOX_INVENTORY if from_keybox else EXPECTED_INVENTORY
+    from_liberty = args.check_keychain or args.check_diasafe
+    expected_inventory = LIBERTY_INVENTORY if from_liberty else KEYBOX_INVENTORY if from_keybox else EXPECTED_INVENTORY
     key_movie = "FILE2" if args.check_clock else args.check_key
     if args.check_keybox:
         key_movie = "STRONGBX"
@@ -174,6 +176,7 @@ def main():
         env.pop("SAFECRACKER_LIBERTY_PROBE", None)
         env.pop("SAFECRACKER_FRIDGE_PROBE", None)
         env.pop("SAFECRACKER_KEYCHAIN_PROBE", None)
+        env.pop("SAFECRACKER_DIASAFE_PROBE", None)
         if args.check_panorama:
             env["SAFECRACKER_PANORAMA_PROBE"] = "1"
         if args.check_sweeper:
@@ -191,12 +194,13 @@ def main():
             for name in ("keysafe", "liberty", "fridge"):
                 if getattr(args, f"check_{name}"):
                     env[f"SAFECRACKER_{name.upper()}_PROBE"] = "1"
-        if args.check_keychain:
-            env.update(SAFECRACKER_RESTORE_ROOM="R05", SAFECRACKER_KEYCHAIN_PROBE="1")
+        if from_liberty:
+            env["SAFECRACKER_RESTORE_ROOM"] = "R05"
+            env["SAFECRACKER_DIASAFE_PROBE" if args.check_diasafe else "SAFECRACKER_KEYCHAIN_PROBE"] = "1"
         timeout = 230 if args.check_keychain else 210 if args.check_clock else 180
         exit_code, log = run_probe(command, env, root, log_file, timeout=timeout)
         markers = ("RESTORE_PROBE menu input", "RESTORE_PROBE file chooser keyboard input")
-        if args.check_keychain:
+        if from_liberty:
             markers += (
                 "RESTORE_PROBE live panorama node=9",
                 'RESTORE_PROBE gGoToRoomList=["R05", "9",',
@@ -298,6 +302,12 @@ def main():
                 "KEYCHAIN_PROBE click node=13 hotspot=159", "Loading movie 'KEYSAFE.DXR'",
                 "KEYCHAIN_PROBE KEYSAFE collected rewards progress=",
             )
+        if args.check_diasafe:
+            markers += (
+                "DIASAFE_PROBE click node=4 hotspot=160",
+                "Loading movie 'DIASAFE.DXR'",
+                "DIASAFE_PROBE collected code piece progress=1,4",
+            )
         items = inventory_names(log, "RESTORE_PROBE gInventoryList=")
         missing = [marker for marker in markers if marker not in log]
         if exit_code or missing or items != expected_inventory:
@@ -322,12 +332,15 @@ def main():
         if args.check_persistence:
             room = "R07" if args.check_keychain else "R34" if args.check_clock else "R05" if args.check_liberty else "R09"
             verify_checkpoint(root, command, env, room)
-    if args.check_keychain:
+    if from_liberty:
         print("Restore loaded R05 node 9 at 12%, with eleven items and five completed puzzles.")
+    if args.check_keychain:
         print("The game retrieved the third key through FRIDGE and BLOCKKEY, opened KEYSAFE and collected its rewards.")
-    elif from_keybox:
+    if args.check_diasafe:
+        print("The game used the disc in DIASAFE, played the opening animation and collected the code piece at 14%.")
+    if from_keybox:
         print("Restore loaded R09 node 10, all nine items and four completed puzzles.")
-    else:
+    if not (from_keybox or from_liberty):
         print("Restore loaded R01 node 9, the saved orientation, all six items and both completed puzzles.")
     if args.check_panorama:
         print("The restored view moved and Darwin rendered the already-cracked sign.")

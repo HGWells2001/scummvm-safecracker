@@ -1,5 +1,5 @@
 diff --git a/engines/director/lingo/xtras/q/qtvrxtra.cpp b/engines/director/lingo/xtras/q/qtvrxtra.cpp
-index 6e36464..416cb7b 100644
+index 6e36464..2c82fe3 100644
 --- a/engines/director/lingo/xtras/q/qtvrxtra.cpp
 +++ b/engines/director/lingo/xtras/q/qtvrxtra.cpp
 @@ -19,6 +19,8 @@
@@ -20,7 +20,7 @@ index 6e36464..416cb7b 100644
  const char *const QtvrxtraXtra::xlibName = "QTVRXtra";
  const XlibFileDesc QtvrxtraXtra::fileNames[] = {
  	{ "qtvrxtra",	nullptr },
-@@ -571,6 +575,201 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
+@@ -571,6 +575,207 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
  		return;
  	}
  
@@ -39,6 +39,7 @@ index 6e36464..416cb7b 100644
 +		{1, 153}, {9, 155}, {13, 151}, {1, 200}, {3, 156}, {15, 158}, {3, 158},
 +		{3, 152}, {15, 27}, {4, 129}, {6, 228}, {9, 162}, {9, 205}, {5, 75},
 +		{4, 200}, {1, 150}, {13, 159}, {0, 0}};
++	static const RouteStep diasafe[] = {{9, 42}, {1, 153}, {11, 155}, {10, 136}, {6, 200}, {4, 160}, {0, 0}};
 +	static const RouteStep sweeper[] = {{9, 122}, {8, 31}, {7, 243}, {5, 241}, {6, 177}, {0, 0}};
 +	static const RouteStep strongbox[] = {{9, 122}, {8, 31}, {7, 243}, {5, 163}, {18, 165}, {31, 249},
 +		{6, 238}, {7, 43}, {9, 248}, {10, 156}, {32, 158}, {14, 103}, {4, 165}, {9, 201}, {10, 172}, {0, 0}};
@@ -55,7 +56,10 @@ index 6e36464..416cb7b 100644
 +		{6, 238}, {7, 43}, {9, 248}, {10, 156}, {32, 158}, {14, 103}, {4, 32}, {3, 153}, {12, 155}, {11, 79}, {6, 166}, {0, 0}};
 +	const RouteStep *route = nullptr;
 +	const char *marker = "KEYS_PROBE";
-+	if (getenv("SAFECRACKER_KEYCHAIN_PROBE")) {
++	if (getenv("SAFECRACKER_DIASAFE_PROBE")) {
++		route = diasafe;
++		marker = "DIASAFE_PROBE";
++	} else if (getenv("SAFECRACKER_KEYCHAIN_PROBE")) {
 +		route = keychain;
 +		marker = "KEYCHAIN_PROBE";
 +	} else if (getenv("SAFECRACKER_FRIDGE_PROBE")) {
@@ -99,17 +103,19 @@ index 6e36464..416cb7b 100644
 +			for (int x = 16; x < me->_rect.width() - 16; x += 4) {
 +				me->_video->handleMouseMove(x, y);
 +				const int id = me->_video->getRolloverHotspotID();
-+				const bool secondRoute = route == keysafe || route == liberty || route == fridge || route == keychain;
++				const bool secondRoute = route == keysafe || route == liberty || route == fridge || route == keychain || route == diasafe;
 +				const bool alternate = secondRoute && ((step.hotspot == 81 && id == 71) ||
 +						(step.hotspot == 74 && id == 201) || (step.hotspot == 24 && (id == 90 || id == 200)) ||
 +						(step.hotspot == 1 && routeStep == 11 && id == 200) ||
 +						(step.hotspot == 245 && id == 79) ||
-+						(route == keychain && step.hotspot == 42 && (id == 201 || id == 202)) ||
++						((route == keychain || route == diasafe) && step.hotspot == 42 && (id == 201 || id == 202)) ||
++						(route == diasafe && step.hotspot == 136 && (id == 41 || id == 200)) ||
++						(route == diasafe && routeStep == 4 && (id == 201 || id == 212)) ||
 +						(route == keychain && step.hotspot == 48 && id == 42) ||
 +						(route == keychain && step.hotspot == 27 && id == 35) ||
 +						(route == keychain && step.hotspot == 228 && (id == 86 || id == 108)));
-+				if (id == step.hotspot || alternate || ((route != keysafe && route != liberty && route != fridge && route != keychain) && routeStep == 0 && (id == 146 || id == 200 || id == 44)) ||
-+						((route != keysafe && route != liberty && route != fridge && route != keychain) && routeStep == 1 && id == 108) || ((route != keysafe && route != liberty && route != fridge && route != keychain) && routeStep == 2 && id == 248) ||
++				if (id == step.hotspot || alternate || ((route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe) && routeStep == 0 && (id == 146 || id == 200 || id == 44)) ||
++						((route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe) && routeStep == 1 && id == 108) || ((route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe) && routeStep == 2 && id == 248) ||
 +						(route == sweeper && routeStep == 3 && (id == 49 || id == 201))) {
 +					point = Common::Point(x + me->_rect.left, y + me->_rect.top);
 +					chosen = id;
@@ -120,7 +126,7 @@ index 6e36464..416cb7b 100644
 +		}
 +		if (!found && rotations < 120) {
 +			int drag = 160;
-+			const int preferred = (route == keybox && routeStep == 16) || route == keysafe || route == liberty || route == fridge || route == keychain ? -1 : 1;
++			const int preferred = (route == keybox && routeStep == 16) || route == keysafe || route == liberty || route == fridge || route == keychain || route == diasafe ? -1 : 1;
 +			for (int direction : {preferred, -preferred}) {
 +				for (int distance : {160, 120, 80, 48, 24}) {
 +					drag = direction * distance;
@@ -223,7 +229,7 @@ index 6e36464..416cb7b 100644
  	me->_exitMouseOver = false;
  
 diff --git a/engines/director/score.cpp b/engines/director/score.cpp
-index f54b01f..27586df 100644
+index f54b01f..a7ad101 100644
 --- a/engines/director/score.cpp
 +++ b/engines/director/score.cpp
 @@ -38,6 +38,7 @@
@@ -263,7 +269,7 @@ index f54b01f..27586df 100644
  void Score::step() {
  	if (_playState == kPlayPaused)
  		return;
-@@ -355,6 +367,676 @@ void Score::step() {
+@@ -355,6 +367,708 @@ void Score::step() {
  
  	update();
  
@@ -867,6 +873,38 @@ index f54b01f..27586df 100644
 +		}
 +	}
 +
++	if (getenv("SAFECRACKER_DIASAFE_PROBE") && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase("DIASAFE.DXR")) {
++		static uint phase = 0;
++		static uint32 lastInput = 0;
++		static Common::String label;
++		if (g_system->getMillis() - lastInput >= 560) {
++			static const int buttons[] = {5, 5, 5, 5, 7, 7, 7, 7, 7, 6, 6, 6, 6};
++			const auto inventory = _lingo->_globalvars["gInventoryList"].asString();
++			const bool opened = _lingo->_globalvars["gCrackedList"].asString().contains("DIASAFE");
++			Common::Point point;
++			if (phase == 0 && _curFrameNumber >= 3)
++				point = findInventoryEntry(13, label);
++			else if (phase == 1 && _lingo->_globalvars["gObjSelected"].asString() == label && !label.empty())
++				point = Common::Point(321, 399);
++			else if (phase >= 2 && phase - 2 < ARRAYSIZE(buttons) && _curFrameNumber >= 4)
++				point = findPuzzleMember(buttons[phase - 2]);
++			else if (opened && phase == ARRAYSIZE(buttons) + 2)
++				point = findPuzzleMember(9, true);
++			else if (opened && phase == ARRAYSIZE(buttons) + 3)
++				point = findPuzzleMember(10);
++			else if (opened && phase == ARRAYSIZE(buttons) + 4 && inventory.contains("#pickList: \"1,1,0,0\"")) {
++				warning("DIASAFE_PROBE collected code piece progress=%s", _lingo->_globalvars["gPercentDone"].asString().c_str());
++				_playState = kPlayStopped;
++			}
++			if (point.x) {
++				sendPuzzleClick(point);
++				warning("DIASAFE_PROBE action=%u frame=%u point=%d,%d", phase, _curFrameNumber, point.x, point.y);
++				++phase;
++				lastInput = g_system->getMillis();
++			}
++		}
++	}
++
 +	static bool restoreClicked = false;
 +	static bool restoreObserved = false;
 +	static float initialPan = 0.0f;
@@ -910,7 +948,7 @@ index f54b01f..27586df 100644
 +				warning("RESTORE_PROBE %s=%s", name, _lingo->_globalvars[name].asString().c_str());
 +			initialPan = video->getPanAngle();
 +			if (getenv("SAFECRACKER_PANORAMA_PROBE") || getenv("SAFECRACKER_SWEEPER_PROBE") || checkStrongbox || checkFile2 ||
-+					getenv("SAFECRACKER_KEYSAFE_PROBE") || getenv("SAFECRACKER_LIBERTY_PROBE") || getenv("SAFECRACKER_FRIDGE_PROBE") || getenv("SAFECRACKER_KEYCHAIN_PROBE")) {
++					getenv("SAFECRACKER_KEYSAFE_PROBE") || getenv("SAFECRACKER_LIBERTY_PROBE") || getenv("SAFECRACKER_FRIDGE_PROBE") || getenv("SAFECRACKER_KEYCHAIN_PROBE") || getenv("SAFECRACKER_DIASAFE_PROBE")) {
 +				Common::Event move;
 +				move.type = Common::EVENT_MOUSEMOVE;
 +				move.mouse = Common::Point(320, 175);
@@ -940,7 +978,7 @@ index f54b01f..27586df 100644
  	if (debugChannelSet(-1, kDebugFewFramesOnly) || debugChannelSet(-1, kDebugScreenshot)) {
  		warning("Score::startLoop(): ran frame %0d", _vm->_framesRan);
  		_vm->_framesRan++;
-@@ -1514,6 +2196,17 @@ void Score::renderCursor(Common::Point pos, bool forceUpdate) {
+@@ -1514,6 +2228,17 @@ void Score::renderCursor(Common::Point pos, bool forceUpdate) {
  }
  
  void Score::updateWidgets(bool hasVideoPlayback) {
