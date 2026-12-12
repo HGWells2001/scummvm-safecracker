@@ -34,6 +34,8 @@ La regressione di `VOICE` e la verifica Save e Restore sono pubblicate su `origi
 
 Dopo `KEYSAFE2`, il salvataggio di continuazione è `work\sccompile\keysafe2-from-keybox-g_mt1tt5\safecracker-keysafe2-checkpoint.txt` in R13 al nodo 1, al 33%. Dopo `FOURDL2`, il salvataggio con entrambi gli enigmi è `work\sccompile\r12-r13-retail-20261212-201203\safecracker-fourdl2-keysafe2-checkpoint.txt` in R12 al nodo 3, al 35% con dodici voci. Il codice finale contiene quattro frammenti. Riprendere da una copia e proseguire verso la scala R18 e `HARNESK`. La prova separata di `HARNESK` usa il salvataggio di R13.
 
+Le regressioni e i salvataggi di R12 e R13 sono pubblicati su `origin/main` al commit `832615ce951c524256f7a11a506df14fc44f8a22`. Dopo `HARNESK` in R18, il file di continuazione è `work\sccompile\harnesk-from-keybox-znfsiwg5\safecracker-harnesk-fourdl2-checkpoint.txt` al 37%. Il salvataggio della stessa partita dopo `HANDDRY` è `work\sccompile\handdry-from-keybox-iv0j8bhs\safecracker-handdry-checkpoint.txt` in R24, nodo 5, al 39% con dodici voci. Proseguire da una copia verso l’ascensore e il piano superiore. La vista del codice dell’ascensore in R14 è stata controllata separatamente a partire da R13.
+
 ## Prove precedenti
 
 La patch 0006 e la prova sul pannello originale sono su `origin/main` al commit `0293e9cf3a67d3240bc658d961d8556984122129`. Le patch 0007 e 0008 aggiungono la ripetizione DirectSound e correggono l'annullamento dei selettori FileIO sul target Windows. La prova opzionale `-CD` del test FileIO verifica l'API Xtra con un salvataggio sintetico.

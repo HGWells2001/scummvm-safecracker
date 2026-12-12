@@ -119,6 +119,8 @@ Con `--check-voice --check-persistence`, usa il salvataggio di `BRAILLE` in R07 
 
 Con `--check-keysafe2 --check-persistence`, usa il salvataggio di `VOICE` in R11 al nodo 8. La prova inserisce e ruota le tre chiavi, apre la cassaforte, prende il frammento e ricarica R13. Con `--check-fourdl2 --check-persistence`, usa il salvataggio di R13 al nodo 1 oppure quello di R11. La prova regola i quattro quadranti in R12, raccoglie il frammento e ricarica il risultato.
 
+Con `--check-locker`, usa il salvataggio di R13 per verificare la sovrapposizione delle parti del codice nell’armadietto di R14. `--check-harnesk --check-persistence` parte da R13 oppure R12 dopo `FOURDL2` e salva al nodo 15 di R18. `--check-handdry --check-persistence` usa il salvataggio di R18 e ricarica quello dopo l’apertura in R24.
+
 ## Riferimenti
 
 - [Tabella di rilevamento Director](https://github.com/scummvm/scummvm/blob/master/engines/director/detection_tables.h)
