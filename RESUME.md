@@ -40,6 +40,10 @@ Le verifiche di R14, R18 e R24 sono pubblicate su `origin/main` al commit `3d19b
 
 Le verifiche di R34 e R36 sono pubblicate su `origin/main` al commit `fccde874fd108492ab8e4126705e56e79e057c1d`. La correzione di SurfaceSDL è pubblicata al commit `aa28de8c7a39b491d45289d95af372cadc7ea921`. La build ordinaria `work\sccompile\scummvm-surface-release.exe` ha caricato il file `work\sccompile\amiral-from-keybox-ig3o5xji\safecracker-amiral-checkpoint.txt` al 47%. La finestra è in pausa in R44. Il salvataggio dopo il nastro e il pianoforte è `work\sccompile\piano-from-keybox-0lz4tq05\safecracker-piano-checkpoint.txt` in R46 al nodo 3, al 51% con quattordici voci. Riprendere da una copia e usare il terzo cifrario in `PYRAMID` in R49.
 
+Le prove della nave, del nastro e del pianoforte sono pubblicate su `origin/main` al commit `345c9b9db4665417dc8ef4960fc3390f49b92aa0`. La partita dopo la piramide è `work\sccompile\pyramid-from-keybox-hootbxq5\safecracker-pyramid-checkpoint.txt` al 55% in R49. La stessa partita prosegue in cantina dal salvataggio `work\sccompile\cellar-from-keybox-29oui90z\safecracker-cellar-checkpoint.txt` in R55 al nodo 35. I passi successivi sono raggiungere il rotolo in R59 e la bilancia in R58.
+
+La ripetizione del percorso iniziale con tutti i gettoni parte dal file `work\sccompile\coins-from-keybox-8qgwis8h\safecracker-keybox-coins-checkpoint.txt` al 10%. Contiene i tre gettoni da 50 e i tre gettoni da 3d, raccolti con l’indizio prima di uscire da `STRONGBX`. La traversata automatica attraverso i passaggi successivi usa copie per fase dentro `work\sccompile\coins-progression-m3fnddmh`.
+
 ## Prove precedenti
 
 La patch 0006 e la prova sul pannello originale sono su `origin/main` al commit `0293e9cf3a67d3240bc658d961d8556984122129`. Le patch 0007 e 0008 aggiungono la ripetizione DirectSound e correggono l'annullamento dei selettori FileIO sul target Windows. La prova opzionale `-CD` del test FileIO verifica l'API Xtra con un salvataggio sintetico.

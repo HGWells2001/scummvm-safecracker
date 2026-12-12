@@ -63,6 +63,7 @@ git apply /percorso/scummvm-safecracker/patches/0021-director-video-time-zero.pa
 git apply /percorso/scummvm-safecracker/patches/0022-director-d5-video-sprite-type.patch
 git apply /percorso/scummvm-safecracker/patches/0023-director-reverse-video-playback.patch
 git apply /percorso/scummvm-safecracker/patches/0024-sdl-defer-redraw-until-mode.patch
+git apply /percorso/scummvm-safecracker/patches/0025-director-sort-after-setat.patch
 ```
 
 Copia `engines/safecracker` dal repository nella cartella `engines` del checkout ScummVM. Compila entrambi i motori come statici.
@@ -125,6 +126,8 @@ Con `--check-locker`, usa il salvataggio di R13 per verificare la sovrapposizion
 `--check-clock --check-persistence` accetta anche il salvataggio dopo `HANDDRY` in R24. Da lì entra in ascensore, raggiunge R34 e aggiunge il cifrario e il frammento ai progressi già salvati. `--check-radio --check-persistence` parte dal salvataggio di R34 di questa partita e verifica la sintonia, i frammenti e Restore in R36.
 
 `--check-amiral --check-persistence` usa il salvataggio di R36, gira il quadrante della nave e ricarica R44 dopo la raccolta del frammento. Da quel salvataggio, `--check-piano --check-persistence` riproduce il nastro, suona la melodia e verifica la persistenza del cifrario e del frammento in R46.
+
+`--check-pyramid --check-persistence` parte dal salvataggio del pianoforte in R46. Usa il terzo cifrario tra gli oggetti reali, allinea i livelli, prende le due ricompense e ricarica R49. `tests/lingo-sort-after-setat.lingo` esercita anche l’ordinamento dopo un’assegnazione indicizzata, con un elenco di stringhe e uno numerico.
 
 ## Riferimenti
 
