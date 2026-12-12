@@ -35,6 +35,11 @@
 | Barile `BARREL` | `R55`, nodo 38, hotspot 156 | Scoprire il lucchetto, usare la chiave pesante, riaprire i fogli nel vano | Terzo frammento di foto, indizio degli scacchi, bottiglia e sette monete | Apertura, raccolta e ripristino verificati al 61% | Usare foto e indizio nei rispettivi enigmi |
 | Volto `HEAD` | `R32`, nodo 8, hotspot 159 | Moneta da 3d, simboli del volto, sportello e busta | Frammento del codice finale | Apertura, raccolta e ripristino al 57% nella partita dopo `PYRAMID`. Restano due monete da 3d e tre da 50p | Riunire gli altri frammenti |
 | Jukebox `JUKESAFE` | `R03`, nodo 6, hotspot 159 | Moneta da 50p, dodici abbinamenti e busta | Frammento del codice finale | Apertura, raccolta e ripristino al 39% nella partita dopo `HARNESK`. Restano tre monete da 3d e due da 50p | Riunire gli altri frammenti |
+| Fiori `FLOWERS` | `R07`, nodo 8, hotspot 160 | Allineare i tre video, usare la maniglia e aprire il rotolo | Pergamena T-1001 | Raccolta e salvataggio verificati al 29% | Salvataggio cumulativo |
+| Triangolo `PASCAL` | `R02`, nodo 4, hotspot 156 | Impostare le sette cifre, convalidare e aprire lo scomparto | Pergamena T-1001 | Raccolta e salvataggio verificati al 41% dopo `JUKESAFE` | Salvataggio cumulativo |
+| Quattro quadranti `FOURDIAL` | `R02`, nodo 6, hotspot 157 | Orientare i quadranti e azionare la maniglia | Manovella | Raccolta e salvataggio verificati al 43% dopo `PASCAL` | Usare la manovella in `CLOCKMTR` |
+| Interruttori `BGSWITCH` | `R27`, nodo 2, hotspot 176 | Azionare sedici interruttori, premere il comando e aprire i due oggetti nel vano | Pergamena T-1001 e frammento del codice finale | Entrambe le ricompense e il salvataggio verificati al 43% dopo `JUKESAFE` | Salvataggio cumulativo |
+| Anelli `BOTTI` | `R31`, nodo 7, hotspot 157 | Allineare le tre immagini concentriche, leva, maniglia e rotolo | Pergamena T-1001 | Raccolta e salvataggio dopo `HEAD` verificati al 59% | Salvataggio cumulativo |
 
 ## Posizione dei filmati nel grafo
 
