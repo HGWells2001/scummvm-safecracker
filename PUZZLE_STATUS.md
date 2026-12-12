@@ -12,6 +12,8 @@
 | Accesso all’ascensore `PANELFL1` | `R18`, nodo 8, hotspot 169 | Quattro cifre, maniglia e pulsante del secondo piano | Apertura dell’ascensore e arrivo al nodo 40 | Il codice originale apre l’accesso. La prova entra al nodo 37, preme il pulsante 2 e prosegue dal nodo 40 | Verificare gli altri piani e il rientro |
 | Orologio `CLOCK` | `R34`, nodo 3, hotspot 159 | Posizioni delle lancette | Apertura con III, VII, I e ricompense | La patch 0021 consente il passaggio delle lancette da fine filmato a zero. La sequenza apre l’orologio e porta l’avanzamento al 10%. Il cifrario e il frammento finale persistono dopo Save e Restore | Verificare uso di cifrario e frammento |
 | Portachiavi `KEYBOX` | `R09`, nodo 10, hotspot 159, chiuso | Chiave di R09 e Use | Apertura, tre chiavi e un indizio | La prova usa la chiave di `STRONGBX` per raggiungere il 10%. Le chiavi di R07, R13 e R52 e l’indizio persistono dopo Save e Restore. Selezionare l’indizio nell’inventario mostra il documento originale | Verificare uso delle chiavi |
+| Cassaforte a tre chiavi `KEYSAFE` | `R07`, nodo 13, hotspot 159 | Selezione, Use, rotazione delle chiavi e maniglia | Apertura con tre chiavi e raccolta delle ricompense | Dal salvataggio in R09, Use inserisce e consuma la chiave raccolta da `KEYBOX`. L’avanzamento resta al 10% | Raccogliere le altre due chiavi e verificare apertura e ricompense |
+| Cassaforte `LIBERTY` | `R05`, nodo 9, hotspot 159 | Nove lettere e maniglia | Apertura, chiave e disco | Dal salvataggio in R09 si raggiunge e apre il filmato originale. L’avanzamento sale al 12% e gli oggetti 14 e 13 entrano nell’inventario | Verificare Save e Restore e usare il disco in R06 |
 
 ## Posizione dei filmati nel grafo
 

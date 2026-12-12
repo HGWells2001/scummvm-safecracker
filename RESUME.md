@@ -14,6 +14,8 @@ I salvataggi locali verificati sono `work\sccompile\keybox-hotkey-test-v4rwcrem\
 
 Le due prove Save e Restore sono pubblicate e verificate su `origin/main` al commit `060741c260ad6c2fee130917dd810df816f9753e`. La prova visiva con OpenGL ha aperto il salvataggio di R09, raggiunto R08 e mostrato il documento originale di `KEYBOX` selezionando l’indizio dall’inventario.
 
+La build di prova `work\sccompile\scummvm-keysafe-use-probe.exe` usa il salvataggio di R09 per raggiungere `KEYSAFE` e inserire la chiave 20. La variante `--check-liberty` raggiunge R05 con lo stesso salvataggio, apre `LIBERTY` e raccoglie il disco e la chiave. Le prime prove automatiche si fermavano in R09 o R05 perché i trascinamenti a lunghezza fissa oscillavano fra due angoli. I trascinamenti più corti e la rotta via il nodo 1 di R05 consentono di raggiungere entrambi i filmati. Il salvataggio visivo di R14 è `work\sccompile\keybox-visible-20261212-184041\safecracker-keybox-checkpoint.txtvx.txt`. Ripartire da R09 per ottenere anche il blocco da `FRIDGE` e la chiave mancante da `BLOCKKEY`.
+
 ## Prove precedenti
 
 La patch 0006 e la prova sul pannello originale sono su `origin/main` al commit `0293e9cf3a67d3240bc658d961d8556984122129`. Le patch 0007 e 0008 aggiungono la ripetizione DirectSound e correggono l'annullamento dei selettori FileIO sul target Windows. La prova opzionale `-CD` del test FileIO verifica l'API Xtra con un salvataggio sintetico.

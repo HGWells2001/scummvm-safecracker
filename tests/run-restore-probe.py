@@ -13,6 +13,9 @@ EXPECTED_INVENTORY = {
     "25c coin x 7", "Banana", "Key (room 06)", "Key (room 27)",
     "Photo with code", "Pieces of codekey",
 }
+KEYBOX_INVENTORY = (EXPECTED_INVENTORY - {"Key (room 27)"} | {
+    "Key (room 07; no 3)", "Key (room 13; no 1)", "Key (room 52)", "Note from keybox",
+})
 KEY_PUZZLES = {
     "STRONGBX": ("Key (room 27)", 10, 172, "STRONGBOX", 41),
     "FILE2": ("Key (room 06)", 6, 166, "FILE2", 15),
@@ -106,6 +109,8 @@ def main():
     followup.add_argument("--check-key", choices=KEY_PUZZLES, help="also reach the puzzle and use its original key")
     followup.add_argument("--check-clock", action="store_true", help="also collect the FILE2 clue and reach the clock via the elevator")
     followup.add_argument("--check-keybox", action="store_true", help="also collect the key to room 09 and open KEYBOX")
+    followup.add_argument("--check-keysafe", action="store_true", help="load the R09 KEYBOX checkpoint and use its key in KEYSAFE")
+    followup.add_argument("--check-liberty", action="store_true", help="load the R09 KEYBOX checkpoint and collect the rewards in LIBERTY")
     parser.add_argument("--check-persistence", action="store_true", help="save and reload the rewards from --check-clock or --check-keybox")
     args = parser.parse_args()
     if args.check_persistence and not (args.check_clock or args.check_keybox):
@@ -114,6 +119,8 @@ def main():
     cd = args.cd.resolve(strict=True)
     support = args.extrapath.resolve(strict=True)
     saved_bytes = args.save.read_bytes()
+    from_keybox = args.check_keysafe or args.check_liberty
+    expected_inventory = KEYBOX_INVENTORY if from_keybox else EXPECTED_INVENTORY
     key_movie = "FILE2" if args.check_clock else args.check_key
     if args.check_keybox:
         key_movie = "STRONGBX"
@@ -149,6 +156,8 @@ def main():
         env.pop("SAFECRACKER_KEYBOX_PROBE", None)
         env.pop("SAFECRACKER_SAVE_CHECKPOINT", None)
         env.pop("SAFECRACKER_RESTORE_ROOM", None)
+        env.pop("SAFECRACKER_KEYSAFE_PROBE", None)
+        env.pop("SAFECRACKER_LIBERTY_PROBE", None)
         if args.check_panorama:
             env["SAFECRACKER_PANORAMA_PROBE"] = "1"
         if args.check_sweeper:
@@ -161,14 +170,25 @@ def main():
             env["SAFECRACKER_KEYBOX_PROBE"] = "1"
         if args.check_persistence:
             env["SAFECRACKER_SAVE_CHECKPOINT"] = CHECKPOINT_NAME
+        if from_keybox:
+            env["SAFECRACKER_RESTORE_ROOM"] = "R09"
+            env["SAFECRACKER_KEYSAFE_PROBE" if args.check_keysafe else "SAFECRACKER_LIBERTY_PROBE"] = "1"
         exit_code, log = run_probe(command, env, root, log_file, timeout=210 if args.check_clock else 180)
-        markers = (
-            "RESTORE_PROBE menu input", "RESTORE_PROBE file chooser keyboard input",
-            "RESTORE_PROBE live panorama node=9 pan=264.900 tilt=0.000",
-            'RESTORE_PROBE gGoToRoomList=["R01", "9", "264.899994", "0.000000"]',
-            "RESTORE_PROBE gGameTime=20,03", "RESTORE_PROBE gPercentDone=0,6",
-            'RESTORE_PROBE gCrackedList=["BLUESAFE": 0, "DARWIN": 0]',
-        )
+        markers = ("RESTORE_PROBE menu input", "RESTORE_PROBE file chooser keyboard input")
+        if from_keybox:
+            markers += (
+                "RESTORE_PROBE live panorama node=10",
+                'RESTORE_PROBE gGoToRoomList=["R09", "10",',
+                "RESTORE_PROBE gPercentDone=1,0",
+                'RESTORE_PROBE gCrackedList=["BLUESAFE": 0, "DARWIN": 0, "KEYBOX": 0, "STRONGBX": 0]',
+            )
+        else:
+            markers += (
+                "RESTORE_PROBE live panorama node=9 pan=264.900 tilt=0.000",
+                'RESTORE_PROBE gGoToRoomList=["R01", "9", "264.899994", "0.000000"]',
+                "RESTORE_PROBE gGameTime=20,03", "RESTORE_PROBE gPercentDone=0,6",
+                'RESTORE_PROBE gCrackedList=["BLUESAFE": 0, "DARWIN": 0]',
+            )
         if args.check_panorama:
             markers += (
                 "PANORAMA_PROBE live drag node=9",
@@ -221,9 +241,22 @@ def main():
             )
         if args.check_persistence:
             markers += ("CHECKPOINT_PROBE native Save shortcut", "CHECKPOINT_PROBE save chooser accepted")
+        if args.check_keysafe:
+            markers += (
+                "KEYSAFE_PROBE click node=13 hotspot=159",
+                "Loading movie 'KEYSAFE.DXR'",
+                "KEYSAFE_PROBE action=1 selected=Key (room 07; no 3)",
+                'KEYSAFE_PROBE after key code20Present=0 progress=1,0 puzzles=["BLUESAFE": 0, "DARWIN": 0, "KEYBOX": 0, "STRONGBX": 0]',
+            )
+        if args.check_liberty:
+            markers += (
+                "LIBERTY_PROBE click node=9 hotspot=159",
+                "Loading movie 'LIBERTY.DXR'",
+                "LIBERTY_PROBE collected key and disc progress=1,2",
+            )
         items = inventory_names(log, "RESTORE_PROBE gInventoryList=")
         missing = [marker for marker in markers if marker not in log]
-        if exit_code or missing or items != EXPECTED_INVENTORY:
+        if exit_code or missing or items != expected_inventory:
             raise SystemExit(f"Restore probe failed (exit {exit_code}, missing {missing}, inventory {sorted(items)}).")
         if key_puzzle:
             opened_items = inventory_names(log, "KEYS_PROBE opened gInventoryList=")
@@ -244,7 +277,10 @@ def main():
                 raise SystemExit("The test did not capture the already-cracked sign.")
         if args.check_persistence:
             verify_checkpoint(root, command, env, "R34" if args.check_clock else "R09")
-    print("Restore loaded R01 node 9, the saved orientation, all six items and both completed puzzles.")
+    if from_keybox:
+        print("Restore loaded R09 node 10, all nine items and four completed puzzles.")
+    else:
+        print("Restore loaded R01 node 9, the saved orientation, all six items and both completed puzzles.")
     if args.check_panorama:
         print("The restored view moved and Darwin rendered the already-cracked sign.")
     if args.check_sweeper:
@@ -255,6 +291,10 @@ def main():
         print("The game unlocked and rode the elevator, solved the clock in R34 and collected its cipher and final-safe code.")
     if args.check_keybox:
         print("The game opened KEYBOX with the key from STRONGBX, reached 10% and collected its keys and clue.")
+    if args.check_keysafe:
+        print("The game reached KEYSAFE in R07 and inserted the key from KEYBOX.")
+    if args.check_liberty:
+        print("The game opened LIBERTY in R05, reached 12% and collected its key and disc.")
 
 
 if __name__ == "__main__":

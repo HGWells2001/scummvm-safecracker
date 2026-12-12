@@ -101,6 +101,8 @@ Con `--check-keybox` la prova prosegue da `STRONGBX`, usa la chiave appena racco
 
 Aggiungi `--check-persistence` a `--check-clock` o `--check-keybox` per tornare alla panoramica, inviare Ctrl+S al gioco e scrivere un nuovo salvataggio nella cartella temporanea. Una seconda esecuzione carica il salvataggio dal menu Restore e confronta nodo, orientamento, avanzamento, lista degli enigmi risolti e inventario.
 
+Con `--check-keysafe` o `--check-liberty`, passa a `--save` il salvataggio successivo a `KEYBOX` in R09, nodo 10, con il 10% e tutte le ricompense. La prima prova usa la chiave del portachiavi in R07. La seconda apre `LIBERTY` in R05 e raccoglie il disco e la chiave.
+
 ## Riferimenti
 
 - [Tabella di rilevamento Director](https://github.com/scummvm/scummvm/blob/master/engines/director/detection_tables.h)
