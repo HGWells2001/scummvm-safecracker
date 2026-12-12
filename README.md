@@ -137,6 +137,8 @@ Con `--check-locker`, usa il salvataggio di R13 per verificare la sovrapposizion
 
 `--check-head --check-persistence` parte da R49 dopo la piramide con i gettoni di `STRONGBX`. `--check-jukesafe --check-persistence` parte da R18 dopo `HARNESK` e `FOURDL2`. Entrambe le prove usano il gettone richiesto dallo script originale, raccolgono un frammento del codice finale e controllano le quantità rimaste dopo Restore.
 
+`tests/run-cellar-continuation.py` parte dal salvataggio in R21 al nodo 7 dopo il barile. Nella stessa partita risolve `FLOWERS`, `JUKESAFE`, `PASCAL`, `FOURDIAL` e `BGSWITCH` attraverso Save e Restore. Accetta gli stessi percorsi della build, del CD e delle risorse di `run-restore-probe.py`. Con `--output-save` conserva la partita finale di R27 in un nuovo file locale.
+
 ## Riferimenti
 
 - [Tabella di rilevamento Director](https://github.com/scummvm/scummvm/blob/master/engines/director/detection_tables.h)

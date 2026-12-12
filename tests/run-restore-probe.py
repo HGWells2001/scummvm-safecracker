@@ -76,6 +76,10 @@ CHECKPOINT_REWARDS = {
     "R32": {**PYRAMID_REWARDS, "HEAD": 0},
     "R03": {**HARNESK_REWARDS, "FOURDL2": 0, "JUKESAFE": 0},
 }
+CHECKPOINT_REWARDS["R27"] = {
+    **CHECKPOINT_REWARDS["R55"], "FLOWERS": 0, "JUKESAFE": 0,
+    "PASCAL": 0, "FOURDIAL": 0, "BGSWITCH": 0,
+}
 CHECKPOINT_EXPECTATIONS = {
     "R05": ({"1,2"}, {13, 14, 20, 22, 23, 24}, {4, 41}),
     "R06": ({"2,2", "2,4"}, {2, 11, 19, 22, 23, 24}, {4, 13, 14, 16, 20, 39, 41}),
@@ -102,6 +106,7 @@ CHECKPOINT_EXPECTATIONS = {
     "R55": ({"5,9", "6,1"}, {5, 11, 12, 28, 29, 45, 49, 50}, {4, 17, 23, 30, 34, 41, 46, 47}),
     "R32": ({"5,5", "5,7"}, {5, 11, 12, 28, 29, 40, 42, 43, 45}, {4, 17, 23, 30, 34, 41, 46}),
     "R03": ({"3,7", "3,9"}, {5, 11, 12, 28, 29, 34, 40, 42, 43}, {4, 13, 14, 16, 17, 20, 23, 30, 39, 41}),
+    "R27": ({"7,1", "7,3"}, {5, 10, 11, 12, 28, 29, 40, 42, 43, 45, 49, 50}, {4, 17, 23, 30, 34, 41, 46, 47}),
 }
 
 
@@ -160,7 +165,7 @@ def verify_checkpoint(root, command, env, room, prior_puzzle=None):
             or sum(objects.values()) != count or required - objects.keys() or consumed & objects.keys()):
         raise SystemExit(f"Unexpected checkpoint progress or inventory in {room}.")
     expected_coins = None
-    if room in ("R32", "R03"):
+    if room in ("R32", "R03", "R27"):
         spent = 43 if room == "R32" else 42
         coins = coin_quantities(saved_inventory)
         expected_coins = {42: 3, 43: 3}
