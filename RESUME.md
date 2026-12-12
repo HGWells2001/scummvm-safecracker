@@ -6,7 +6,7 @@ La patch 0016 è verificata su `origin/main` al commit `58ea14dd7aa7b6fcf91cef39
 
 Avviare `work\sccompile\scummvm-sweeper-sound-release.exe` con le DLL di `D:\22\_SCUMMVM_PORTATILE` nel `PATH` e usare la directory di prova `darwin-restore-20261208-114801` per i salvataggi. Selezionare Restore dal menu principale. La build strumentata `work\sccompile\scummvm-sweeper-flag-probe.exe` supporta `--check-panorama` per il trascinamento e il cartello di Darwin e `--check-sweeper` per il percorso, il ciclo dei marcatori, il timer e il campione Click nel mixer. Il comando è nel README. La correzione audio è verificata su `origin/main` al commit `34285a8454122ba1a7f2734f68f1296f8b88bf9b`. Proseguire con vittoria e ritorno oppure provare le chiavi su `FILE2` e `STRONGBX`.
 
-Il grafo statico propone il percorso dal nodo 5 della reception attraverso la porta verso `R18`, poi attraverso `R27` fino a `STRONGBX` al nodo 10. Da lì il passaggio a `R06` passa per il nodo 12 di `R27` e il nodo 11 di `R06`. `FILE2` è al nodo 6 di `R06`. Le condizioni di apertura lungo questo percorso restano da verificare in partita.
+Le prove `--check-key STRONGBX` e `--check-key FILE2` passano con `work\sccompile\scummvm-retail-key-probe.exe`. Partono dal salvataggio a `R01` e passano per `R18` e `R27`. La prova di `FILE2` prosegue via il nodo 12 di `R27` e il nodo 11 di `R06`. Riprendere dalla raccolta della chiave di R09 e dell’indizio per l’orologio.
 
 ## Prove precedenti
 

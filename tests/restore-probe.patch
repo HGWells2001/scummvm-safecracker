@@ -1,5 +1,5 @@
 diff --git a/engines/director/lingo/xtras/q/qtvrxtra.cpp b/engines/director/lingo/xtras/q/qtvrxtra.cpp
-index 6e36464..1d0a357 100644
+index 6e36464..0ccb011 100644
 --- a/engines/director/lingo/xtras/q/qtvrxtra.cpp
 +++ b/engines/director/lingo/xtras/q/qtvrxtra.cpp
 @@ -19,6 +19,8 @@
@@ -20,34 +20,48 @@ index 6e36464..1d0a357 100644
  const char *const QtvrxtraXtra::xlibName = "QTVRXtra";
  const XlibFileDesc QtvrxtraXtra::fileNames[] = {
  	{ "qtvrxtra",	nullptr },
-@@ -571,6 +575,124 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
+@@ -571,6 +575,138 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
  		return;
  	}
  
-+	static int sweepRouteStep = 0;
-+	static int sweepRotations = 0;
-+	static int observedSweepNode = -1;
-+	static const int nodes[] = {9, 8, 7, 5, 6};
-+	static const int hotspots[] = {122, 31, 243, 241, 177};
-+	if (getenv("SAFECRACKER_SWEEPER_PROBE") && me->_video->getQTVRType() == Common::QuickTimeParser::QTVRType::PANORAMA &&
-+			observedSweepNode != me->_video->getCurrentNodeID()) {
-+		observedSweepNode = me->_video->getCurrentNodeID();
-+		warning("SWEEPER_PROBE observes node=%d step=%d", observedSweepNode, sweepRouteStep);
++	static int routeStep = 0;
++	static int rotations = 0;
++	static int observedNode = -1;
++	struct RouteStep { int node; int hotspot; };
++	static const RouteStep sweeper[] = {{9, 122}, {8, 31}, {7, 243}, {5, 241}, {6, 177}, {0, 0}};
++	static const RouteStep strongbox[] = {{9, 122}, {8, 31}, {7, 243}, {5, 163}, {18, 165}, {31, 249},
++		{6, 238}, {7, 43}, {9, 248}, {10, 156}, {32, 158}, {14, 103}, {4, 165}, {9, 201}, {10, 172}, {0, 0}};
++	static const RouteStep file2[] = {{9, 122}, {8, 31}, {7, 243}, {5, 163}, {18, 165}, {31, 249},
++		{6, 238}, {7, 43}, {9, 248}, {10, 156}, {32, 158}, {14, 103}, {4, 32}, {3, 153}, {12, 155}, {11, 79}, {6, 166}, {0, 0}};
++	const RouteStep *route = nullptr;
++	const char *marker = "KEYS_PROBE";
++	if (getenv("SAFECRACKER_SWEEPER_PROBE")) {
++		route = sweeper;
++		marker = "SWEEPER_PROBE";
++	} else if (getenv("SAFECRACKER_STRONGBOX_PROBE")) {
++		route = strongbox;
++	} else if (getenv("SAFECRACKER_FILE2_PROBE")) {
++		route = file2;
 +	}
-+	if (getenv("SAFECRACKER_SWEEPER_PROBE") && sweepRouteStep < 5 &&
++	if (route && me->_video->getQTVRType() == Common::QuickTimeParser::QTVRType::PANORAMA &&
++			observedNode != me->_video->getCurrentNodeID()) {
++		observedNode = me->_video->getCurrentNodeID();
++		warning("%s observes node=%d step=%d", marker, observedNode, routeStep);
++	}
++	if (route && route[routeStep].node &&
 +			me->_video->getQTVRType() == Common::QuickTimeParser::QTVRType::PANORAMA &&
-+			me->_video->getCurrentNodeID() == nodes[sweepRouteStep]) {
-+		const int target = hotspots[sweepRouteStep];
++			me->_video->getCurrentNodeID() == route[routeStep].node) {
++		const RouteStep step = route[routeStep];
 +		Common::Point point(pos);
 +		bool found = false;
-+		int chosen = target;
++		int chosen = step.hotspot;
 +		for (int y = 16; y < me->_rect.height() - 16 && !found; y += 4) {
 +			for (int x = 16; x < me->_rect.width() - 16; x += 4) {
 +				me->_video->handleMouseMove(x, y);
 +				const int id = me->_video->getRolloverHotspotID();
-+				if (id == target || (sweepRouteStep == 0 && (id == 146 || id == 200 || id == 44)) ||
-+						(sweepRouteStep == 1 && id == 108) || (sweepRouteStep == 2 && id == 248) ||
-+						(sweepRouteStep == 3 && (id == 49 || id == 201))) {
++				if (id == step.hotspot || (routeStep == 0 && (id == 146 || id == 200 || id == 44)) ||
++						(routeStep == 1 && id == 108) || (routeStep == 2 && id == 248) ||
++						(route == sweeper && routeStep == 3 && (id == 49 || id == 201))) {
 +					point = Common::Point(x + me->_rect.left, y + me->_rect.top);
 +					chosen = id;
 +					found = true;
@@ -56,7 +70,7 @@ index 6e36464..1d0a357 100644
 +			}
 +		}
 +		const int drag = 160;
-+		if (!found && sweepRotations < 28) {
++		if (!found && rotations < 28) {
 +			for (int y = 48; y < me->_rect.height() - 48 && !found; y += 12) {
 +				for (int x = 24; x < me->_rect.width() - drag - 24; x += 8) {
 +					me->_video->handleMouseMove(x, y);
@@ -80,8 +94,8 @@ index 6e36464..1d0a357 100644
 +				g_system->getEventManager()->pushEvent(e);
 +				e.type = Common::EVENT_LBUTTONUP;
 +				g_system->getEventManager()->pushEvent(e);
-+				++sweepRotations;
-+				warning("SWEEPER_PROBE rotate node=%d target=%d pan=%.3f", nodes[sweepRouteStep], target, me->_video->getPanAngle());
++				++rotations;
++				warning("%s rotate node=%d target=%d pan=%.3f", marker, step.node, step.hotspot, me->_video->getPanAngle());
 +			}
 +		} else if (found) {
 +			Common::Event e;
@@ -92,9 +106,9 @@ index 6e36464..1d0a357 100644
 +			g_system->getEventManager()->pushEvent(e);
 +			e.type = Common::EVENT_LBUTTONUP;
 +			g_system->getEventManager()->pushEvent(e);
-+			warning("SWEEPER_PROBE click node=%d hotspot=%d point=%d,%d", nodes[sweepRouteStep], chosen, point.x, point.y);
-+			++sweepRouteStep;
-+			sweepRotations = 0;
++			warning("%s click node=%d hotspot=%d point=%d,%d", marker, step.node, chosen, point.x, point.y);
++			++routeStep;
++			rotations = 0;
 +		}
 +	}
 +
@@ -146,7 +160,7 @@ index 6e36464..1d0a357 100644
  	me->_exitMouseOver = false;
  
 diff --git a/engines/director/score.cpp b/engines/director/score.cpp
-index f54b01f..b750791 100644
+index f54b01f..8ee50b8 100644
 --- a/engines/director/score.cpp
 +++ b/engines/director/score.cpp
 @@ -38,6 +38,7 @@
@@ -171,10 +185,57 @@ index f54b01f..b750791 100644
  #include "director/palette-fade.h"
  
  Score::Score(Movie *movie, bool haveInteractivity) {
-@@ -355,6 +359,153 @@ void Score::step() {
+@@ -355,6 +359,200 @@ void Score::step() {
  
  	update();
  
++	const bool checkStrongbox = getenv("SAFECRACKER_STRONGBOX_PROBE") != nullptr;
++	const bool checkFile2 = getenv("SAFECRACKER_FILE2_PROBE") != nullptr;
++	const char *puzzleMovie = checkStrongbox ? "STRONGBX.DXR" : "FILE2.DXR";
++	if ((checkStrongbox || checkFile2) && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase(puzzleMovie)) {
++		static int keyPhase = 0;
++		const char *key = checkStrongbox ? "Key (room 27)" : "Key (room 06)";
++		const char *puzzle = checkStrongbox ? "STRONGBX" : "FILE2";
++		Common::Point point;
++		if (keyPhase == 0 && _curFrameNumber == 3) {
++			point = Common::Point(365, checkStrongbox ? 376 : 366);
++		} else if (keyPhase == 1 && _lingo->_globalvars["gObjSelected"].asString() == key) {
++			point = Common::Point(321, 399);
++			warning("KEYS_PROBE selected original inventory entry %s", key);
++		} else if (checkFile2 && keyPhase == 2 && _curFrameNumber == 8) {
++			for (Channel *channel : _channels) {
++				if (!channel || !channel->_sprite || !channel->_sprite->_cast)
++					continue;
++				const CastMemberID id = channel->_sprite->_castId;
++				if (id.castLib != 1 || (id.member != 30 && id.member != 43 && id.member != 44))
++					continue;
++				const Common::Rect bounds = channel->getBbox();
++				if (bounds.isEmpty())
++					continue;
++				point = Common::Point((bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2);
++				warning("KEYS_PROBE drawer control=%s", id.asString().c_str());
++				break;
++			}
++		}
++		if (point.x) {
++			Common::Event event;
++			event.mouse = point;
++			event.type = Common::EVENT_MOUSEMOVE;
++			g_system->getEventManager()->pushEvent(event);
++			event.type = Common::EVENT_LBUTTONDOWN;
++			g_system->getEventManager()->pushEvent(event);
++			event.type = Common::EVENT_LBUTTONUP;
++			g_system->getEventManager()->pushEvent(event);
++			warning("KEYS_PROBE action=%d frame=%d point=%d,%d", keyPhase, _curFrameNumber, point.x, point.y);
++			++keyPhase;
++		}
++		if (keyPhase >= 2 && _lingo->_globalvars["gCrackedList"].asString().contains(puzzle)) {
++			for (const char *name : {"gCrackedList", "gPercentDone", "gInventoryList"})
++				warning("KEYS_PROBE opened %s=%s", name, _lingo->_globalvars[name].asString().c_str());
++			_playState = kPlayStopped;
++		}
++	}
++
 +	if (getenv("SAFECRACKER_SWEEPER_PROBE") &&
 +			_movie->getArchive()->getPathName().baseName().equalsIgnoreCase("SWEEPER.DXR")) {
 +		static bool consoleStarted = false;
@@ -295,7 +356,7 @@ index f54b01f..b750791 100644
 +			for (const char *name : {"gGoToRoomList", "gGameTime", "gPercentDone", "gInventoryList", "gCrackedList"})
 +				warning("RESTORE_PROBE %s=%s", name, _lingo->_globalvars[name].asString().c_str());
 +			initialPan = video->getPanAngle();
-+			if (getenv("SAFECRACKER_PANORAMA_PROBE") || getenv("SAFECRACKER_SWEEPER_PROBE")) {
++			if (getenv("SAFECRACKER_PANORAMA_PROBE") || getenv("SAFECRACKER_SWEEPER_PROBE") || checkStrongbox || checkFile2) {
 +				Common::Event move;
 +				move.type = Common::EVENT_MOUSEMOVE;
 +				move.mouse = Common::Point(320, 175);

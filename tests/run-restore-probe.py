@@ -12,6 +12,15 @@ EXPECTED_INVENTORY = {
     "25c coin x 7", "Banana", "Key (room 06)", "Key (room 27)",
     "Photo with code", "Pieces of codekey",
 }
+KEY_PUZZLES = {
+    "STRONGBX": ("Key (room 27)", 10, 172, "STRONGBOX"),
+    "FILE2": ("Key (room 06)", 6, 166, "FILE2"),
+}
+
+
+def inventory_names(log, marker):
+    line = next((line for line in log.splitlines() if marker in line), "")
+    return set(re.findall(r'"([^"]+)": \[#objName:', line))
 
 
 def main():
@@ -23,11 +32,13 @@ def main():
     followup = parser.add_mutually_exclusive_group()
     followup.add_argument("--check-panorama", action="store_true", help="also drag the view and click Darwin")
     followup.add_argument("--check-sweeper", action="store_true", help="also walk to the computer and start Sweeper")
+    followup.add_argument("--check-key", choices=KEY_PUZZLES, help="also reach the puzzle and use its original key")
     args = parser.parse_args()
     exe = args.scummvm.resolve(strict=True)
     cd = args.cd.resolve(strict=True)
     support = args.extrapath.resolve(strict=True)
     saved_bytes = args.save.read_bytes()
+    key_puzzle = KEY_PUZZLES.get(args.check_key)
 
     with tempfile.TemporaryDirectory(prefix="safecracker-restore-") as directory:
         root = Path(directory)
@@ -53,10 +64,14 @@ def main():
                    PATH=str(support) + os.pathsep + os.environ.get("PATH", ""))
         env.pop("SAFECRACKER_PANORAMA_PROBE", None)
         env.pop("SAFECRACKER_SWEEPER_PROBE", None)
+        env.pop("SAFECRACKER_STRONGBOX_PROBE", None)
+        env.pop("SAFECRACKER_FILE2_PROBE", None)
         if args.check_panorama:
             env["SAFECRACKER_PANORAMA_PROBE"] = "1"
         if args.check_sweeper:
             env["SAFECRACKER_SWEEPER_PROBE"] = "1"
+        if key_puzzle:
+            env[f"SAFECRACKER_{key_puzzle[3]}_PROBE"] = "1"
         for _ in range(3):
             try:
                 result = subprocess.run(command, env=env, cwd=root, capture_output=True, timeout=180)
@@ -96,8 +111,19 @@ def main():
                 "SWEEPER_PROBE first reveal state mines=10 gameOver=0",
                 "SWEEPER_PROBE timer advanced",
             )
-        inventory_line = next((line for line in log.splitlines() if "RESTORE_PROBE gInventoryList=" in line), "")
-        items = set(re.findall(r'"([^"]+)": \[#objName:', inventory_line))
+        if key_puzzle:
+            key, node, hotspot, _ = key_puzzle
+            markers += (
+                f"KEYS_PROBE click node={node} hotspot={hotspot}",
+                f"Loading movie '{args.check_key}.DXR'",
+                f"KEYS_PROBE selected original inventory entry {key}",
+                f'KEYS_PROBE opened gCrackedList=["BLUESAFE": 0, "DARWIN": 0, "{args.check_key}": 0]',
+                "KEYS_PROBE opened gPercentDone=0,8",
+            )
+            opened_items = inventory_names(log, "KEYS_PROBE opened gInventoryList=")
+            if opened_items != EXPECTED_INVENTORY - {key}:
+                raise SystemExit(f"Key-use probe did not consume {key} (inventory {sorted(opened_items)}).")
+        items = inventory_names(log, "RESTORE_PROBE gInventoryList=")
         missing = [marker for marker in markers if marker not in log]
         if result.returncode or missing or items != EXPECTED_INVENTORY:
             raise SystemExit(f"Restore probe failed (exit {result.returncode}, missing {missing}, inventory {sorted(items)}).")
@@ -112,6 +138,8 @@ def main():
         print("The restored view moved and Darwin rendered the already-cracked sign.")
     if args.check_sweeper:
         print("The game reached Sweeper through the reception, played Click, cycled tile markers and revealed the first tile with a running timer.")
+    if key_puzzle:
+        print(f"The game reached {args.check_key}, used {key_puzzle[0]} and raised completion to 8%.")
 
 
 if __name__ == "__main__":
