@@ -22,20 +22,29 @@ KEYSAFE_INVENTORY = LIBERTY_INVENTORY - {"Key (room 07; no 2)", "Key (room 07; n
 }
 DIASAFE_INVENTORY = KEYSAFE_INVENTORY - {"Diapictures disc"}
 BRAILLE_INVENTORY = DIASAFE_INVENTORY | {"Codes to final safe", "Key (room 13; no 3)"}
+R13_KEYS = {f"Key (room 13; no {index})" for index in (1, 2, 3)}
+VOICE_INVENTORY = BRAILLE_INVENTORY | R13_KEYS | {"Dictaphone", "Note from voice safe"}
+KEYSAFE2_INVENTORY = VOICE_INVENTORY - R13_KEYS
 KEY_PUZZLES = {
     "STRONGBX": ("Key (room 27)", 10, 172, "STRONGBOX", 41),
     "FILE2": ("Key (room 06)", 6, 166, "FILE2", 15),
 }
 CHECKPOINT_NAME = "progression-checkpoint"
+VOICE_REWARDS = {
+    name: 0 for name in (
+        "STRONGBX", "KEYBOX", "LIBERTY", "FRIDGE", "BLOCKKEY", "KEYSAFE", "DIASAFE",
+        "BRAILLE", "LETRTRAY", "VOICE",
+    )
+}
 CHECKPOINT_REWARDS = {
     "R05": {"STRONGBX": 0, "KEYBOX": 0, "LIBERTY": 0},
     "R06": {"STRONGBX": 0, "KEYBOX": 0, "LIBERTY": 0, "FRIDGE": 0, "BLOCKKEY": 0, "KEYSAFE": 0, "DIASAFE": 0},
     "R07": {"STRONGBX": 0, "KEYBOX": 0, "LIBERTY": 0, "FRIDGE": 0, "BLOCKKEY": 0, "KEYSAFE": 0},
     "R09": {"STRONGBX": 0, "KEYBOX": 0},
-    "R11": {name: 0 for name in (
-        "STRONGBX", "KEYBOX", "LIBERTY", "FRIDGE", "BLOCKKEY", "KEYSAFE", "DIASAFE",
-        "BRAILLE", "LETRTRAY", "VOICE",
-    )},
+    "R11": VOICE_REWARDS,
+    "R12": {**VOICE_REWARDS, "FOURDL2": 0},
+    "R13": {**VOICE_REWARDS, "KEYSAFE2": 0},
+    "R12 with KEYSAFE2": {**VOICE_REWARDS, "KEYSAFE2": 0, "FOURDL2": 0},
     "R34": {"FILE2": 0, "CLOCK": 0},
 }
 CHECKPOINT_EXPECTATIONS = {
@@ -44,6 +53,9 @@ CHECKPOINT_EXPECTATIONS = {
     "R07": ({"2,0", "2,2"}, {2, 11, 13, 19, 22, 23, 24}, {4, 14, 16, 20, 39, 41}),
     "R09": ({"1,0"}, {20, 22, 23, 24}, {4, 41}),
     "R11": ({"2,9", "3,1"}, {12, 17, 23, 28, 29, 30}, {4, 13, 14, 16, 20, 39, 41}),
+    "R12": ({"3,1", "3,3"}, {12, 17, 23, 28, 29, 30}, {4, 13, 14, 16, 20, 39, 41}),
+    "R13": ({"3,1", "3,3"}, {12, 28, 29}, {4, 13, 14, 16, 17, 20, 23, 30, 39, 41}),
+    "R12 with KEYSAFE2": ({"3,3", "3,5"}, {12, 28, 29}, {4, 13, 14, 16, 17, 20, 23, 30, 39, 41}),
     "R34": ({"1,0"}, {12, 15, 45}, {3}),
 }
 
@@ -69,7 +81,8 @@ def object_codes(line):
     return Counter(map(int, re.findall(r"#objName: (\d+),", line)))
 
 
-def verify_checkpoint(root, command, env, room):
+def verify_checkpoint(root, command, env, room, from_keysafe2=False):
+    expectation = "R12 with KEYSAFE2" if from_keysafe2 else room
     original = root / f"safecracker-{CHECKPOINT_NAME}.txt"
     saved = original.read_bytes()
     lines = saved.decode("cp1252").splitlines()
@@ -80,8 +93,8 @@ def verify_checkpoint(root, command, env, room):
     objects = object_codes("\n".join(lines[6:6 + count]))
     percent = lines[lines.index("%done") + 1]
     cracked = lines[lines.index("crackList") + 1]
-    allowed_percent, required, consumed = CHECKPOINT_EXPECTATIONS[room]
-    puzzles = {"BLUESAFE": 0, "DARWIN": 0, **CHECKPOINT_REWARDS[room]}
+    allowed_percent, required, consumed = CHECKPOINT_EXPECTATIONS[expectation]
+    puzzles = {"BLUESAFE": 0, "DARWIN": 0, **CHECKPOINT_REWARDS[expectation]}
     actual_puzzles = {name: int(value) for name, value in re.findall(r'"([^"]+)": (\d+)', cracked)}
     if (percent not in allowed_percent or actual_puzzles != puzzles
             or sum(objects.values()) != count or required - objects.keys() or consumed & objects.keys()):
@@ -117,7 +130,7 @@ def verify_checkpoint(root, command, env, room):
         raise SystemExit(f"Checkpoint Restore failed (exit {exit_code}, missing {missing}, inventory {object_codes(inventory)}).")
     display_percent = percent.replace(",", "")
     print(f"Save and Restore retained {room} node {node}, its orientation, {display_percent}% and all {count} inventory entries.")
-    if (room, percent) in {("R07", "2,2"), ("R06", "2,4"), ("R11", "3,1")}:
+    if (len(re.findall(r'"BLOCKKEY": 0', cracked)) == 2):
         print("BLOCKKEY credited the opening twice before the save.")
 
 
@@ -140,18 +153,29 @@ def main():
     followup.add_argument("--check-diasafe", action="store_true", help="load the R05 LIBERTY or R07 KEYSAFE checkpoint and use its disc in DIASAFE")
     followup.add_argument("--check-braille", action="store_true", help="load the R06 DIASAFE checkpoint and open BRAILLE in R07")
     followup.add_argument("--check-voice", action="store_true", help="load the R07 BRAILLE checkpoint and use the dictaphone in VOICE")
-    parser.add_argument("--check-persistence", action="store_true", help="save and reload the rewards after CLOCK, KEYBOX, LIBERTY, KEYSAFE, DIASAFE from R07 or VOICE")
+    followup.add_argument("--check-keysafe2", action="store_true", help="load the R11 VOICE checkpoint and open KEYSAFE2 with all three keys")
+    followup.add_argument("--check-fourdl2", action="store_true", help="load the R11 VOICE or R13 KEYSAFE2 checkpoint and solve FOURDL2")
+    parser.add_argument("--check-persistence", action="store_true", help="save and reload the rewards after the selected progression check")
     args = parser.parse_args()
     exe = args.scummvm.resolve(strict=True)
     cd = args.cd.resolve(strict=True)
     support = args.extrapath.resolve(strict=True)
     saved_bytes = args.save.read_bytes()
-    from_keysafe = args.check_diasafe and saved_bytes.splitlines()[1:2] == [b"R07"]
-    if args.check_persistence and not (args.check_clock or args.check_keybox or args.check_liberty or args.check_keychain or from_keysafe or args.check_voice):
-        parser.error("--check-persistence requires --check-clock, --check-keybox, --check-liberty, --check-keychain, --check-diasafe from R07 or --check-voice")
+    saved_room = saved_bytes.splitlines()[1:2]
+    from_keysafe = args.check_diasafe and saved_room == [b"R07"]
+    from_keysafe2 = args.check_fourdl2 and saved_room == [b"R13"]
+    from_voice = args.check_keysafe2 or (args.check_fourdl2 and not from_keysafe2)
+    if args.check_persistence and not (args.check_clock or args.check_keybox or args.check_liberty
+                                       or args.check_keychain or from_keysafe or args.check_voice
+                                       or args.check_keysafe2 or args.check_fourdl2):
+        parser.error("--check-persistence requires a progression check that collects rewards")
     from_keybox = args.check_keysafe or args.check_liberty or args.check_fridge
     from_liberty = args.check_keychain or (args.check_diasafe and not from_keysafe)
-    if args.check_voice:
+    if from_keysafe2:
+        expected_inventory = KEYSAFE2_INVENTORY
+    elif from_voice:
+        expected_inventory = VOICE_INVENTORY
+    elif args.check_voice:
         expected_inventory = BRAILLE_INVENTORY
     elif args.check_braille:
         expected_inventory = DIASAFE_INVENTORY
@@ -204,6 +228,9 @@ def main():
         env.pop("SAFECRACKER_DIASAFE_FROM_KEYSAFE", None)
         env.pop("SAFECRACKER_BRAILLE_PROBE", None)
         env.pop("SAFECRACKER_VOICE_PROBE", None)
+        env.pop("SAFECRACKER_KEYSAFE2_PROBE", None)
+        env.pop("SAFECRACKER_FOURDL2_PROBE", None)
+        env.pop("SAFECRACKER_FOURDL2_FROM_KEYSAFE2", None)
         if args.check_panorama:
             env["SAFECRACKER_PANORAMA_PROBE"] = "1"
         if args.check_sweeper:
@@ -230,10 +257,28 @@ def main():
             env.update(SAFECRACKER_RESTORE_ROOM="R06", SAFECRACKER_BRAILLE_PROBE="1")
         if args.check_voice:
             env.update(SAFECRACKER_RESTORE_ROOM="R07", SAFECRACKER_VOICE_PROBE="1")
-        timeout = 230 if args.check_keychain or args.check_voice else 210 if args.check_clock else 180
+        if args.check_keysafe2:
+            env.update(SAFECRACKER_RESTORE_ROOM="R11", SAFECRACKER_KEYSAFE2_PROBE="1")
+        if args.check_fourdl2:
+            env.update(SAFECRACKER_RESTORE_ROOM="R13" if from_keysafe2 else "R11", SAFECRACKER_FOURDL2_PROBE="1")
+            if from_keysafe2:
+                env["SAFECRACKER_FOURDL2_FROM_KEYSAFE2"] = "1"
+        timeout = 230 if args.check_keychain or args.check_voice or args.check_keysafe2 else 210 if args.check_clock else 180
         exit_code, log = run_probe(command, env, root, log_file, timeout=timeout)
         markers = ("RESTORE_PROBE menu input", "RESTORE_PROBE file chooser keyboard input")
-        if args.check_voice:
+        if from_keysafe2:
+            markers += (
+                "RESTORE_PROBE live panorama node=1",
+                'RESTORE_PROBE gGoToRoomList=["R13", "1",',
+                '"KEYSAFE2": 0',
+            )
+        elif from_voice:
+            markers += (
+                "RESTORE_PROBE live panorama node=8",
+                'RESTORE_PROBE gGoToRoomList=["R11", "8",',
+                '"VOICE": 0',
+            )
+        elif args.check_voice:
             markers += (
                 "RESTORE_PROBE live panorama node=4",
                 'RESTORE_PROBE gGoToRoomList=["R07", "4",',
@@ -375,6 +420,17 @@ def main():
                 "Loading movie 'VOICE.DXR'",
                 "VOICE_PROBE collected key, radio note and final piece progress=",
             )
+        if args.check_keysafe2:
+            markers += (
+                "Loading movie 'KEYSAFE2.DXR'",
+                "KEYSAFE2_PROBE slots=21,23,25",
+                "KEYSAFE2_PROBE collected final piece progress=",
+            )
+        if args.check_fourdl2:
+            markers += (
+                "Loading movie 'FOURDL2.DXR'",
+                "FOURDL2_PROBE collected final piece progress=",
+            )
         items = inventory_names(log, "RESTORE_PROBE gInventoryList=")
         missing = [marker for marker in markers if marker not in log]
         if exit_code or missing or items != expected_inventory:
@@ -397,8 +453,12 @@ def main():
             if not snapshot.is_file() or not snapshot.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
                 raise SystemExit("The test did not capture the already-cracked sign.")
         if args.check_persistence:
-            room = "R11" if args.check_voice else "R06" if from_keysafe else "R07" if args.check_keychain else "R34" if args.check_clock else "R05" if args.check_liberty else "R09"
-            verify_checkpoint(root, command, env, room)
+            room = next(room for active, room in (
+                (args.check_fourdl2, "R12"), (args.check_keysafe2, "R13"), (args.check_voice, "R11"),
+                (from_keysafe, "R06"), (args.check_keychain, "R07"), (args.check_clock, "R34"),
+                (args.check_liberty, "R05"), (args.check_keybox, "R09"),
+            ) if active)
+            verify_checkpoint(root, command, env, room, from_keysafe2)
     if args.check_braille:
         print("Restore loaded R06 node 4 with all ten items after DIASAFE.")
         print("The game played the dial both ways, opened BRAILLE and collected the key and final-safe piece.")
@@ -414,8 +474,12 @@ def main():
         print("The game used the disc in DIASAFE, played the opening animation and collected the code piece.")
     if from_keybox:
         print("Restore loaded R09 node 10, all nine items and four completed puzzles.")
-    if not (from_keybox or from_liberty or from_keysafe or args.check_braille or args.check_voice):
+    if not (from_keybox or from_liberty or from_keysafe or args.check_braille or args.check_voice or from_voice or from_keysafe2):
         print("Restore loaded R01 node 9, the saved orientation, all six items and both completed puzzles.")
+    if args.check_keysafe2:
+        print("The game inserted and turned the three keys, opened KEYSAFE2 and collected its final-safe piece.")
+    if args.check_fourdl2:
+        print("The game set the four dials, opened FOURDL2 and collected its final-safe piece.")
     if args.check_panorama:
         print("The restored view moved and Darwin rendered the already-cracked sign.")
     if args.check_sweeper:

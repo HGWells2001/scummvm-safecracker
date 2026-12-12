@@ -20,6 +20,8 @@
 | Dittafono `LETRTRAY` | `R11`, nodo 7, hotspot 160 | Aprire il vassoio e prendere il dittafono | Dittafono | Raccolto in partita partendo da R07 dopo `BRAILLE` | Usato in `VOICE` |
 | Cassaforte vocale `VOICE` | `R11`, nodo 8, hotspot 159 | Speak, Use sul dittafono e riproduzione | Chiave per R13, indizio radio e frammento finale | La registrazione originale sblocca la maniglia. La partita sale dal 27% al 31% tra vassoio e cassaforte. Il salvataggio contiene la chiave 30 e l’indizio 29 | Usare la chiave in `KEYSAFE2` e l’indizio nella radio |
 | Cassaforte Braille `BRAILLE` | `R07`, nodo 4, hotspot 163 | Quadrante, maniglia e oggetti nel vano | Apertura, chiave e frammento per la cassaforte finale | La patch 0023 permette i passi in entrambe le direzioni. Dal 24% si passa al 27% e si raccolgono la chiave 17 e il frammento | Usare la chiave in `KEYSAFE2` |
+| Cassaforte a tre chiavi `KEYSAFE2` | `R13`, nodo 1, hotspot 159 | Inserire le tre chiavi, ruotarle, aprire la maniglia e la busta | Frammento del codice finale | Consuma le chiavi 23, 30 e 17 e aggiunge il frammento al 33% | Usare il codice in R52 |
+| Cassaforte a quattro quadranti `FOURDL2` | `R12`, nodo 3, hotspot 156 | Quattro quadranti, maniglia e busta | Frammento del codice finale | Dal salvataggio di R13 il frammento si unisce agli altri in `fs100010000011`. La partita arriva al 35% | Usare il codice in R52 |
 
 ## Posizione dei filmati nel grafo
 

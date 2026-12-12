@@ -117,6 +117,8 @@ Con `--check-braille`, usa il salvataggio in R06, nodo 4, dopo `DIASAFE`. La pro
 
 Con `--check-voice --check-persistence`, usa il salvataggio di `BRAILLE` in R07 al nodo 4. La prova prende il dittafono in `LETRTRAY`, riproduce la registrazione in `VOICE`, raccoglie le tre ricompense e ricarica il salvataggio di R11.
 
+Con `--check-keysafe2 --check-persistence`, usa il salvataggio di `VOICE` in R11 al nodo 8. La prova inserisce e ruota le tre chiavi, apre la cassaforte, prende il frammento e ricarica R13. Con `--check-fourdl2 --check-persistence`, usa il salvataggio di R13 al nodo 1 oppure quello di R11. La prova regola i quattro quadranti in R12, raccoglie il frammento e ricarica il risultato.
+
 ## Riferimenti
 
 - [Tabella di rilevamento Director](https://github.com/scummvm/scummvm/blob/master/engines/director/detection_tables.h)

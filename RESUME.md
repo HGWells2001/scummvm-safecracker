@@ -30,6 +30,10 @@ Il salvataggio successivo è `work\sccompile\braille-from-keybox-96jc2i0k\safecr
 
 La patch 0023 e le regressioni di `BRAILLE` e `CLOCK` sono verificate su `origin/main` al commit `4f146d1d83c23c5f56633ed3a66c27171e1e6c41`. La finestra della build ordinaria è in pausa in R07 al 27%. Dopo `VOICE`, la partita di prova prosegue dal file `work\sccompile\voice-from-keybox-0j5875_s\safecracker-voice-checkpoint.txt` in R11 al nodo 8, al 31%, con quindici voci e tutte e tre le chiavi per `KEYSAFE2`. Riprendere da una copia e passare per R12 fino alla cassaforte di R13.
 
+La regressione di `VOICE` e la verifica Save e Restore sono pubblicate su `origin/main` al commit `1c2a3076c6282d122a6c0636562763a91537ef86`. La build ordinaria Windows ha caricato anche R11 al 31% e la finestra più recente è in pausa con tutte e tre le chiavi visibili.
+
+Dopo `KEYSAFE2`, il salvataggio di continuazione è `work\sccompile\keysafe2-from-keybox-g_mt1tt5\safecracker-keysafe2-checkpoint.txt` in R13 al nodo 1, al 33%. Dopo `FOURDL2`, il salvataggio con entrambi gli enigmi è `work\sccompile\r12-r13-retail-20261212-201203\safecracker-fourdl2-keysafe2-checkpoint.txt` in R12 al nodo 3, al 35% con dodici voci. Il codice finale contiene quattro frammenti. Riprendere da una copia e proseguire verso la scala R18 e `HARNESK`. La prova separata di `HARNESK` usa il salvataggio di R13.
+
 ## Prove precedenti
 
 La patch 0006 e la prova sul pannello originale sono su `origin/main` al commit `0293e9cf3a67d3240bc658d961d8556984122129`. Le patch 0007 e 0008 aggiungono la ripetizione DirectSound e correggono l'annullamento dei selettori FileIO sul target Windows. La prova opzionale `-CD` del test FileIO verifica l'API Xtra con un salvataggio sintetico.

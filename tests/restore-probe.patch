@@ -1,5 +1,5 @@
 diff --git a/engines/director/lingo/xtras/q/qtvrxtra.cpp b/engines/director/lingo/xtras/q/qtvrxtra.cpp
-index 6e36464..c51ba2f 100644
+index 6e36464..28d1d52 100644
 --- a/engines/director/lingo/xtras/q/qtvrxtra.cpp
 +++ b/engines/director/lingo/xtras/q/qtvrxtra.cpp
 @@ -19,6 +19,8 @@
@@ -20,7 +20,7 @@ index 6e36464..c51ba2f 100644
  const char *const QtvrxtraXtra::xlibName = "QTVRXtra";
  const XlibFileDesc QtvrxtraXtra::fileNames[] = {
  	{ "qtvrxtra",	nullptr },
-@@ -571,6 +575,227 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
+@@ -571,6 +575,243 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
  		return;
  	}
  
@@ -42,6 +42,11 @@ index 6e36464..c51ba2f 100644
 +	static const RouteStep diasafe[] = {{9, 42}, {1, 153}, {11, 155}, {10, 136}, {6, 200}, {4, 160}, {0, 0}};
 +	static const RouteStep diasafeFromKeysafe[] = {{13, 152}, {9, 34}, {8, 1}, {7, 200}, {6, 200}, {4, 160}, {0, 0}};
 +	static const RouteStep braille[] = {{4, 232}, {3, 4}, {2, 76}, {1, 153}, {9, 155}, {13, 225}, {4, 163}, {0, 0}};
++	static const RouteStep fourdl2[] = {{8, 253}, {9, 153}, {14, 155}, {11, 133}, {3, 156}, {0, 0}};
++	static const RouteStep fourdl2FromKeysafe2[] = {{1, 25}, {3, 153}, {12, 155}, {12, 226}, {8, 200}, {7, 200},
++		{1, 200}, {3, 156}, {0, 0}};
++	static const RouteStep keysafe2[] = {{8, 253}, {9, 153}, {14, 155}, {11, 109}, {7, 31}, {8, 228},
++		{9, 153}, {12, 155}, {12, 200}, {1, 159}, {0, 0}};
 +	static const RouteStep voice[] = {{4, 129}, {6, 228}, {9, 67}, {10, 153}, {14, 155},
 +		{11, 200}, {7, 108}, {6, 73}, {4, 143}, {3, 253}, {2, 200}, {1, 156}, {12, 158},
 +		{12, 132}, {4, 5}, {7, 160}, {7, 212}, {8, 159}, {0, 0}};
@@ -61,7 +66,13 @@ index 6e36464..c51ba2f 100644
 +		{6, 238}, {7, 43}, {9, 248}, {10, 156}, {32, 158}, {14, 103}, {4, 32}, {3, 153}, {12, 155}, {11, 79}, {6, 166}, {0, 0}};
 +	const RouteStep *route = nullptr;
 +	const char *marker = "KEYS_PROBE";
-+	if (getenv("SAFECRACKER_VOICE_PROBE")) {
++	if (getenv("SAFECRACKER_FOURDL2_PROBE")) {
++		route = getenv("SAFECRACKER_FOURDL2_FROM_KEYSAFE2") ? fourdl2FromKeysafe2 : fourdl2;
++		marker = "FOURDL2_PROBE";
++	} else if (getenv("SAFECRACKER_KEYSAFE2_PROBE")) {
++		route = keysafe2;
++		marker = "KEYSAFE2_PROBE";
++	} else if (getenv("SAFECRACKER_VOICE_PROBE")) {
 +		route = voice;
 +		marker = "VOICE_PROBE";
 +	} else if (getenv("SAFECRACKER_BRAILLE_PROBE")) {
@@ -102,7 +113,12 @@ index 6e36464..c51ba2f 100644
 +	const bool readyForVoiceRoute = route != voice ||
 +			(g_lingo->_globalvars["gSceneName"].asString().equalsIgnoreCase(routeStep <= 4 ? "R07" : routeStep <= 12 ? "R09" : "R11") &&
 +			 (routeStep != 16 || g_lingo->_globalvars["gInventoryList"].asString().contains("#objName: 28,")));
-+	if (route && route[routeStep].node && readyForVoiceRoute &&
++	const bool readyForKeysafe2Route = route != keysafe2 ||
++			g_lingo->_globalvars["gSceneName"].asString().equalsIgnoreCase(routeStep <= 2 ? "R11" : routeStep <= 7 ? "R12" : "R13");
++	const bool readyForFourdl2Route = route == fourdl2 ?
++			g_lingo->_globalvars["gSceneName"].asString().equalsIgnoreCase(routeStep <= 2 ? "R11" : "R12") :
++			route != fourdl2FromKeysafe2 || g_lingo->_globalvars["gSceneName"].asString().equalsIgnoreCase(routeStep <= 2 ? "R13" : "R12");
++	if (route && route[routeStep].node && readyForVoiceRoute && readyForKeysafe2Route && readyForFourdl2Route &&
 +			(route != keychain || routeStep != 12 || g_lingo->_globalvars["gInventoryList"].asString().contains("#objName: 39,")) &&
 +			(route != keychain || routeStep != 17 || g_lingo->_globalvars["gInventoryList"].asString().contains("#objName: 16,")) &&
 +			(route != clock || routeStep < 17 || g_lingo->_globalvars["gInventoryList"].asString().contains("#objName: 15,")) &&
@@ -117,7 +133,7 @@ index 6e36464..c51ba2f 100644
 +			for (int x = 16; x < me->_rect.width() - 16; x += 4) {
 +				me->_video->handleMouseMove(x, y);
 +				const int id = me->_video->getRolloverHotspotID();
-+				const bool secondRoute = route == voice || route == keysafe || route == liberty || route == fridge || route == keychain || route == diasafe || route == diasafeFromKeysafe || route == braille;
++				const bool secondRoute = route == keysafe2 || route == voice || route == keysafe || route == liberty || route == fridge || route == keychain || route == diasafe || route == diasafeFromKeysafe || route == braille;
 +				const bool alternate = secondRoute && ((step.hotspot == 81 && id == 71) ||
 +						(step.hotspot == 74 && id == 201) || (step.hotspot == 24 && (id == 90 || id == 200)) ||
 +						(step.hotspot == 1 && routeStep == 11 && id == 200) ||
@@ -134,8 +150,8 @@ index 6e36464..c51ba2f 100644
 +						(route == keychain && step.hotspot == 48 && id == 42) ||
 +						(route == keychain && step.hotspot == 27 && id == 35) ||
 +						(route == keychain && step.hotspot == 228 && (id == 86 || id == 108)));
-+				if (id == step.hotspot || alternate || ((route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 0 && (id == 146 || id == 200 || id == 44)) ||
-+						((route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 1 && id == 108) || ((route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 2 && id == 248) ||
++				if (id == step.hotspot || alternate || ((route != fourdl2 && route != fourdl2FromKeysafe2 && route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 0 && (id == 146 || id == 200 || id == 44)) ||
++						((route != fourdl2 && route != fourdl2FromKeysafe2 && route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 1 && id == 108) || ((route != fourdl2 && route != fourdl2FromKeysafe2 && route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 2 && id == 248) ||
 +						(route == sweeper && routeStep == 3 && (id == 49 || id == 201))) {
 +					point = Common::Point(x + me->_rect.left, y + me->_rect.top);
 +					chosen = id;
@@ -249,7 +265,7 @@ index 6e36464..c51ba2f 100644
  	me->_exitMouseOver = false;
  
 diff --git a/engines/director/score.cpp b/engines/director/score.cpp
-index f54b01f..c23f20c 100644
+index f54b01f..e84ef11 100644
 --- a/engines/director/score.cpp
 +++ b/engines/director/score.cpp
 @@ -38,6 +38,7 @@
@@ -289,7 +305,7 @@ index f54b01f..c23f20c 100644
  void Score::step() {
  	if (_playState == kPlayPaused)
  		return;
-@@ -355,6 +367,822 @@ void Score::step() {
+@@ -355,6 +367,889 @@ void Score::step() {
  
  	update();
  
@@ -324,7 +340,7 @@ index f54b01f..c23f20c 100644
 +	};
 +	if (savePhase && g_system->getMillis() - saveLastInput >= 800) {
 +		const auto movie = _movie->getArchive()->getPathName().baseName();
-+		if (savePhase == 1 && (movie.equalsIgnoreCase("CLOCK.DXR") || movie.equalsIgnoreCase("KEYBOX.DXR") || movie.equalsIgnoreCase("LIBERTY.DXR") || movie.equalsIgnoreCase("KEYSAFE.DXR") || movie.equalsIgnoreCase("DIASAFE.DXR") || movie.equalsIgnoreCase("BRAILLE.DXR") || movie.equalsIgnoreCase("VOICE.DXR"))) {
++		if (savePhase == 1 && (movie.equalsIgnoreCase("CLOCK.DXR") || movie.equalsIgnoreCase("KEYBOX.DXR") || movie.equalsIgnoreCase("LIBERTY.DXR") || movie.equalsIgnoreCase("KEYSAFE.DXR") || movie.equalsIgnoreCase("DIASAFE.DXR") || movie.equalsIgnoreCase("BRAILLE.DXR") || movie.equalsIgnoreCase("VOICE.DXR") || movie.equalsIgnoreCase("KEYSAFE2.DXR") || movie.equalsIgnoreCase("FOURDL2.DXR"))) {
 +			sendCheckpointClick(Common::Point(605, 293));
 +		} else if (movie.equalsIgnoreCase("MAIN_ENG.DXR")) {
 +			if (savePhase == 2 && _curFrameNumber == 20) {
@@ -1039,6 +1055,73 @@ index f54b01f..c23f20c 100644
 +		}
 +	}
 +
++
++	if (getenv("SAFECRACKER_KEYSAFE2_PROBE") && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase("KEYSAFE2.DXR")) {
++		static uint phase = 0;
++		static uint32 lastInput = 0;
++		static Common::String label;
++		if (g_system->getMillis() - lastInput >= 650) {
++			static const int codes[] = {23, 30, 17};
++			const auto inventory = _lingo->_globalvars["gInventoryList"].asString();
++			const bool opened = _lingo->_globalvars["gCrackedList"].asString().contains("KEYSAFE2");
++			Common::Point point;
++			if (phase < 6 && _curFrameNumber >= 3) {
++				if (phase % 2 == 0)
++					point = findInventoryEntry(codes[phase / 2], label);
++				else if (_lingo->_globalvars["gObjSelected"].asString() == label && !label.empty())
++					point = Common::Point(321, 399);
++			} else if (phase == 6 && !inventory.contains("#objName: 23,") &&
++					!inventory.contains("#objName: 30,") && !inventory.contains("#objName: 17,")) {
++				warning("KEYSAFE2_PROBE slots=%d,%d,%d", _channels[2]->_sprite->_castId.member, _channels[3]->_sprite->_castId.member, _channels[4]->_sprite->_castId.member);
++				point = progressionClickPoint(2);
++			} else if (phase == 7 && _curFrameNumber == 6) {
++				point = findPuzzleMember(28);
++			} else if (opened && phase == 8) {
++				point = findPuzzleMember(14, true);
++			} else if (opened && phase == 9) {
++				point = findPuzzleMember(16);
++			} else if (opened && phase == 10 && !savePhase && inventory.contains("#fileName: \"fs100010000010\"")) {
++				warning("KEYSAFE2_PROBE collected final piece progress=%s", _lingo->_globalvars["gPercentDone"].asString().c_str());
++				finishProgression();
++			}
++			if (point.x) {
++				sendPuzzleClick(point);
++				warning("KEYSAFE2_PROBE action=%u frame=%u point=%d,%d", phase, _curFrameNumber, point.x, point.y);
++				++phase;
++				lastInput = g_system->getMillis();
++			}
++		}
++	}
++
++
++	if (getenv("SAFECRACKER_FOURDL2_PROBE") && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase("FOURDL2.DXR")) {
++		static uint phase = 0;
++		static uint32 lastInput = 0;
++		if (g_system->getMillis() - lastInput >= 560) {
++			static const int controls[] = {214, 214, 214, 214, 214, 215, 215, 215, 215, 216, 86};
++			const bool opened = _lingo->_globalvars["gCrackedList"].asString().contains("FOURDL2");
++			Common::String goLabel = "go";
++			Common::Point point;
++			if (phase < ARRAYSIZE(controls) && _curFrameNumber == (uint)getLabel(goLabel))
++				point = findPuzzleMember(controls[phase]);
++			else if (opened && phase == ARRAYSIZE(controls))
++				point = findPuzzleMember(15, true);
++			else if (opened && phase == ARRAYSIZE(controls) + 1)
++				point = findPuzzleMember(17);
++			else if (opened && phase == ARRAYSIZE(controls) + 2 && !savePhase &&
++					_lingo->_globalvars["gInventoryList"].asString().contains(",0,1,1\"")) {
++				warning("FOURDL2_PROBE collected final piece progress=%s", _lingo->_globalvars["gPercentDone"].asString().c_str());
++				finishProgression();
++			}
++			if (point.x) {
++				sendPuzzleClick(point);
++				warning("FOURDL2_PROBE action=%u frame=%u point=%d,%d", phase, _curFrameNumber, point.x, point.y);
++				++phase;
++				lastInput = g_system->getMillis();
++			}
++		}
++	}
++
 +	static bool restoreClicked = false;
 +	static bool restoreObserved = false;
 +	static float initialPan = 0.0f;
@@ -1082,7 +1165,7 @@ index f54b01f..c23f20c 100644
 +				warning("RESTORE_PROBE %s=%s", name, _lingo->_globalvars[name].asString().c_str());
 +			initialPan = video->getPanAngle();
 +			if (getenv("SAFECRACKER_PANORAMA_PROBE") || getenv("SAFECRACKER_SWEEPER_PROBE") || checkStrongbox || checkFile2 ||
-+					getenv("SAFECRACKER_KEYSAFE_PROBE") || getenv("SAFECRACKER_LIBERTY_PROBE") || getenv("SAFECRACKER_FRIDGE_PROBE") || getenv("SAFECRACKER_KEYCHAIN_PROBE") || getenv("SAFECRACKER_DIASAFE_PROBE") || getenv("SAFECRACKER_BRAILLE_PROBE") || getenv("SAFECRACKER_VOICE_PROBE")) {
++					getenv("SAFECRACKER_KEYSAFE_PROBE") || getenv("SAFECRACKER_LIBERTY_PROBE") || getenv("SAFECRACKER_FRIDGE_PROBE") || getenv("SAFECRACKER_KEYCHAIN_PROBE") || getenv("SAFECRACKER_DIASAFE_PROBE") || getenv("SAFECRACKER_BRAILLE_PROBE") || getenv("SAFECRACKER_VOICE_PROBE") || getenv("SAFECRACKER_KEYSAFE2_PROBE") || getenv("SAFECRACKER_FOURDL2_PROBE")) {
 +				Common::Event move;
 +				move.type = Common::EVENT_MOUSEMOVE;
 +				move.mouse = Common::Point(320, 175);
@@ -1112,7 +1195,7 @@ index f54b01f..c23f20c 100644
  	if (debugChannelSet(-1, kDebugFewFramesOnly) || debugChannelSet(-1, kDebugScreenshot)) {
  		warning("Score::startLoop(): ran frame %0d", _vm->_framesRan);
  		_vm->_framesRan++;
-@@ -1514,6 +2342,17 @@ void Score::renderCursor(Common::Point pos, bool forceUpdate) {
+@@ -1514,6 +2409,17 @@ void Score::renderCursor(Common::Point pos, bool forceUpdate) {
  }
  
  void Score::updateWidgets(bool hasVideoPlayback) {
