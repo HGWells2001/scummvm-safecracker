@@ -160,7 +160,7 @@ index 6e36464..0ccb011 100644
  	me->_exitMouseOver = false;
  
 diff --git a/engines/director/score.cpp b/engines/director/score.cpp
-index f54b01f..8ee50b8 100644
+index f54b01f..8f1e036 100644
 --- a/engines/director/score.cpp
 +++ b/engines/director/score.cpp
 @@ -38,6 +38,7 @@
@@ -185,7 +185,7 @@ index f54b01f..8ee50b8 100644
  #include "director/palette-fade.h"
  
  Score::Score(Movie *movie, bool haveInteractivity) {
-@@ -355,6 +359,200 @@ void Score::step() {
+@@ -355,6 +359,211 @@ void Score::step() {
  
  	update();
  
@@ -194,26 +194,38 @@ index f54b01f..8ee50b8 100644
 +	const char *puzzleMovie = checkStrongbox ? "STRONGBX.DXR" : "FILE2.DXR";
 +	if ((checkStrongbox || checkFile2) && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase(puzzleMovie)) {
 +		static int keyPhase = 0;
++		static bool opened = false;
++		static bool rewardClicked = false;
 +		const char *key = checkStrongbox ? "Key (room 27)" : "Key (room 06)";
 +		const char *puzzle = checkStrongbox ? "STRONGBX" : "FILE2";
++		const int rewardMember = checkStrongbox ? 5 : 28;
++		const char *rewardCode = checkStrongbox ? "#objName: 41," : "#objName: 15,";
++		const Common::String inventory = _lingo->_globalvars["gInventoryList"].asString();
++		if (keyPhase >= 2 && !opened && _lingo->_globalvars["gCrackedList"].asString().contains(puzzle)) {
++			opened = true;
++			for (const char *name : {"gCrackedList", "gPercentDone", "gInventoryList"})
++				warning("KEYS_PROBE opened %s=%s", name, _lingo->_globalvars[name].asString().c_str());
++		}
 +		Common::Point point;
 +		if (keyPhase == 0 && _curFrameNumber == 3) {
 +			point = Common::Point(365, checkStrongbox ? 376 : 366);
 +		} else if (keyPhase == 1 && _lingo->_globalvars["gObjSelected"].asString() == key) {
 +			point = Common::Point(321, 399);
 +			warning("KEYS_PROBE selected original inventory entry %s", key);
-+		} else if (checkFile2 && keyPhase == 2 && _curFrameNumber == 8) {
++		} else if ((checkFile2 && keyPhase == 2 && _curFrameNumber == 8) || (opened && !rewardClicked)) {
++			const int member = opened ? rewardMember : 30;
 +			for (Channel *channel : _channels) {
 +				if (!channel || !channel->_sprite || !channel->_sprite->_cast)
 +					continue;
 +				const CastMemberID id = channel->_sprite->_castId;
-+				if (id.castLib != 1 || (id.member != 30 && id.member != 43 && id.member != 44))
++				if (id.castLib != 1 || id.member != member || (opened && !channel->_sprite->_puppet))
 +					continue;
 +				const Common::Rect bounds = channel->getBbox();
 +				if (bounds.isEmpty())
 +					continue;
 +				point = Common::Point((bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2);
-+				warning("KEYS_PROBE drawer control=%s", id.asString().c_str());
++				warning("KEYS_PROBE %s=%s", opened ? "reward control" : "drawer control", id.asString().c_str());
++				rewardClicked = opened;
 +				break;
 +			}
 +		}
@@ -229,9 +241,8 @@ index f54b01f..8ee50b8 100644
 +			warning("KEYS_PROBE action=%d frame=%d point=%d,%d", keyPhase, _curFrameNumber, point.x, point.y);
 +			++keyPhase;
 +		}
-+		if (keyPhase >= 2 && _lingo->_globalvars["gCrackedList"].asString().contains(puzzle)) {
-+			for (const char *name : {"gCrackedList", "gPercentDone", "gInventoryList"})
-+				warning("KEYS_PROBE opened %s=%s", name, _lingo->_globalvars[name].asString().c_str());
++		if (rewardClicked && inventory.contains(rewardCode)) {
++			warning("KEYS_PROBE collected gInventoryList=%s", inventory.c_str());
 +			_playState = kPlayStopped;
 +		}
 +	}

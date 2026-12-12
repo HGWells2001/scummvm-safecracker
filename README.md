@@ -92,7 +92,7 @@ Con `--check-panorama` la verifica prosegue con un trascinamento e un clic su Da
 
 Con `--check-sweeper` la verifica segue gli hotspot originali della reception, avvia il computer e seleziona New Game. Controlla il suono Click nel mixer, il ciclo dei marcatori con il tasto destro, la prima casella scoperta, l’inizializzazione delle dieci mine e l’avanzamento del timer.
 
-Con `--check-key STRONGBX` o `--check-key FILE2` la verifica attraversa le stanze dopo Restore e apre il meccanismo selezionato con la sua chiave. Controlla che l’inventario perda la chiave e che il meccanismo compaia nell’elenco degli enigmi risolti con l’8% di avanzamento.
+Con `--check-key STRONGBX` o `--check-key FILE2` la verifica attraversa le stanze dopo Restore e apre il meccanismo selezionato con la sua chiave. Controlla che l’inventario perda la chiave di apertura, che l’avanzamento salga all’8% e che il successivo clic aggiunga rispettivamente la chiave di R09 o l’indizio per l’orologio.
 
 ## Riferimenti
 

@@ -13,8 +13,8 @@ EXPECTED_INVENTORY = {
     "Photo with code", "Pieces of codekey",
 }
 KEY_PUZZLES = {
-    "STRONGBX": ("Key (room 27)", 10, 172, "STRONGBOX"),
-    "FILE2": ("Key (room 06)", 6, 166, "FILE2"),
+    "STRONGBX": ("Key (room 27)", 10, 172, "STRONGBOX", 41),
+    "FILE2": ("Key (room 06)", 6, 166, "FILE2", 15),
 }
 
 
@@ -112,7 +112,7 @@ def main():
                 "SWEEPER_PROBE timer advanced",
             )
         if key_puzzle:
-            key, node, hotspot, _ = key_puzzle
+            key, node, hotspot, _, reward_code = key_puzzle
             markers += (
                 f"KEYS_PROBE click node={node} hotspot={hotspot}",
                 f"Loading movie '{args.check_key}.DXR'",
@@ -120,13 +120,17 @@ def main():
                 f'KEYS_PROBE opened gCrackedList=["BLUESAFE": 0, "DARWIN": 0, "{args.check_key}": 0]',
                 "KEYS_PROBE opened gPercentDone=0,8",
             )
-            opened_items = inventory_names(log, "KEYS_PROBE opened gInventoryList=")
-            if opened_items != EXPECTED_INVENTORY - {key}:
-                raise SystemExit(f"Key-use probe did not consume {key} (inventory {sorted(opened_items)}).")
         items = inventory_names(log, "RESTORE_PROBE gInventoryList=")
         missing = [marker for marker in markers if marker not in log]
         if result.returncode or missing or items != EXPECTED_INVENTORY:
             raise SystemExit(f"Restore probe failed (exit {result.returncode}, missing {missing}, inventory {sorted(items)}).")
+        if key_puzzle:
+            opened_items = inventory_names(log, "KEYS_PROBE opened gInventoryList=")
+            if opened_items != EXPECTED_INVENTORY - {key}:
+                raise SystemExit(f"Key-use probe did not consume {key} (inventory {sorted(opened_items)}).")
+            collected = next((line for line in log.splitlines() if "KEYS_PROBE collected gInventoryList=" in line), "")
+            if f"#objName: {reward_code}," not in collected:
+                raise SystemExit(f"Key-use probe did not collect the reward from {args.check_key}.")
         if save.read_bytes() != saved_bytes:
             raise SystemExit("Restore changed the copy of the input save.")
         if args.check_panorama:
@@ -139,7 +143,7 @@ def main():
     if args.check_sweeper:
         print("The game reached Sweeper through the reception, played Click, cycled tile markers and revealed the first tile with a running timer.")
     if key_puzzle:
-        print(f"The game reached {args.check_key}, used {key_puzzle[0]} and raised completion to 8%.")
+        print(f"The game reached {args.check_key}, used {key_puzzle[0]}, raised completion to 8% and collected its reward.")
 
 
 if __name__ == "__main__":

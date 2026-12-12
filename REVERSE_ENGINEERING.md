@@ -75,6 +75,8 @@ I due sottofilmati caricano gli script originali nelle prove di avvio isolate. `
 
 Le prove attraverso Restore confermano le due aperture e il consumo delle chiavi. In `FILE2`, dopo l’animazione di sblocco, il fotogramma 8 mostra il controllo del cassetto, membro 30 del cast locale. Il suo `mouseUp` passa al fotogramma successivo. Lo script che registra la soluzione viene eseguito dopo questo clic.
 
+La chiave raccolta da `STRONGBX` ha codice 41, quello che lo script di `KEYBOX` attende con Use. `KEYBOX` si trova al nodo 10 di `R09`, hotspot 159. Lo script originale registra altri due punti percentuali e il filmato contiene chiavi e un indizio. Il grafo indica un percorso da `R27` attraverso `R06` e `R07` fino a `R09`.
+
 `handlePanoAnim` consulta il campo `fOpenOnce` e l’elenco `gCrackedList`. Dopo Restore, un clic sull’hotspot 180 di Darwin seleziona `crackedSign` e lascia il giocatore nella panoramica. Il cast Rich Text originale usa glifi neri con copertura alpha nel bitmap `RTE2`. Convertendo il widget in RGB565 prima del blit, sia i glifi sia i pixel trasparenti diventavano neri. Con inchiostro `BackgndTrans` il rettangolo nero copriva il fondo rosso di `crackedBkg`. La patch 0018 conserva l’alpha fino alla composizione dei glifi sullo stage truecolor.
 
 ## Griglia di SWEEPER
