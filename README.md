@@ -133,6 +133,8 @@ Con `--check-locker`, usa il salvataggio di R13 per verificare la sovrapposizion
 
 `--check-balance --check-persistence` parte dal salvataggio di R59 con la pergamena. Torna in R55, raggiunge `8KEYSAFE.DXR` e determina la chiave più pesante dal movimento della bilancia nelle due pesate. Raccoglie la chiave e ricarica R58 al nodo 65.
 
+`--check-barrel --check-persistence` parte dalla partita al 59% dopo la bilancia. Raggiunge il barile, rivela il lucchetto e usa la chiave pesante. Raccoglie foto, indizio, bottiglia e monete, poi ricarica R55 al nodo 38.
+
 ## Riferimenti
 
 - [Tabella di rilevamento Director](https://github.com/scummvm/scummvm/blob/master/engines/director/detection_tables.h)

@@ -28,6 +28,7 @@ KEYSAFE2_INVENTORY = VOICE_INVENTORY - R13_KEYS
 HARNESK_INVENTORY = KEYSAFE2_INVENTORY | {"Key (room 24)"}
 CLOCK_INVENTORY = KEYSAFE2_INVENTORY | {"Egyptian cypher (2)"}
 PIANO_INVENTORY = CLOCK_INVENTORY | {"Egyptian cypher (3)"}
+BALANCE_INVENTORY = CLOCK_INVENTORY | {"Key (heavy)"}
 KEY_PUZZLES = {
     "STRONGBX": ("Key (room 27)", 10, 172, "STRONGBOX", 41),
     "FILE2": ("Key (room 06)", 6, 166, "FILE2", 15),
@@ -70,6 +71,7 @@ CHECKPOINT_REWARDS = {
     "R49": PYRAMID_REWARDS,
     "R59": {**PYRAMID_REWARDS, "BLUEPRNT": 0},
     "R58": {**PYRAMID_REWARDS, "BLUEPRNT": 0, "8KEYSAFE": 0},
+    "R55": {**PYRAMID_REWARDS, "BLUEPRNT": 0, "8KEYSAFE": 0, "BARREL": 0},
 }
 CHECKPOINT_EXPECTATIONS = {
     "R05": ({"1,2"}, {13, 14, 20, 22, 23, 24}, {4, 41}),
@@ -94,6 +96,7 @@ CHECKPOINT_EXPECTATIONS = {
     "R49": ({"5,3", "5,5"}, {5, 11, 12, 28, 29, 45}, {4, 17, 23, 30, 34, 41, 46}),
     "R59": ({"5,5", "5,7"}, {5, 11, 12, 28, 29, 45}, {4, 17, 23, 30, 34, 41, 46}),
     "R58": ({"5,7", "5,9"}, {5, 11, 12, 28, 29, 45, 47}, {4, 17, 23, 30, 34, 41, 46}),
+    "R55": ({"5,9", "6,1"}, {5, 11, 12, 28, 29, 45, 49, 50}, {4, 17, 23, 30, 34, 41, 46, 47}),
 }
 
 
@@ -212,6 +215,7 @@ def main():
     followup.add_argument("--check-pyramid", action="store_true", help="load R46 after PIANO and use its cipher in the pyramid")
     followup.add_argument("--check-blueprint", action="store_true", help="load R55 after PYRAMID and collect the scroll in R59")
     followup.add_argument("--check-balance", action="store_true", help="load R59 after BLUEPRNT and weigh the keys in R58")
+    followup.add_argument("--check-barrel", action="store_true", help="load R58 after the balance and use its key in the barrel")
     parser.add_argument("--check-persistence", action="store_true", help="save and reload the rewards after the selected progression check")
     args = parser.parse_args()
     exe = args.scummvm.resolve(strict=True)
@@ -228,11 +232,13 @@ def main():
                                     (args.check_handdry or from_handdry or args.check_radio))
     if args.check_persistence and not (args.check_clock or args.check_keybox or args.check_liberty
                                        or args.check_keychain or from_keysafe or args.check_voice
-                                       or args.check_keysafe2 or args.check_fourdl2 or args.check_harnesk or args.check_handdry or args.check_radio or args.check_amiral or args.check_piano or args.check_pyramid or args.check_blueprint or args.check_balance):
+                                       or args.check_keysafe2 or args.check_fourdl2 or args.check_harnesk or args.check_handdry or args.check_radio or args.check_amiral or args.check_piano or args.check_pyramid or args.check_blueprint or args.check_balance or args.check_barrel):
         parser.error("--check-persistence requires a progression check that collects rewards")
     from_keybox = args.check_keysafe or args.check_liberty or args.check_fridge
     from_liberty = args.check_keychain or (args.check_diasafe and not from_keysafe)
-    if args.check_pyramid:
+    if args.check_barrel:
+        expected_inventory = BALANCE_INVENTORY
+    elif args.check_pyramid:
         expected_inventory = PIANO_INVENTORY
     elif args.check_radio or args.check_amiral or args.check_piano or args.check_blueprint or args.check_balance:
         expected_inventory = CLOCK_INVENTORY
@@ -311,6 +317,7 @@ def main():
         env.pop("SAFECRACKER_PYRAMID_PROBE", None)
         env.pop("SAFECRACKER_BLUEPRINT_PROBE", None)
         env.pop("SAFECRACKER_BALANCE_PROBE", None)
+        env.pop("SAFECRACKER_BARREL_PROBE", None)
         if args.check_panorama:
             env["SAFECRACKER_PANORAMA_PROBE"] = "1"
         if args.check_sweeper:
@@ -366,11 +373,19 @@ def main():
             env.update(SAFECRACKER_RESTORE_ROOM="R55", SAFECRACKER_BLUEPRINT_PROBE="1")
         if args.check_balance:
             env.update(SAFECRACKER_RESTORE_ROOM="R59", SAFECRACKER_BALANCE_PROBE="1")
+        if args.check_barrel:
+            env.update(SAFECRACKER_RESTORE_ROOM="R58", SAFECRACKER_BARREL_PROBE="1")
         timeout = 230 if any((args.check_keychain, args.check_voice, args.check_keysafe2,
                               args.check_harnesk, args.check_handdry, args.check_piano, args.check_pyramid, args.check_balance)) else 210 if args.check_clock else 180
         exit_code, log = run_probe(command, env, root, log_file, timeout=timeout)
         markers = ("RESTORE_PROBE menu input", "RESTORE_PROBE file chooser keyboard input")
-        if args.check_balance:
+        if args.check_barrel:
+            markers += (
+                "RESTORE_PROBE live panorama node=65",
+                'RESTORE_PROBE gGoToRoomList=["R58", "65",',
+                '"8KEYSAFE": 0',
+            )
+        elif args.check_balance:
             markers += (
                 "RESTORE_PROBE live panorama node=24",
                 'RESTORE_PROBE gGoToRoomList=["R59", "24",',
@@ -628,6 +643,11 @@ def main():
                 "Loading movie '8KEYSAFE.DXR'", "BALANCE_PROBE first weighing beam=",
                 "BALANCE_PROBE second weighing beam=", "BALANCE_PROBE collected heavy key progress=",
             )
+        if args.check_barrel:
+            markers += (
+                "Loading movie 'BARREL.DXR'",
+                "BARREL_PROBE collected photograph, bottle and coins progress=",
+            )
         items = inventory_names(log, "RESTORE_PROBE gInventoryList=")
         missing = [marker for marker in markers if marker not in log]
         if exit_code or missing or items != expected_inventory:
@@ -655,7 +675,7 @@ def main():
                 raise SystemExit("The test did not capture the cabinet and code pieces.")
         if args.check_persistence:
             room = next(room for active, room in (
-                (args.check_balance, "R58"), (args.check_blueprint, "R59"), (args.check_pyramid, "R49"), (args.check_piano, "R46"), (args.check_amiral, "R44"), (args.check_radio, "R36"), (args.check_handdry, "R24"), (args.check_harnesk, "R18"), (args.check_fourdl2, "R12"), (args.check_keysafe2, "R13"), (args.check_voice, "R11"),
+                (args.check_barrel, "R55"), (args.check_balance, "R58"), (args.check_blueprint, "R59"), (args.check_pyramid, "R49"), (args.check_piano, "R46"), (args.check_amiral, "R44"), (args.check_radio, "R36"), (args.check_handdry, "R24"), (args.check_harnesk, "R18"), (args.check_fourdl2, "R12"), (args.check_keysafe2, "R13"), (args.check_voice, "R11"),
                 (from_keysafe, "R06"), (args.check_keychain, "R07"), (args.check_clock, "R34"),
                 (args.check_liberty, "R05"), (args.check_keybox, "R09"),
             ) if active)
@@ -678,7 +698,7 @@ def main():
         print("The game used the disc in DIASAFE, played the opening animation and collected the code piece.")
     if from_keybox:
         print("Restore loaded R09 node 10, all nine items and four completed puzzles.")
-    if not (from_keybox or from_liberty or from_keysafe or args.check_braille or args.check_voice or from_voice or from_keysafe2 or args.check_harnesk or args.check_handdry or args.check_locker or from_handdry or args.check_radio or args.check_amiral or args.check_piano or args.check_pyramid or args.check_blueprint or args.check_balance):
+    if not (from_keybox or from_liberty or from_keysafe or args.check_braille or args.check_voice or from_voice or from_keysafe2 or args.check_harnesk or args.check_handdry or args.check_locker or from_handdry or args.check_radio or args.check_amiral or args.check_piano or args.check_pyramid or args.check_blueprint or args.check_balance or args.check_barrel):
         print("Restore loaded R01 node 9, the saved orientation, all six items and both completed puzzles.")
     if args.check_keysafe2:
         print("The game inserted and turned the three keys, opened KEYSAFE2 and collected its final-safe piece.")
@@ -702,6 +722,8 @@ def main():
         print("The game followed the cellar passage and added the R59 scroll to the T-1001 bundle.")
     if args.check_balance:
         print("The game weighed the keys twice, selected the heavier key and collected it.")
+    if args.check_barrel:
+        print("The game used the heavy key and collected the photograph, chess clue, bottle and coins.")
     if args.check_panorama:
         print("The restored view moved and Darwin rendered the already-cracked sign.")
     if args.check_sweeper:

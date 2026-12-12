@@ -32,6 +32,7 @@
 | Passaggio della biblioteca | `R37`, nodo 16, hotspot 163 | Tirare la corda | Accesso a R55 | La scena originale arriva al nodo 35 di R55 e consente di salvare in cantina | Verificare anche la risalita |
 | Progetto in cantina `BLUEPRNT` | `R59`, nodo 24, hotspot 152 | Attraversare il passaggio da R55 e sollevare la pergamena | Sesta pergamena raccolta per T-1001 | Apertura, raccolta e ripristino verificati al 57% | Riunire le pergamene mancanti |
 | Bilancia `8KEYSAFE` | `R58`, nodo 65, hotspot 150 | Trascinare i selettori, osservare due pesate e scegliere la chiave pesante | Chiave del barile in R55 | Pesate, errore con rimescolamento, raccolta e ripristino verificati. La partita che include `BLUEPRNT` arriva al 59% | Usare la chiave in `BARREL` |
+| Barile `BARREL` | `R55`, nodo 38, hotspot 156 | Scoprire il lucchetto, usare la chiave pesante, riaprire i fogli nel vano | Terzo frammento di foto, indizio degli scacchi, bottiglia e sette monete | Apertura, raccolta e ripristino verificati al 61% | Usare foto e indizio nei rispettivi enigmi |
 
 ## Posizione dei filmati nel grafo
 
