@@ -24,7 +24,7 @@ La regressione `--check-keychain --check-persistence` ha aperto le tre cassefort
 
 La regressione della catena di R07 è verificata su `origin/main` al commit `0c353e503e87174164992c64e7b1de2b11e1d0d0`. La build ordinaria `work\sccompile\scummvm-diasafe-release.exe` incorpora la patch 0022. Con `work\sccompile\scummvm-diasafe-fixed.exe`, la prova `--check-diasafe` ricomincia dal salvataggio in R05 e raccoglie il frammento dopo il filmato di apertura. Il passo successivo è proseguire dalla partita di R07 attraverso `DIASAFE` e andare verso R14.
 
-Il salvataggio di continuazione è `work\sccompile\diasafe-from-keybox-kb_fpkfn\safecracker-diasafe-keysafe-checkpoint.txt` in R06, nodo 4, al 24%. Proviene dalla stessa partita di R07. Il disco è stato consumato e il documento dei frammenti è `cs1101`. Riprendere da una copia di questo salvataggio.
+Il salvataggio di continuazione è `work\sccompile\diasafe-from-keybox-kb_fpkfn\safecracker-diasafe-keysafe-checkpoint.txt` in R06, nodo 4, al 24%. Proviene dalla stessa partita di R07. Restore conserva le dieci voci, il disco risulta consumato e il documento dei frammenti è `cs1101`. La build ordinaria Windows ha caricato una copia e mostra i tre frammenti uniti. La partita visibile è in pausa in R06.
 
 ## Prove precedenti
 

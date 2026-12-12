@@ -110,7 +110,7 @@ Con `--check-fridge` e lo stesso salvataggio di R09, la prova raggiunge R21, reg
 
 Con `--check-keychain`, usa il salvataggio successivo a `LIBERTY` in R05, nodo 9, con il 12% e undici voci. La prova usa il blocco da `FRIDGE` per aprire `BLOCKKEY`, poi inserisce le tre chiavi in `KEYSAFE` e raccoglie le ricompense. Aggiungi `--check-persistence` per verificare anche la partita risultante in R07.
 
-Con `--check-diasafe` e lo stesso salvataggio di R05, la prova usa il disco in R06, riproduce l’apertura della cassaforte e raccoglie il frammento.
+Con `--check-diasafe`, usa il salvataggio di R05 dopo `LIBERTY` o quello di R07 dopo `KEYSAFE`. La prova usa il disco in R06, riproduce l’apertura e raccoglie il frammento. Partendo da R07, aggiungi `--check-persistence` per verificare anche la partita risultante con i tre frammenti uniti.
 
 ## Riferimenti
 

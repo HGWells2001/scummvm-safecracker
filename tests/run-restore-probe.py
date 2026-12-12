@@ -17,6 +17,9 @@ KEYBOX_INVENTORY = (EXPECTED_INVENTORY - {"Key (room 27)"} | {
     "Key (room 07; no 3)", "Key (room 13; no 1)", "Key (room 52)", "Note from keybox",
 })
 LIBERTY_INVENTORY = KEYBOX_INVENTORY | {"Diapictures disc", "Key (room 07; no 2)"}
+KEYSAFE_INVENTORY = LIBERTY_INVENTORY - {"Key (room 07; no 2)", "Key (room 07; no 3)"} | {
+    "Blueprint from keysafe", "Scrolls T-1001",
+}
 KEY_PUZZLES = {
     "STRONGBX": ("Key (room 27)", 10, 172, "STRONGBOX", 41),
     "FILE2": ("Key (room 06)", 6, 166, "FILE2", 15),
@@ -24,12 +27,14 @@ KEY_PUZZLES = {
 CHECKPOINT_NAME = "progression-checkpoint"
 CHECKPOINT_REWARDS = {
     "R05": {"STRONGBX": 0, "KEYBOX": 0, "LIBERTY": 0},
+    "R06": {"STRONGBX": 0, "KEYBOX": 0, "LIBERTY": 0, "FRIDGE": 0, "BLOCKKEY": 0, "KEYSAFE": 0, "DIASAFE": 0},
     "R07": {"STRONGBX": 0, "KEYBOX": 0, "LIBERTY": 0, "FRIDGE": 0, "BLOCKKEY": 0, "KEYSAFE": 0},
     "R09": {"STRONGBX": 0, "KEYBOX": 0},
     "R34": {"FILE2": 0, "CLOCK": 0},
 }
 CHECKPOINT_EXPECTATIONS = {
     "R05": ({"1,2"}, {13, 14, 20, 22, 23, 24}, {4, 41}),
+    "R06": ({"2,2", "2,4"}, {2, 11, 19, 22, 23, 24}, {4, 13, 14, 16, 20, 39, 41}),
     "R07": ({"2,0", "2,2"}, {2, 11, 13, 19, 22, 23, 24}, {4, 14, 16, 20, 39, 41}),
     "R09": ({"1,0"}, {20, 22, 23, 24}, {4, 41}),
     "R34": ({"1,0"}, {12, 15, 45}, {3}),
@@ -105,7 +110,7 @@ def verify_checkpoint(root, command, env, room):
         raise SystemExit(f"Checkpoint Restore failed (exit {exit_code}, missing {missing}, inventory {object_codes(inventory)}).")
     display_percent = percent.replace(",", "")
     print(f"Save and Restore retained {room} node {node}, its orientation, {display_percent}% and all {count} inventory entries.")
-    if room == "R07" and percent == "2,2":
+    if (room, percent) in {("R07", "2,2"), ("R06", "2,4")}:
         print("BLOCKKEY credited the opening twice before the save.")
 
 
@@ -125,18 +130,24 @@ def main():
     followup.add_argument("--check-liberty", action="store_true", help="load the R09 KEYBOX checkpoint and collect the rewards in LIBERTY")
     followup.add_argument("--check-fridge", action="store_true", help="load the R09 KEYBOX checkpoint and open the kitchen refrigerator")
     followup.add_argument("--check-keychain", action="store_true", help="load the R05 LIBERTY checkpoint and open KEYSAFE with all three keys")
-    followup.add_argument("--check-diasafe", action="store_true", help="load the R05 LIBERTY checkpoint and use its disc in DIASAFE")
-    parser.add_argument("--check-persistence", action="store_true", help="save and reload the rewards from --check-clock, --check-keybox, --check-liberty or --check-keychain")
+    followup.add_argument("--check-diasafe", action="store_true", help="load the R05 LIBERTY or R07 KEYSAFE checkpoint and use its disc in DIASAFE")
+    parser.add_argument("--check-persistence", action="store_true", help="save and reload the rewards after CLOCK, KEYBOX, LIBERTY, KEYSAFE or DIASAFE from R07")
     args = parser.parse_args()
-    if args.check_persistence and not (args.check_clock or args.check_keybox or args.check_liberty or args.check_keychain):
-        parser.error("--check-persistence requires --check-clock, --check-keybox, --check-liberty or --check-keychain")
     exe = args.scummvm.resolve(strict=True)
     cd = args.cd.resolve(strict=True)
     support = args.extrapath.resolve(strict=True)
     saved_bytes = args.save.read_bytes()
+    from_keysafe = args.check_diasafe and saved_bytes.splitlines()[1:2] == [b"R07"]
+    if args.check_persistence and not (args.check_clock or args.check_keybox or args.check_liberty or args.check_keychain or from_keysafe):
+        parser.error("--check-persistence requires --check-clock, --check-keybox, --check-liberty, --check-keychain or --check-diasafe from R07")
     from_keybox = args.check_keysafe or args.check_liberty or args.check_fridge
-    from_liberty = args.check_keychain or args.check_diasafe
-    expected_inventory = LIBERTY_INVENTORY if from_liberty else KEYBOX_INVENTORY if from_keybox else EXPECTED_INVENTORY
+    from_liberty = args.check_keychain or (args.check_diasafe and not from_keysafe)
+    if from_keysafe:
+        expected_inventory = KEYSAFE_INVENTORY
+    elif from_liberty:
+        expected_inventory = LIBERTY_INVENTORY
+    else:
+        expected_inventory = KEYBOX_INVENTORY if from_keybox else EXPECTED_INVENTORY
     key_movie = "FILE2" if args.check_clock else args.check_key
     if args.check_keybox:
         key_movie = "STRONGBX"
@@ -177,6 +188,7 @@ def main():
         env.pop("SAFECRACKER_FRIDGE_PROBE", None)
         env.pop("SAFECRACKER_KEYCHAIN_PROBE", None)
         env.pop("SAFECRACKER_DIASAFE_PROBE", None)
+        env.pop("SAFECRACKER_DIASAFE_FROM_KEYSAFE", None)
         if args.check_panorama:
             env["SAFECRACKER_PANORAMA_PROBE"] = "1"
         if args.check_sweeper:
@@ -197,10 +209,19 @@ def main():
         if from_liberty:
             env["SAFECRACKER_RESTORE_ROOM"] = "R05"
             env["SAFECRACKER_DIASAFE_PROBE" if args.check_diasafe else "SAFECRACKER_KEYCHAIN_PROBE"] = "1"
+        if from_keysafe:
+            env.update(SAFECRACKER_RESTORE_ROOM="R07", SAFECRACKER_DIASAFE_PROBE="1", SAFECRACKER_DIASAFE_FROM_KEYSAFE="1")
         timeout = 230 if args.check_keychain else 210 if args.check_clock else 180
         exit_code, log = run_probe(command, env, root, log_file, timeout=timeout)
         markers = ("RESTORE_PROBE menu input", "RESTORE_PROBE file chooser keyboard input")
-        if from_liberty:
+        if from_keysafe:
+            markers += (
+                "RESTORE_PROBE live panorama node=13",
+                'RESTORE_PROBE gGoToRoomList=["R07", "13",',
+                "RESTORE_PROBE gPercentDone=2,",
+                '"KEYSAFE": 0',
+            )
+        elif from_liberty:
             markers += (
                 "RESTORE_PROBE live panorama node=9",
                 'RESTORE_PROBE gGoToRoomList=["R05", "9",',
@@ -306,7 +327,7 @@ def main():
             markers += (
                 "DIASAFE_PROBE click node=4 hotspot=160",
                 "Loading movie 'DIASAFE.DXR'",
-                "DIASAFE_PROBE collected code piece progress=1,4",
+                "DIASAFE_PROBE collected code piece progress=" if from_keysafe else "DIASAFE_PROBE collected code piece progress=1,4",
             )
         items = inventory_names(log, "RESTORE_PROBE gInventoryList=")
         missing = [marker for marker in markers if marker not in log]
@@ -330,17 +351,19 @@ def main():
             if not snapshot.is_file() or not snapshot.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
                 raise SystemExit("The test did not capture the already-cracked sign.")
         if args.check_persistence:
-            room = "R07" if args.check_keychain else "R34" if args.check_clock else "R05" if args.check_liberty else "R09"
+            room = "R06" if from_keysafe else "R07" if args.check_keychain else "R34" if args.check_clock else "R05" if args.check_liberty else "R09"
             verify_checkpoint(root, command, env, room)
-    if from_liberty:
+    if from_keysafe:
+        print("Restore loaded R07 node 13 with all eleven items after KEYSAFE.")
+    elif from_liberty:
         print("Restore loaded R05 node 9 at 12%, with eleven items and five completed puzzles.")
     if args.check_keychain:
         print("The game retrieved the third key through FRIDGE and BLOCKKEY, opened KEYSAFE and collected its rewards.")
     if args.check_diasafe:
-        print("The game used the disc in DIASAFE, played the opening animation and collected the code piece at 14%.")
+        print("The game used the disc in DIASAFE, played the opening animation and collected the code piece.")
     if from_keybox:
         print("Restore loaded R09 node 10, all nine items and four completed puzzles.")
-    if not (from_keybox or from_liberty):
+    if not (from_keybox or from_liberty or from_keysafe):
         print("Restore loaded R01 node 9, the saved orientation, all six items and both completed puzzles.")
     if args.check_panorama:
         print("The restored view moved and Darwin rendered the already-cracked sign.")
