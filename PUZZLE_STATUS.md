@@ -33,6 +33,8 @@
 | Progetto in cantina `BLUEPRNT` | `R59`, nodo 24, hotspot 152 | Attraversare il passaggio da R55 e sollevare la pergamena | Sesta pergamena raccolta per T-1001 | Apertura, raccolta e ripristino verificati al 57% | Riunire le pergamene mancanti |
 | Bilancia `8KEYSAFE` | `R58`, nodo 65, hotspot 150 | Trascinare i selettori, osservare due pesate e scegliere la chiave pesante | Chiave del barile in R55 | Pesate, errore con rimescolamento, raccolta e ripristino verificati. La partita che include `BLUEPRNT` arriva al 59% | Usare la chiave in `BARREL` |
 | Barile `BARREL` | `R55`, nodo 38, hotspot 156 | Scoprire il lucchetto, usare la chiave pesante, riaprire i fogli nel vano | Terzo frammento di foto, indizio degli scacchi, bottiglia e sette monete | Apertura, raccolta e ripristino verificati al 61% | Usare foto e indizio nei rispettivi enigmi |
+| Volto `HEAD` | `R32`, nodo 8, hotspot 159 | Moneta da 3d, simboli del volto, sportello e busta | Frammento del codice finale | Apertura, raccolta e ripristino al 57% nella partita dopo `PYRAMID`. Restano due monete da 3d e tre da 50p | Riunire gli altri frammenti |
+| Jukebox `JUKESAFE` | `R03`, nodo 6, hotspot 159 | Moneta da 50p, dodici abbinamenti e busta | Frammento del codice finale | Apertura, raccolta e ripristino al 39% nella partita dopo `HARNESK`. Restano tre monete da 3d e due da 50p | Riunire gli altri frammenti |
 
 ## Posizione dei filmati nel grafo
 

@@ -135,6 +135,8 @@ Con `--check-locker`, usa il salvataggio di R13 per verificare la sovrapposizion
 
 `--check-barrel --check-persistence` parte dalla partita al 59% dopo la bilancia. Raggiunge il barile, rivela il lucchetto e usa la chiave pesante. Raccoglie foto, indizio, bottiglia e monete, poi ricarica R55 al nodo 38.
 
+`--check-head --check-persistence` parte da R49 dopo la piramide con i gettoni di `STRONGBX`. `--check-jukesafe --check-persistence` parte da R18 dopo `HARNESK` e `FOURDL2`. Entrambe le prove usano il gettone richiesto dallo script originale, raccolgono un frammento del codice finale e controllano le quantità rimaste dopo Restore.
+
 ## Riferimenti
 
 - [Tabella di rilevamento Director](https://github.com/scummvm/scummvm/blob/master/engines/director/detection_tables.h)
