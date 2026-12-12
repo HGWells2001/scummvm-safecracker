@@ -12,6 +12,8 @@ La build ordinaria `work\sccompile\scummvm-clock-release.exe` incorpora la patch
 
 I salvataggi locali verificati sono `work\sccompile\keybox-hotkey-test-v4rwcrem\safecracker-keybox-checkpoint.txt` per R09 e `work\sccompile\clock-hotkey-test-237cu6rt\safecracker-clock-checkpoint.txt` per R34. Riprendere da una copia del primo per usare le chiavi di R07, R13 e R52. Il secondo permette di riprendere dal piano superiore con il cifrario e il frammento della cassaforte finale. Il progetto rimane incompleto.
 
+Le due prove Save e Restore sono pubblicate e verificate su `origin/main` al commit `060741c260ad6c2fee130917dd810df816f9753e`. La prova visiva con OpenGL ha aperto il salvataggio di R09, raggiunto R08 e mostrato il documento originale di `KEYBOX` selezionando l’indizio dall’inventario.
+
 ## Prove precedenti
 
 La patch 0006 e la prova sul pannello originale sono su `origin/main` al commit `0293e9cf3a67d3240bc658d961d8556984122129`. Le patch 0007 e 0008 aggiungono la ripetizione DirectSound e correggono l'annullamento dei selettori FileIO sul target Windows. La prova opzionale `-CD` del test FileIO verifica l'API Xtra con un salvataggio sintetico.
