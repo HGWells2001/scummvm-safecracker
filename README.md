@@ -62,6 +62,7 @@ git apply /percorso/scummvm-safecracker/patches/0020-director-snd-null-command.p
 git apply /percorso/scummvm-safecracker/patches/0021-director-video-time-zero.patch
 git apply /percorso/scummvm-safecracker/patches/0022-director-d5-video-sprite-type.patch
 git apply /percorso/scummvm-safecracker/patches/0023-director-reverse-video-playback.patch
+git apply /percorso/scummvm-safecracker/patches/0024-sdl-defer-redraw-until-mode.patch
 ```
 
 Copia `engines/safecracker` dal repository nella cartella `engines` del checkout ScummVM. Compila entrambi i motori come statici.

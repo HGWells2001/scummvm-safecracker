@@ -5,5 +5,4 @@
 3. Collegare filmati, cast e handler al grafo delle stanze e compilare la matrice di tutti gli enigmi.
 4. Verificare audio, filmati, puntatori, menu, pausa e transizioni durante una partita normale.
 5. Correggere le lacune di compatibilità con regressioni mirate, ricompilare su Windows e completare una partita fino al finale.
-6. Riprodurre il guasto di avvio Windows `SDL_BlitSurface failed: Parameter 'src' is invalid!` osservato con `--gfx-mode=surfacesdl` prima del gioco. La verifica nella finestra di ScummVM è riuscita con `--gfx-mode=opengl`.
-7. Confrontare con Director originale le due esecuzioni dello ScoreScript 5 di `BLOCKKEY` dopo Use. Il contatore passa dal 16% al 20% nella build provata.
+6. Confrontare con Director originale le due esecuzioni dello ScoreScript 5 di `BLOCKKEY` dopo Use. Il contatore passa dal 16% al 20% nella build provata.
