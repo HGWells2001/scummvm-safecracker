@@ -13,39 +13,65 @@
 | Orologio `CLOCK` | `R34`, nodo 3, hotspot 159 | Posizioni delle lancette | Apertura con III, VII, I e ricompense | La patch 0021 consente il passaggio delle lancette da fine filmato a zero. La sequenza apre l’orologio e porta l’avanzamento al 10%. Il cifrario e il frammento finale entrano nell’inventario | Verificare persistenza |
 | Portachiavi `KEYBOX` | `R09`, nodo 10, hotspot 159, chiuso | Chiave di R09 e Use | Apertura, tre chiavi e un indizio | La prova usa la chiave di `STRONGBX` per raggiungere il 10%. Le chiavi di R07, R13 e R52 e l’indizio entrano nell’inventario | Verificare persistenza e uso delle chiavi |
 
-## Filmati da associare agli enigmi
+## Posizione dei filmati nel grafo
 
-Il CD contiene 56 file DXR nelle 34 cartelle stanza sotto `MEDIA`. Il censimento usa i percorsi originali. Ogni filmato va collegato ai suoi hotspot, alle condizioni di accesso e agli esiti osservati in partita. Il lucchetto iniziale è già nella matrice sopra e usa risorse video distinte.
+Il grafo del CD inglese associa tutti i 56 file DXR ai rispettivi hotspot. Le coppie nella tabella indicano nodo e hotspot. Gli esiti delle prove in partita sono nella matrice sopra. Il lucchetto iniziale usa risorse video distinte.
 
-| Cartella | File DXR |
-|---|---|
-| `R00` | `PANEL.DXR` |
-| `R01` | `BLUESAFE.DXR`, `DARWIN.DXR`, `SWEEPER.DXR` |
-| `R02` | `FOURDIAL.DXR`, `PASCAL.DXR`, `SWITCHER.DXR` |
-| `R03` | `JUKESAFE.DXR` |
-| `R05` | `INDYWIRE.DXR`, `LIBERTY.DXR` |
-| `R06` | `DIASAFE.DXR`, `FILE2.DXR` |
-| `R07` | `BLOCKKEY.DXR`, `BRAILLE.DXR`, `FLOWERS.DXR`, `KEYSAFE.DXR` |
-| `R09` | `FILE.DXR`, `KEYBOX.DXR` |
-| `R10` | `KEYDISP.DXR`, `ULTIGATE.DXR`, `ULTIM.DXR` |
-| `R11` | `LETRTRAY.DXR`, `VOICE.DXR` |
-| `R12` | `FOURDL2.DXR`, `GAMEMAC.DXR` |
-| `R13` | `KEYSAFE2.DXR` |
-| `R14` | `LOCKER.DXR` |
-| `R18` | `CANNON.DXR`, `HARNESK.DXR`, `PANELFL1.DXR`, `PANELFL2.DXR` |
-| `R21` | `FRIDGE.DXR` |
-| `R24` | `HANDDRY.DXR` |
-| `R27` | `BGSWITCH.DXR`, `STRONGBX.DXR` |
-| `R31` | `BOTTI.DXR` |
-| `R32` | `CUPBOARD.DXR`, `HEAD.DXR` |
-| `R34` | `CLOCK.DXR` |
-| `R36` | `RADIO.DXR` |
-| `R44` | `AMIRAL.DXR` |
-| `R46` | `PIANO.DXR`, `TAPEREC.DXR` |
-| `R49` | `PYRAMID.DXR` |
-| `R52` | `CHESS.DXR`, `FINAL.DXR`, `HANDPANL.DXR`, `VIDEO.DXR` |
-| `R55` | `BANDIT.DXR`, `BARREL.DXR`, `CLOCKMTR.DXR`, `JOKER.DXR`, `TEDSHEAD.DXR` |
-| `R58` | `8KEYSAFE.DXR` |
-| `R59` | `BLUEPRNT.DXR`, `COFFIN.DXR` |
-
-Le cartelle `R04`, `R08`, `R37`, `R48`, `R56` e `R57` richiedono anche l'ispezione dei panorami e degli script condivisi per censire le interazioni.
+| Stanza | Filmato | Nodo / hotspot |
+|---|---|---|
+| `R00` | `PANEL.DXR` | 14 / 169, 23 / 169 |
+| `R01` | `BLUESAFE.DXR` | 2 / 179 |
+| `R01` | `DARWIN.DXR` | 9 / 180 |
+| `R01` | `SWEEPER.DXR` | 6 / 177 |
+| `R02` | `FOURDIAL.DXR` | 6 / 157 |
+| `R02` | `PASCAL.DXR` | 4 / 156 |
+| `R02` | `SWITCHER.DXR` | 2 / 158 |
+| `R03` | `JUKESAFE.DXR` | 6 / 159 |
+| `R05` | `INDYWIRE.DXR` | 9 / 163 |
+| `R05` | `LIBERTY.DXR` | 9 / 159 |
+| `R06` | `DIASAFE.DXR` | 4 / 160 |
+| `R06` | `FILE2.DXR` | 6 / 166 |
+| `R07` | `BLOCKKEY.DXR` | 9 / 162 |
+| `R07` | `BRAILLE.DXR` | 4 / 163 |
+| `R07` | `FLOWERS.DXR` | 8 / 160, 10 / 160, 14 / 160 |
+| `R07` | `KEYSAFE.DXR` | 1 / 159, 13 / 159 |
+| `R09` | `FILE.DXR` | 1 / 160, 12 / 160 |
+| `R09` | `KEYBOX.DXR` | 10 / 159 |
+| `R10` | `KEYDISP.DXR` | 8 / 150 |
+| `R10` | `ULTIGATE.DXR` | 7 / 151, 8 / 151 |
+| `R10` | `ULTIM.DXR` | 4 / 153 |
+| `R11` | `LETRTRAY.DXR` | 7 / 160 |
+| `R11` | `VOICE.DXR` | 8 / 159 |
+| `R12` | `FOURDL2.DXR` | 3 / 156 |
+| `R12` | `GAMEMAC.DXR` | 5 / 158 |
+| `R13` | `KEYSAFE2.DXR` | 1 / 159, 11 / 159 |
+| `R14` | `LOCKER.DXR` | 3 / 162 |
+| `R18` | `CANNON.DXR` | 25 / 177 |
+| `R18` | `HARNESK.DXR` | 15 / 168 |
+| `R18` | `PANELFL1.DXR` | 8 / 169 |
+| `R18` | `PANELFL2.DXR` | 21 / 170 |
+| `R21` | `FRIDGE.DXR` | 1 / 158, 3 / 158 |
+| `R24` | `HANDDRY.DXR` | 1 / 153, 5 / 153 |
+| `R27` | `BGSWITCH.DXR` | 2 / 176 |
+| `R27` | `STRONGBX.DXR` | 10 / 172 |
+| `R31` | `BOTTI.DXR` | 7 / 157 |
+| `R32` | `CUPBOARD.DXR` | 6 / 162 |
+| `R32` | `HEAD.DXR` | 8 / 159 |
+| `R34` | `CLOCK.DXR` | 3 / 159 |
+| `R36` | `RADIO.DXR` | 4 / 156 |
+| `R44` | `AMIRAL.DXR` | 6 / 165 |
+| `R46` | `PIANO.DXR` | 3 / 157 |
+| `R46` | `TAPEREC.DXR` | 6 / 163 |
+| `R49` | `PYRAMID.DXR` | 5 / 158 |
+| `R52` | `CHESS.DXR` | 18 / 165 |
+| `R52` | `FINAL.DXR` | 17 / 166 |
+| `R52` | `HANDPANL.DXR` | 3 / 164 |
+| `R52` | `VIDEO.DXR` | 7 / 162 |
+| `R55` | `BANDIT.DXR` | 55 / 162 |
+| `R55` | `BARREL.DXR` | 38 / 156 |
+| `R55` | `CLOCKMTR.DXR` | 9 / 151 |
+| `R55` | `JOKER.DXR` | 58 / 164 |
+| `R55` | `TEDSHEAD.DXR` | 55 / 161 |
+| `R58` | `8KEYSAFE.DXR` | 65 / 150 |
+| `R59` | `BLUEPRNT.DXR` | 24 / 152 |
+| `R59` | `COFFIN.DXR` | 23 / 153, 24 / 153 |

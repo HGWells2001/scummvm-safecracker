@@ -34,8 +34,10 @@ class PanoramaTest(unittest.TestCase):
     def test_retail_panorama_tracks(self):
         rooms = Path(os.environ["SAFECRACKER_CD"]) / "MEDIA"
         movies = sorted(rooms.glob("R[0-9][0-9]/R[0-9][0-9].MOV"))
-        rows = [row for movie in movies for row in room_rows(movie, {})]
+        metadata = {("R55", 151): {"filename": "CLOCKMTR"}}
+        rows = [row for movie in movies for row in room_rows(movie, metadata)]
         self.assertEqual(len(movies), 34)
         self.assertEqual(len({(room, node) for room, node, *_ in rows}), 497)
         self.assertEqual(sum(row[3] == "link" and bool(row[4]) for row in rows), 1840)
         self.assertIn(("R01", 9, 180, "anim", "", "", "", ""), rows)
+        self.assertIn(("R55", 9, 151, "ANIM", "", "", "CLOCKMTR", ""), rows)

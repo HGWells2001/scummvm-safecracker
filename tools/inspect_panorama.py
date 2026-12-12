@@ -124,16 +124,17 @@ def room_rows(path, metadata):
             yield room, node, "", "", "", "", "", ""
         for hotspot, kind, reference in hotspots:
             destination_room = destination_node = media = handler = ""
-            if kind == "link" and reference in links:
+            action = kind.lower()
+            if action == "link" and reference in links:
                 destination_room, destination_node = room, links[reference]
-            elif kind in {"anim", "cmov", "cnod", "navg", "soun", "stil"}:
+            elif action in {"anim", "cmov", "cnod", "navg", "soun", "stil"}:
                 properties = metadata.get((room, hotspot), {})
                 target = properties.get("filename", "")
                 handler = properties.get("script", "")
-                if kind == "cmov" and re.fullmatch(r"R\d{2}", target, re.IGNORECASE):
+                if action == "cmov" and re.fullmatch(r"R\d{2}", target, re.IGNORECASE):
                     destination_room = target.upper()
                     destination_node = properties.get("node", "")
-                elif kind == "cnod" and properties.get("node"):
+                elif action == "cnod" and properties.get("node"):
                     destination_room, destination_node = room, properties["node"]
                 else:
                     media = target
