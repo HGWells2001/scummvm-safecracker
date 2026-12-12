@@ -42,3 +42,4 @@
 - Nella build Windows ordinaria, OpenGL avvia il gioco, apre Restore e mostra al 10% le nove voci salvate in R09. Il mouse consente di riprendere la navigazione e raggiungere lo spogliatoio R08.
 - Dallo spogliatoio si raggiunge l’infermeria R14. Il menu interno della build ordinaria scrive una seconda partita al nodo 11 e la ricarica al 10% con le nove voci. La copia di R09 conserva lo stesso SHA-256.
 - Due prove ripartono dal salvataggio di `KEYBOX`. La prima entra in `KEYSAFE` dal nodo 13 di R07, usa la terza chiave e la rimuove dall’inventario. La seconda attraversa R06 fino a `LIBERTY` in R05, apre la cassaforte, sale al 12% e raccoglie la chiave per R07 e il disco per R06.
+- Un nuovo Save dopo `LIBERTY` scrive R05 al nodo 9 con undici voci e il 12%. Restore da un secondo avvio conserva la visuale, l’avanzamento, il disco e le chiavi 14 e 20.

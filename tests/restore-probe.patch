@@ -205,7 +205,7 @@ index 6e36464..ccacb84 100644
  	me->_exitMouseOver = false;
  
 diff --git a/engines/director/score.cpp b/engines/director/score.cpp
-index f54b01f..3e229c0 100644
+index f54b01f..2ae94fa 100644
 --- a/engines/director/score.cpp
 +++ b/engines/director/score.cpp
 @@ -38,6 +38,7 @@
@@ -265,7 +265,7 @@ index f54b01f..3e229c0 100644
 +	};
 +	if (savePhase && g_system->getMillis() - saveLastInput >= 800) {
 +		const auto movie = _movie->getArchive()->getPathName().baseName();
-+		if (savePhase == 1 && (movie.equalsIgnoreCase("CLOCK.DXR") || movie.equalsIgnoreCase("KEYBOX.DXR"))) {
++		if (savePhase == 1 && (movie.equalsIgnoreCase("CLOCK.DXR") || movie.equalsIgnoreCase("KEYBOX.DXR") || movie.equalsIgnoreCase("LIBERTY.DXR"))) {
 +			sendCheckpointClick(Common::Point(605, 293));
 +		} else if (movie.equalsIgnoreCase("MAIN_ENG.DXR")) {
 +			if (savePhase == 2 && _curFrameNumber == 20) {
@@ -586,9 +586,9 @@ index f54b01f..3e229c0 100644
 +		const auto inventory = _lingo->_globalvars["gInventoryList"].asString();
 +		const auto cracked = _lingo->_globalvars["gCrackedList"].asString();
 +		const bool opened = cracked.contains("LIBERTY");
-+		if (opened && inventory.contains("#objName: 14,") && inventory.contains("#objName: 13,")) {
++		if (opened && !savePhase && inventory.contains("#objName: 14,") && inventory.contains("#objName: 13,")) {
 +			warning("LIBERTY_PROBE collected key and disc progress=%s", _lingo->_globalvars["gPercentDone"].asString().c_str());
-+			_playState = kPlayStopped;
++			finishProgression();
 +		}
 +		if (g_system->getMillis() - lastInput >= 560) {
 +			uint channel = 0;

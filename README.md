@@ -103,6 +103,8 @@ Aggiungi `--check-persistence` a `--check-clock` o `--check-keybox` per tornare 
 
 Con `--check-keysafe` o `--check-liberty`, passa a `--save` il salvataggio successivo a `KEYBOX` in R09, nodo 10, con il 10% e tutte le ricompense. La prima prova usa la chiave del portachiavi in R07. La seconda apre `LIBERTY` in R05 e raccoglie il disco e la chiave.
 
+Con `--check-liberty --check-persistence`, la seconda esecuzione ripristina R05, nodo 9, al 12% con tutte le undici voci dell’inventario.
+
 ## Riferimenti
 
 - [Tabella di rilevamento Director](https://github.com/scummvm/scummvm/blob/master/engines/director/detection_tables.h)

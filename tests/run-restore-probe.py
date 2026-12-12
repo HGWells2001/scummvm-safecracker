@@ -22,8 +22,14 @@ KEY_PUZZLES = {
 }
 CHECKPOINT_NAME = "progression-checkpoint"
 CHECKPOINT_REWARDS = {
+    "R05": {"STRONGBX": 0, "KEYBOX": 0, "LIBERTY": 0},
     "R09": {"STRONGBX": 0, "KEYBOX": 0},
     "R34": {"FILE2": 0, "CLOCK": 0},
+}
+CHECKPOINT_EXPECTATIONS = {
+    "R05": ("1,2", {13, 14, 20, 22, 23, 24}, {4, 41}),
+    "R09": ("1,0", {20, 22, 23, 24}, {4, 41}),
+    "R34": ("1,0", {12, 15, 45}, {3}),
 }
 
 
@@ -59,10 +65,10 @@ def verify_checkpoint(root, command, env, room):
     objects = object_codes("\n".join(lines[6:6 + count]))
     percent = lines[lines.index("%done") + 1]
     cracked = lines[lines.index("crackList") + 1]
-    required = {20, 22, 23, 24} if room == "R09" else {12, 15, 45}
-    consumed = {4, 41} if room == "R09" else {3}
+    expected_percent, required, consumed = CHECKPOINT_EXPECTATIONS[room]
     puzzles = {"BLUESAFE": 0, "DARWIN": 0, **CHECKPOINT_REWARDS[room]}
-    if (percent != "1,0" or dict((name, int(value)) for name, value in re.findall(r'"([^"]+)": (\d+)', cracked)) != puzzles
+    actual_puzzles = {name: int(value) for name, value in re.findall(r'"([^"]+)": (\d+)', cracked)}
+    if (percent != expected_percent or actual_puzzles != puzzles
             or sum(objects.values()) != count or required - objects.keys() or consumed & objects.keys()):
         raise SystemExit(f"Unexpected checkpoint progress or inventory in {room}.")
 
@@ -94,7 +100,8 @@ def verify_checkpoint(root, command, env, room):
     inventory = next((line for line in log.splitlines() if "RESTORE_PROBE gInventoryList=" in line), "")
     if exit_code or missing or object_codes(inventory) != objects or copy.read_bytes() != saved:
         raise SystemExit(f"Checkpoint Restore failed (exit {exit_code}, missing {missing}, inventory {object_codes(inventory)}).")
-    print(f"Save and Restore retained {room} node {node}, its orientation, 10% and all {count} inventory entries.")
+    display_percent = percent.replace(",", "")
+    print(f"Save and Restore retained {room} node {node}, its orientation, {display_percent}% and all {count} inventory entries.")
 
 
 def main():
@@ -111,10 +118,10 @@ def main():
     followup.add_argument("--check-keybox", action="store_true", help="also collect the key to room 09 and open KEYBOX")
     followup.add_argument("--check-keysafe", action="store_true", help="load the R09 KEYBOX checkpoint and use its key in KEYSAFE")
     followup.add_argument("--check-liberty", action="store_true", help="load the R09 KEYBOX checkpoint and collect the rewards in LIBERTY")
-    parser.add_argument("--check-persistence", action="store_true", help="save and reload the rewards from --check-clock or --check-keybox")
+    parser.add_argument("--check-persistence", action="store_true", help="save and reload the rewards from --check-clock, --check-keybox or --check-liberty")
     args = parser.parse_args()
-    if args.check_persistence and not (args.check_clock or args.check_keybox):
-        parser.error("--check-persistence requires --check-clock or --check-keybox")
+    if args.check_persistence and not (args.check_clock or args.check_keybox or args.check_liberty):
+        parser.error("--check-persistence requires --check-clock, --check-keybox or --check-liberty")
     exe = args.scummvm.resolve(strict=True)
     cd = args.cd.resolve(strict=True)
     support = args.extrapath.resolve(strict=True)
@@ -276,7 +283,8 @@ def main():
             if not snapshot.is_file() or not snapshot.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
                 raise SystemExit("The test did not capture the already-cracked sign.")
         if args.check_persistence:
-            verify_checkpoint(root, command, env, "R34" if args.check_clock else "R09")
+            room = "R34" if args.check_clock else "R05" if args.check_liberty else "R09"
+            verify_checkpoint(root, command, env, room)
     if from_keybox:
         print("Restore loaded R09 node 10, all nine items and four completed puzzles.")
     else:

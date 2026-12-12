@@ -16,6 +16,8 @@ Le due prove Save e Restore sono pubblicate e verificate su `origin/main` al com
 
 La build di prova `work\sccompile\scummvm-keysafe-use-probe.exe` usa il salvataggio di R09 per raggiungere `KEYSAFE` e inserire la chiave 20. La variante `--check-liberty` raggiunge R05 con lo stesso salvataggio, apre `LIBERTY` e raccoglie il disco e la chiave. Le prime prove automatiche si fermavano in R09 o R05 perché i trascinamenti a lunghezza fissa oscillavano fra due angoli. I trascinamenti più corti e la rotta via il nodo 1 di R05 consentono di raggiungere entrambi i filmati. Il salvataggio visivo di R14 è `work\sccompile\keybox-visible-20261212-184041\safecracker-keybox-checkpoint.txtvx.txt`. Ripartire da R09 per ottenere anche il blocco da `FRIDGE` e la chiave mancante da `BLOCKKEY`.
 
+Le due prove sono verificate su `origin/main` al commit `6f1c1b22ec4e2ca46ae2af781b7545cf082a1ce8`. Il nuovo salvataggio locale `work\sccompile\liberty-from-keybox-9jvoeihx\safecracker-liberty-checkpoint.txt` conserva R05 al nodo 9, il 12%, il disco e due chiavi di R07. Da qui si può riprendere la stessa partita verso R21.
+
 ## Prove precedenti
 
 La patch 0006 e la prova sul pannello originale sono su `origin/main` al commit `0293e9cf3a67d3240bc658d961d8556984122129`. Le patch 0007 e 0008 aggiungono la ripetizione DirectSound e correggono l'annullamento dei selettori FileIO sul target Windows. La prova opzionale `-CD` del test FileIO verifica l'API Xtra con un salvataggio sintetico.
