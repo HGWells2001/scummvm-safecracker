@@ -17,6 +17,7 @@
 | Frigorifero `FRIDGE` | `R21`, nodo 3, hotspot 158 | Tre indicatori, maniglia e oggetti nel frigorifero | Apertura, blocco di ghiaccio e frammento per T-1001 | La regolazione dei tre indicatori funziona tenendo premuti i pulsanti originali. La prova da R09 arriva al 14%. La partita da R05 usa il blocco in `BLOCKKEY` e conserva il frammento | Verificare l’uso del frammento |
 | Cassaforte del blocco di ghiaccio `BLOCKKEY` | `R07`, nodo 9, hotspot 162 | Blocco di ghiaccio e Use | Apertura e chiave 16 | Nella prova da R05, Use consuma il blocco preso da `FRIDGE` e la chiave entra nell’inventario. Il contatore passa dal 16% al 20% mentre lo script di apertura richiede due punti per esecuzione | Confrontare il doppio incremento con il runtime originale |
 | Cassaforte del disco `DIASAFE` | `R06`, nodo 4, hotspot 160 | Disco da `LIBERTY`, Use e tre pulsanti | Apertura e frammento | Con la patch 0022, il filmato di apertura riproduce i fotogrammi e lascia raccogliere il frammento. La partita proseguita da `KEYSAFE` arriva al 24% e salva tre frammenti uniti | Raccogliere il frammento mancante e usare la chiave a pezzi in R14 |
+| Cassaforte Braille `BRAILLE` | `R07`, nodo 4, hotspot 163 | Quadrante, maniglia e oggetti nel vano | Apertura, chiave e frammento per la cassaforte finale | La patch 0023 permette i passi in entrambe le direzioni. Dal 24% si passa al 27% e si raccolgono la chiave 17 e il frammento | Usare la chiave in `KEYSAFE2` |
 
 ## Posizione dei filmati nel grafo
 

@@ -26,6 +26,8 @@ La regressione della catena di R07 è verificata su `origin/main` al commit `0c3
 
 Il salvataggio di continuazione è `work\sccompile\diasafe-from-keybox-kb_fpkfn\safecracker-diasafe-keysafe-checkpoint.txt` in R06, nodo 4, al 24%. Proviene dalla stessa partita di R07. Restore conserva le dieci voci, il disco risulta consumato e il documento dei frammenti è `cs1101`. La build ordinaria Windows ha caricato una copia e mostra i tre frammenti uniti. La partita visibile è in pausa in R06.
 
+Il salvataggio successivo è `work\sccompile\braille-from-keybox-96jc2i0k\safecracker-braille-checkpoint.txt`, in R07 al nodo 4 con il 27%, dodici voci e la chiave 17. La prova `--check-braille` riparte da R06 e usa il quadrante nei due sensi. La build ordinaria `work\sccompile\scummvm-braille-verified-release.exe` incorpora la patch 0023. Riprendere da una copia del salvataggio di R07, prendere il dittafono nello studio e provare `VOICE` per la terza chiave di R13.
+
 ## Prove precedenti
 
 La patch 0006 e la prova sul pannello originale sono su `origin/main` al commit `0293e9cf3a67d3240bc658d961d8556984122129`. Le patch 0007 e 0008 aggiungono la ripetizione DirectSound e correggono l'annullamento dei selettori FileIO sul target Windows. La prova opzionale `-CD` del test FileIO verifica l'API Xtra con un salvataggio sintetico.

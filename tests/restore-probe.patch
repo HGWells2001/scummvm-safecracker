@@ -1,5 +1,5 @@
 diff --git a/engines/director/lingo/xtras/q/qtvrxtra.cpp b/engines/director/lingo/xtras/q/qtvrxtra.cpp
-index 6e36464..4bfc12f 100644
+index 6e36464..9d7d870 100644
 --- a/engines/director/lingo/xtras/q/qtvrxtra.cpp
 +++ b/engines/director/lingo/xtras/q/qtvrxtra.cpp
 @@ -19,6 +19,8 @@
@@ -20,7 +20,7 @@ index 6e36464..4bfc12f 100644
  const char *const QtvrxtraXtra::xlibName = "QTVRXtra";
  const XlibFileDesc QtvrxtraXtra::fileNames[] = {
  	{ "qtvrxtra",	nullptr },
-@@ -571,6 +575,210 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
+@@ -571,6 +575,215 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
  		return;
  	}
  
@@ -41,6 +41,7 @@ index 6e36464..4bfc12f 100644
 +		{4, 200}, {1, 150}, {13, 159}, {0, 0}};
 +	static const RouteStep diasafe[] = {{9, 42}, {1, 153}, {11, 155}, {10, 136}, {6, 200}, {4, 160}, {0, 0}};
 +	static const RouteStep diasafeFromKeysafe[] = {{13, 152}, {9, 34}, {8, 1}, {7, 200}, {6, 200}, {4, 160}, {0, 0}};
++	static const RouteStep braille[] = {{4, 232}, {3, 4}, {2, 76}, {1, 153}, {9, 155}, {13, 225}, {4, 163}, {0, 0}};
 +	static const RouteStep sweeper[] = {{9, 122}, {8, 31}, {7, 243}, {5, 241}, {6, 177}, {0, 0}};
 +	static const RouteStep strongbox[] = {{9, 122}, {8, 31}, {7, 243}, {5, 163}, {18, 165}, {31, 249},
 +		{6, 238}, {7, 43}, {9, 248}, {10, 156}, {32, 158}, {14, 103}, {4, 165}, {9, 201}, {10, 172}, {0, 0}};
@@ -57,7 +58,10 @@ index 6e36464..4bfc12f 100644
 +		{6, 238}, {7, 43}, {9, 248}, {10, 156}, {32, 158}, {14, 103}, {4, 32}, {3, 153}, {12, 155}, {11, 79}, {6, 166}, {0, 0}};
 +	const RouteStep *route = nullptr;
 +	const char *marker = "KEYS_PROBE";
-+	if (getenv("SAFECRACKER_DIASAFE_PROBE")) {
++	if (getenv("SAFECRACKER_BRAILLE_PROBE")) {
++		route = braille;
++		marker = "BRAILLE_PROBE";
++	} else if (getenv("SAFECRACKER_DIASAFE_PROBE")) {
 +		route = getenv("SAFECRACKER_DIASAFE_FROM_KEYSAFE") ? diasafeFromKeysafe : diasafe;
 +		marker = "DIASAFE_PROBE";
 +	} else if (getenv("SAFECRACKER_KEYCHAIN_PROBE")) {
@@ -104,11 +108,12 @@ index 6e36464..4bfc12f 100644
 +			for (int x = 16; x < me->_rect.width() - 16; x += 4) {
 +				me->_video->handleMouseMove(x, y);
 +				const int id = me->_video->getRolloverHotspotID();
-+				const bool secondRoute = route == keysafe || route == liberty || route == fridge || route == keychain || route == diasafe || route == diasafeFromKeysafe;
++				const bool secondRoute = route == keysafe || route == liberty || route == fridge || route == keychain || route == diasafe || route == diasafeFromKeysafe || route == braille;
 +				const bool alternate = secondRoute && ((step.hotspot == 81 && id == 71) ||
 +						(step.hotspot == 74 && id == 201) || (step.hotspot == 24 && (id == 90 || id == 200)) ||
 +						(step.hotspot == 1 && routeStep == 11 && id == 200) ||
 +						(step.hotspot == 245 && id == 79) ||
++						(route == braille && step.hotspot == 232 && id == 207) ||
 +						((route == keychain || route == diasafe) && step.hotspot == 42 && (id == 201 || id == 202)) ||
 +						(route == diasafe && step.hotspot == 136 && (id == 41 || id == 200)) ||
 +						((route == diasafe || route == diasafeFromKeysafe) && routeStep == 4 && (id == 201 || id == 212)) ||
@@ -117,8 +122,8 @@ index 6e36464..4bfc12f 100644
 +						(route == keychain && step.hotspot == 48 && id == 42) ||
 +						(route == keychain && step.hotspot == 27 && id == 35) ||
 +						(route == keychain && step.hotspot == 228 && (id == 86 || id == 108)));
-+				if (id == step.hotspot || alternate || ((route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe) && routeStep == 0 && (id == 146 || id == 200 || id == 44)) ||
-+						((route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe) && routeStep == 1 && id == 108) || ((route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe) && routeStep == 2 && id == 248) ||
++				if (id == step.hotspot || alternate || ((route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille) && routeStep == 0 && (id == 146 || id == 200 || id == 44)) ||
++						((route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille) && routeStep == 1 && id == 108) || ((route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille) && routeStep == 2 && id == 248) ||
 +						(route == sweeper && routeStep == 3 && (id == 49 || id == 201))) {
 +					point = Common::Point(x + me->_rect.left, y + me->_rect.top);
 +					chosen = id;
@@ -129,7 +134,7 @@ index 6e36464..4bfc12f 100644
 +		}
 +		if (!found && rotations < 120) {
 +			int drag = 160;
-+			const int preferred = (route == keybox && routeStep == 16) || route == keysafe || route == liberty || route == fridge || route == keychain || route == diasafe || route == diasafeFromKeysafe ? -1 : 1;
++			const int preferred = (route == keybox && routeStep == 16) || route == keysafe || route == liberty || route == fridge || route == keychain || route == diasafe || route == diasafeFromKeysafe || route == braille ? -1 : 1;
 +			for (int direction : {preferred, -preferred}) {
 +				for (int distance : {160, 120, 80, 48, 24}) {
 +					drag = direction * distance;
@@ -232,7 +237,7 @@ index 6e36464..4bfc12f 100644
  	me->_exitMouseOver = false;
  
 diff --git a/engines/director/score.cpp b/engines/director/score.cpp
-index f54b01f..42addf4 100644
+index f54b01f..dc1a0b5 100644
 --- a/engines/director/score.cpp
 +++ b/engines/director/score.cpp
 @@ -38,6 +38,7 @@
@@ -272,7 +277,7 @@ index f54b01f..42addf4 100644
  void Score::step() {
  	if (_playState == kPlayPaused)
  		return;
-@@ -355,6 +367,709 @@ void Score::step() {
+@@ -355,6 +367,754 @@ void Score::step() {
  
  	update();
  
@@ -307,7 +312,7 @@ index f54b01f..42addf4 100644
 +	};
 +	if (savePhase && g_system->getMillis() - saveLastInput >= 800) {
 +		const auto movie = _movie->getArchive()->getPathName().baseName();
-+		if (savePhase == 1 && (movie.equalsIgnoreCase("CLOCK.DXR") || movie.equalsIgnoreCase("KEYBOX.DXR") || movie.equalsIgnoreCase("LIBERTY.DXR") || movie.equalsIgnoreCase("KEYSAFE.DXR") || movie.equalsIgnoreCase("DIASAFE.DXR"))) {
++		if (savePhase == 1 && (movie.equalsIgnoreCase("CLOCK.DXR") || movie.equalsIgnoreCase("KEYBOX.DXR") || movie.equalsIgnoreCase("LIBERTY.DXR") || movie.equalsIgnoreCase("KEYSAFE.DXR") || movie.equalsIgnoreCase("DIASAFE.DXR") || movie.equalsIgnoreCase("BRAILLE.DXR"))) {
 +			sendCheckpointClick(Common::Point(605, 293));
 +		} else if (movie.equalsIgnoreCase("MAIN_ENG.DXR")) {
 +			if (savePhase == 2 && _curFrameNumber == 20) {
@@ -909,6 +914,51 @@ index f54b01f..42addf4 100644
 +		}
 +	}
 +
++	if (getenv("SAFECRACKER_BRAILLE_PROBE") && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase("BRAILLE.DXR")) {
++		static uint phase = 0;
++		static uint32 lastInput = 0;
++		static const bool right[] = {true, true, true, true, true, false, false, false, false, true, false, false, false};
++		const auto inventory = _lingo->_globalvars["gInventoryList"].asString();
++		const bool opened = _lingo->_globalvars["gCrackedList"].asString().contains("BRAILLE");
++		if (g_system->getMillis() - lastInput >= 560) {
++			Common::Point point;
++			if (phase < ARRAYSIZE(right) && getFrameLabel(getCurrentLabelNumber()) == "braille") {
++				const auto bounds = _channels[3]->getBbox();
++				const int center = (bounds.left + bounds.right) / 2;
++				const int left = right[phase] ? center + 1 : bounds.left;
++				const int end = right[phase] ? bounds.right : center;
++				for (int y = bounds.top; y < bounds.bottom && !point.x; ++y) {
++					for (int x = left; x < end; ++x) {
++						const Common::Point candidate(x, y);
++						if (getMouseSpriteIDFromPos(candidate) == 3 && getActiveSpriteIDFromPos(candidate) == 3) {
++							point = candidate;
++							break;
++						}
++					}
++				}
++			} else if (phase == ARRAYSIZE(right)) {
++				point = findPuzzleMember(12);
++			} else if (opened && phase == ARRAYSIZE(right) + 1) {
++				point = findPuzzleMember(14, true);
++			} else if (opened && phase == ARRAYSIZE(right) + 2 && inventory.contains("#objName: 17,")) {
++				point = findPuzzleMember(15, true);
++			} else if (opened && phase == ARRAYSIZE(right) + 3) {
++				point = findPuzzleMember(18);
++			} else if (opened && phase == ARRAYSIZE(right) + 4 && !savePhase && inventory.contains("#objName: 17,") &&
++					inventory.contains("#fileName: \"fs000000000010\"")) {
++				warning("BRAILLE_PROBE collected key and final piece progress=%s", _lingo->_globalvars["gPercentDone"].asString().c_str());
++				finishProgression();
++			}
++			if (point.x) {
++				sendPuzzleClick(point);
++				warning("BRAILLE_PROBE action=%u frame=%u point=%d,%d clicks=%d", phase, _curFrameNumber,
++					point.x, point.y, _lingo->_globalvars["clickCount"].asInt());
++				++phase;
++				lastInput = g_system->getMillis();
++			}
++		}
++	}
++
 +	static bool restoreClicked = false;
 +	static bool restoreObserved = false;
 +	static float initialPan = 0.0f;
@@ -952,7 +1002,7 @@ index f54b01f..42addf4 100644
 +				warning("RESTORE_PROBE %s=%s", name, _lingo->_globalvars[name].asString().c_str());
 +			initialPan = video->getPanAngle();
 +			if (getenv("SAFECRACKER_PANORAMA_PROBE") || getenv("SAFECRACKER_SWEEPER_PROBE") || checkStrongbox || checkFile2 ||
-+					getenv("SAFECRACKER_KEYSAFE_PROBE") || getenv("SAFECRACKER_LIBERTY_PROBE") || getenv("SAFECRACKER_FRIDGE_PROBE") || getenv("SAFECRACKER_KEYCHAIN_PROBE") || getenv("SAFECRACKER_DIASAFE_PROBE")) {
++					getenv("SAFECRACKER_KEYSAFE_PROBE") || getenv("SAFECRACKER_LIBERTY_PROBE") || getenv("SAFECRACKER_FRIDGE_PROBE") || getenv("SAFECRACKER_KEYCHAIN_PROBE") || getenv("SAFECRACKER_DIASAFE_PROBE") || getenv("SAFECRACKER_BRAILLE_PROBE")) {
 +				Common::Event move;
 +				move.type = Common::EVENT_MOUSEMOVE;
 +				move.mouse = Common::Point(320, 175);
@@ -982,7 +1032,7 @@ index f54b01f..42addf4 100644
  	if (debugChannelSet(-1, kDebugFewFramesOnly) || debugChannelSet(-1, kDebugScreenshot)) {
  		warning("Score::startLoop(): ran frame %0d", _vm->_framesRan);
  		_vm->_framesRan++;
-@@ -1514,6 +2229,17 @@ void Score::renderCursor(Common::Point pos, bool forceUpdate) {
+@@ -1514,6 +2274,17 @@ void Score::renderCursor(Common::Point pos, bool forceUpdate) {
  }
  
  void Score::updateWidgets(bool hasVideoPlayback) {

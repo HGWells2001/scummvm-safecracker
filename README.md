@@ -61,6 +61,7 @@ git apply /percorso/scummvm-safecracker/patches/0019-director-clickon-active-spr
 git apply /percorso/scummvm-safecracker/patches/0020-director-snd-null-command.patch
 git apply /percorso/scummvm-safecracker/patches/0021-director-video-time-zero.patch
 git apply /percorso/scummvm-safecracker/patches/0022-director-d5-video-sprite-type.patch
+git apply /percorso/scummvm-safecracker/patches/0023-director-reverse-video-playback.patch
 ```
 
 Copia `engines/safecracker` dal repository nella cartella `engines` del checkout ScummVM. Compila entrambi i motori come statici.
@@ -111,6 +112,8 @@ Con `--check-fridge` e lo stesso salvataggio di R09, la prova raggiunge R21, reg
 Con `--check-keychain`, usa il salvataggio successivo a `LIBERTY` in R05, nodo 9, con il 12% e undici voci. La prova usa il blocco da `FRIDGE` per aprire `BLOCKKEY`, poi inserisce le tre chiavi in `KEYSAFE` e raccoglie le ricompense. Aggiungi `--check-persistence` per verificare anche la partita risultante in R07.
 
 Con `--check-diasafe`, usa il salvataggio di R05 dopo `LIBERTY` o quello di R07 dopo `KEYSAFE`. La prova usa il disco in R06, riproduce l’apertura e raccoglie il frammento. Partendo da R07, aggiungi `--check-persistence` per verificare anche la partita risultante con i tre frammenti uniti.
+
+Con `--check-braille`, usa il salvataggio in R06, nodo 4, dopo `DIASAFE`. La prova gira il quadrante nei due sensi, apre la cassaforte e raccoglie la chiave per R13 e il frammento per la cassaforte finale.
 
 ## Riferimenti
 

@@ -20,6 +20,7 @@ LIBERTY_INVENTORY = KEYBOX_INVENTORY | {"Diapictures disc", "Key (room 07; no 2)
 KEYSAFE_INVENTORY = LIBERTY_INVENTORY - {"Key (room 07; no 2)", "Key (room 07; no 3)"} | {
     "Blueprint from keysafe", "Scrolls T-1001",
 }
+DIASAFE_INVENTORY = KEYSAFE_INVENTORY - {"Diapictures disc"}
 KEY_PUZZLES = {
     "STRONGBX": ("Key (room 27)", 10, 172, "STRONGBOX", 41),
     "FILE2": ("Key (room 06)", 6, 166, "FILE2", 15),
@@ -131,6 +132,7 @@ def main():
     followup.add_argument("--check-fridge", action="store_true", help="load the R09 KEYBOX checkpoint and open the kitchen refrigerator")
     followup.add_argument("--check-keychain", action="store_true", help="load the R05 LIBERTY checkpoint and open KEYSAFE with all three keys")
     followup.add_argument("--check-diasafe", action="store_true", help="load the R05 LIBERTY or R07 KEYSAFE checkpoint and use its disc in DIASAFE")
+    followup.add_argument("--check-braille", action="store_true", help="load the R06 DIASAFE checkpoint and open BRAILLE in R07")
     parser.add_argument("--check-persistence", action="store_true", help="save and reload the rewards after CLOCK, KEYBOX, LIBERTY, KEYSAFE or DIASAFE from R07")
     args = parser.parse_args()
     exe = args.scummvm.resolve(strict=True)
@@ -142,7 +144,9 @@ def main():
         parser.error("--check-persistence requires --check-clock, --check-keybox, --check-liberty, --check-keychain or --check-diasafe from R07")
     from_keybox = args.check_keysafe or args.check_liberty or args.check_fridge
     from_liberty = args.check_keychain or (args.check_diasafe and not from_keysafe)
-    if from_keysafe:
+    if args.check_braille:
+        expected_inventory = DIASAFE_INVENTORY
+    elif from_keysafe:
         expected_inventory = KEYSAFE_INVENTORY
     elif from_liberty:
         expected_inventory = LIBERTY_INVENTORY
@@ -189,6 +193,7 @@ def main():
         env.pop("SAFECRACKER_KEYCHAIN_PROBE", None)
         env.pop("SAFECRACKER_DIASAFE_PROBE", None)
         env.pop("SAFECRACKER_DIASAFE_FROM_KEYSAFE", None)
+        env.pop("SAFECRACKER_BRAILLE_PROBE", None)
         if args.check_panorama:
             env["SAFECRACKER_PANORAMA_PROBE"] = "1"
         if args.check_sweeper:
@@ -211,10 +216,19 @@ def main():
             env["SAFECRACKER_DIASAFE_PROBE" if args.check_diasafe else "SAFECRACKER_KEYCHAIN_PROBE"] = "1"
         if from_keysafe:
             env.update(SAFECRACKER_RESTORE_ROOM="R07", SAFECRACKER_DIASAFE_PROBE="1", SAFECRACKER_DIASAFE_FROM_KEYSAFE="1")
+        if args.check_braille:
+            env.update(SAFECRACKER_RESTORE_ROOM="R06", SAFECRACKER_BRAILLE_PROBE="1")
         timeout = 230 if args.check_keychain else 210 if args.check_clock else 180
         exit_code, log = run_probe(command, env, root, log_file, timeout=timeout)
         markers = ("RESTORE_PROBE menu input", "RESTORE_PROBE file chooser keyboard input")
-        if from_keysafe:
+        if args.check_braille:
+            markers += (
+                "RESTORE_PROBE live panorama node=4",
+                'RESTORE_PROBE gGoToRoomList=["R06", "4",',
+                "RESTORE_PROBE gPercentDone=2,",
+                '"DIASAFE": 0',
+            )
+        elif from_keysafe:
             markers += (
                 "RESTORE_PROBE live panorama node=13",
                 'RESTORE_PROBE gGoToRoomList=["R07", "13",',
@@ -329,6 +343,13 @@ def main():
                 "Loading movie 'DIASAFE.DXR'",
                 "DIASAFE_PROBE collected code piece progress=" if from_keysafe else "DIASAFE_PROBE collected code piece progress=1,4",
             )
+        if args.check_braille:
+            markers += (
+                "BRAILLE_PROBE click node=4 hotspot=163",
+                "Loading movie 'BRAILLE.DXR'",
+                "BRAILLE_PROBE action=13 frame=4",
+                "BRAILLE_PROBE collected key and final piece progress=",
+            )
         items = inventory_names(log, "RESTORE_PROBE gInventoryList=")
         missing = [marker for marker in markers if marker not in log]
         if exit_code or missing or items != expected_inventory:
@@ -353,6 +374,9 @@ def main():
         if args.check_persistence:
             room = "R06" if from_keysafe else "R07" if args.check_keychain else "R34" if args.check_clock else "R05" if args.check_liberty else "R09"
             verify_checkpoint(root, command, env, room)
+    if args.check_braille:
+        print("Restore loaded R06 node 4 with all ten items after DIASAFE.")
+        print("The game played the dial both ways, opened BRAILLE and collected the key and final-safe piece.")
     if from_keysafe:
         print("Restore loaded R07 node 13 with all eleven items after KEYSAFE.")
     elif from_liberty:
@@ -363,7 +387,7 @@ def main():
         print("The game used the disc in DIASAFE, played the opening animation and collected the code piece.")
     if from_keybox:
         print("Restore loaded R09 node 10, all nine items and four completed puzzles.")
-    if not (from_keybox or from_liberty or from_keysafe):
+    if not (from_keybox or from_liberty or from_keysafe or args.check_braille):
         print("Restore loaded R01 node 9, the saved orientation, all six items and both completed puzzles.")
     if args.check_panorama:
         print("The restored view moved and Darwin rendered the already-cracked sign.")
