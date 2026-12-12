@@ -16,6 +16,7 @@ EXPECTED_INVENTORY = {
 KEYBOX_INVENTORY = (EXPECTED_INVENTORY - {"Key (room 27)"} | {
     "Key (room 07; no 3)", "Key (room 13; no 1)", "Key (room 52)", "Note from keybox",
 })
+LIBERTY_INVENTORY = KEYBOX_INVENTORY | {"Diapictures disc", "Key (room 07; no 2)"}
 KEY_PUZZLES = {
     "STRONGBX": ("Key (room 27)", 10, 172, "STRONGBOX", 41),
     "FILE2": ("Key (room 06)", 6, 166, "FILE2", 15),
@@ -23,13 +24,15 @@ KEY_PUZZLES = {
 CHECKPOINT_NAME = "progression-checkpoint"
 CHECKPOINT_REWARDS = {
     "R05": {"STRONGBX": 0, "KEYBOX": 0, "LIBERTY": 0},
+    "R07": {"STRONGBX": 0, "KEYBOX": 0, "LIBERTY": 0, "FRIDGE": 0, "BLOCKKEY": 0, "KEYSAFE": 0},
     "R09": {"STRONGBX": 0, "KEYBOX": 0},
     "R34": {"FILE2": 0, "CLOCK": 0},
 }
 CHECKPOINT_EXPECTATIONS = {
-    "R05": ("1,2", {13, 14, 20, 22, 23, 24}, {4, 41}),
-    "R09": ("1,0", {20, 22, 23, 24}, {4, 41}),
-    "R34": ("1,0", {12, 15, 45}, {3}),
+    "R05": ({"1,2"}, {13, 14, 20, 22, 23, 24}, {4, 41}),
+    "R07": ({"2,0", "2,2"}, {2, 11, 13, 19, 22, 23, 24}, {4, 14, 16, 20, 39, 41}),
+    "R09": ({"1,0"}, {20, 22, 23, 24}, {4, 41}),
+    "R34": ({"1,0"}, {12, 15, 45}, {3}),
 }
 
 
@@ -65,10 +68,10 @@ def verify_checkpoint(root, command, env, room):
     objects = object_codes("\n".join(lines[6:6 + count]))
     percent = lines[lines.index("%done") + 1]
     cracked = lines[lines.index("crackList") + 1]
-    expected_percent, required, consumed = CHECKPOINT_EXPECTATIONS[room]
+    allowed_percent, required, consumed = CHECKPOINT_EXPECTATIONS[room]
     puzzles = {"BLUESAFE": 0, "DARWIN": 0, **CHECKPOINT_REWARDS[room]}
     actual_puzzles = {name: int(value) for name, value in re.findall(r'"([^"]+)": (\d+)', cracked)}
-    if (percent != expected_percent or actual_puzzles != puzzles
+    if (percent not in allowed_percent or actual_puzzles != puzzles
             or sum(objects.values()) != count or required - objects.keys() or consumed & objects.keys()):
         raise SystemExit(f"Unexpected checkpoint progress or inventory in {room}.")
 
@@ -102,6 +105,8 @@ def verify_checkpoint(root, command, env, room):
         raise SystemExit(f"Checkpoint Restore failed (exit {exit_code}, missing {missing}, inventory {object_codes(inventory)}).")
     display_percent = percent.replace(",", "")
     print(f"Save and Restore retained {room} node {node}, its orientation, {display_percent}% and all {count} inventory entries.")
+    if room == "R07" and percent == "2,2":
+        print("BLOCKKEY credited the opening twice before the save.")
 
 
 def main():
@@ -119,16 +124,17 @@ def main():
     followup.add_argument("--check-keysafe", action="store_true", help="load the R09 KEYBOX checkpoint and use its key in KEYSAFE")
     followup.add_argument("--check-liberty", action="store_true", help="load the R09 KEYBOX checkpoint and collect the rewards in LIBERTY")
     followup.add_argument("--check-fridge", action="store_true", help="load the R09 KEYBOX checkpoint and open the kitchen refrigerator")
-    parser.add_argument("--check-persistence", action="store_true", help="save and reload the rewards from --check-clock, --check-keybox or --check-liberty")
+    followup.add_argument("--check-keychain", action="store_true", help="load the R05 LIBERTY checkpoint and open KEYSAFE with all three keys")
+    parser.add_argument("--check-persistence", action="store_true", help="save and reload the rewards from --check-clock, --check-keybox, --check-liberty or --check-keychain")
     args = parser.parse_args()
-    if args.check_persistence and not (args.check_clock or args.check_keybox or args.check_liberty):
-        parser.error("--check-persistence requires --check-clock, --check-keybox or --check-liberty")
+    if args.check_persistence and not (args.check_clock or args.check_keybox or args.check_liberty or args.check_keychain):
+        parser.error("--check-persistence requires --check-clock, --check-keybox, --check-liberty or --check-keychain")
     exe = args.scummvm.resolve(strict=True)
     cd = args.cd.resolve(strict=True)
     support = args.extrapath.resolve(strict=True)
     saved_bytes = args.save.read_bytes()
     from_keybox = args.check_keysafe or args.check_liberty or args.check_fridge
-    expected_inventory = KEYBOX_INVENTORY if from_keybox else EXPECTED_INVENTORY
+    expected_inventory = LIBERTY_INVENTORY if args.check_keychain else KEYBOX_INVENTORY if from_keybox else EXPECTED_INVENTORY
     key_movie = "FILE2" if args.check_clock else args.check_key
     if args.check_keybox:
         key_movie = "STRONGBX"
@@ -167,6 +173,7 @@ def main():
         env.pop("SAFECRACKER_KEYSAFE_PROBE", None)
         env.pop("SAFECRACKER_LIBERTY_PROBE", None)
         env.pop("SAFECRACKER_FRIDGE_PROBE", None)
+        env.pop("SAFECRACKER_KEYCHAIN_PROBE", None)
         if args.check_panorama:
             env["SAFECRACKER_PANORAMA_PROBE"] = "1"
         if args.check_sweeper:
@@ -184,9 +191,19 @@ def main():
             for name in ("keysafe", "liberty", "fridge"):
                 if getattr(args, f"check_{name}"):
                     env[f"SAFECRACKER_{name.upper()}_PROBE"] = "1"
-        exit_code, log = run_probe(command, env, root, log_file, timeout=210 if args.check_clock else 180)
+        if args.check_keychain:
+            env.update(SAFECRACKER_RESTORE_ROOM="R05", SAFECRACKER_KEYCHAIN_PROBE="1")
+        timeout = 230 if args.check_keychain else 210 if args.check_clock else 180
+        exit_code, log = run_probe(command, env, root, log_file, timeout=timeout)
         markers = ("RESTORE_PROBE menu input", "RESTORE_PROBE file chooser keyboard input")
-        if from_keybox:
+        if args.check_keychain:
+            markers += (
+                "RESTORE_PROBE live panorama node=9",
+                'RESTORE_PROBE gGoToRoomList=["R05", "9",',
+                "RESTORE_PROBE gPercentDone=1,2",
+                'RESTORE_PROBE gCrackedList=["BLUESAFE": 0, "DARWIN": 0, "KEYBOX": 0, "LIBERTY": 0, "STRONGBX": 0]',
+            )
+        elif from_keybox:
             markers += (
                 "RESTORE_PROBE live panorama node=10",
                 'RESTORE_PROBE gGoToRoomList=["R09", "10",',
@@ -274,6 +291,13 @@ def main():
                 "FRIDGE_PROBE release gauge=4 height=52",
                 "FRIDGE_PROBE collected block and scroll progress=1,4",
             )
+        if args.check_keychain:
+            markers += (
+                "Loading movie 'FRIDGE.DXR'", "FRIDGE_PROBE collected block and scroll progress=1,6",
+                "Loading movie 'BLOCKKEY.DXR'", "KEYCHAIN_PROBE collected key 16 progress=",
+                "KEYCHAIN_PROBE click node=13 hotspot=159", "Loading movie 'KEYSAFE.DXR'",
+                "KEYCHAIN_PROBE KEYSAFE collected rewards progress=",
+            )
         items = inventory_names(log, "RESTORE_PROBE gInventoryList=")
         missing = [marker for marker in markers if marker not in log]
         if exit_code or missing or items != expected_inventory:
@@ -296,9 +320,12 @@ def main():
             if not snapshot.is_file() or not snapshot.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
                 raise SystemExit("The test did not capture the already-cracked sign.")
         if args.check_persistence:
-            room = "R34" if args.check_clock else "R05" if args.check_liberty else "R09"
+            room = "R07" if args.check_keychain else "R34" if args.check_clock else "R05" if args.check_liberty else "R09"
             verify_checkpoint(root, command, env, room)
-    if from_keybox:
+    if args.check_keychain:
+        print("Restore loaded R05 node 9 at 12%, with eleven items and five completed puzzles.")
+        print("The game retrieved the third key through FRIDGE and BLOCKKEY, opened KEYSAFE and collected its rewards.")
+    elif from_keybox:
         print("Restore loaded R09 node 10, all nine items and four completed puzzles.")
     else:
         print("Restore loaded R01 node 9, the saved orientation, all six items and both completed puzzles.")

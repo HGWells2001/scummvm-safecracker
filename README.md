@@ -107,6 +107,8 @@ Con `--check-liberty --check-persistence`, la seconda esecuzione ripristina R05,
 
 Con `--check-fridge` e lo stesso salvataggio di R09, la prova raggiunge R21, regola gli indicatori tenendo premuti i pulsanti e verifica la raccolta del blocco e del frammento per T-1001.
 
+Con `--check-keychain`, usa il salvataggio successivo a `LIBERTY` in R05, nodo 9, con il 12% e undici voci. La prova usa il blocco da `FRIDGE` per aprire `BLOCKKEY`, poi inserisce le tre chiavi in `KEYSAFE` e raccoglie le ricompense. Aggiungi `--check-persistence` per verificare anche la partita risultante in R07.
+
 ## Riferimenti
 
 - [Tabella di rilevamento Director](https://github.com/scummvm/scummvm/blob/master/engines/director/detection_tables.h)

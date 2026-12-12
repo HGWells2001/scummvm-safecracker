@@ -1,5 +1,5 @@
 diff --git a/engines/director/lingo/xtras/q/qtvrxtra.cpp b/engines/director/lingo/xtras/q/qtvrxtra.cpp
-index 6e36464..e832510 100644
+index 6e36464..416cb7b 100644
 --- a/engines/director/lingo/xtras/q/qtvrxtra.cpp
 +++ b/engines/director/lingo/xtras/q/qtvrxtra.cpp
 @@ -19,6 +19,8 @@
@@ -20,7 +20,7 @@ index 6e36464..e832510 100644
  const char *const QtvrxtraXtra::xlibName = "QTVRXtra";
  const XlibFileDesc QtvrxtraXtra::fileNames[] = {
  	{ "qtvrxtra",	nullptr },
-@@ -571,6 +575,188 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
+@@ -571,6 +575,201 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
  		return;
  	}
  
@@ -35,6 +35,10 @@ index 6e36464..e832510 100644
 +		{10, 152}, {11, 154}, {1, 245}, {9, 159}, {0, 0}};
 +	static const RouteStep fridge[] = {{10, 81}, {9, 74}, {8, 150}, {11, 152}, {14, 24},
 +		{9, 205}, {5, 75}, {4, 62}, {3, 156}, {15, 158}, {3, 158}, {0, 0}};
++	static const RouteStep keychain[] = {{9, 42}, {1, 153}, {11, 155}, {10, 75}, {8, 48},
++		{1, 153}, {9, 155}, {13, 151}, {1, 200}, {3, 156}, {15, 158}, {3, 158},
++		{3, 152}, {15, 27}, {4, 129}, {6, 228}, {9, 162}, {9, 205}, {5, 75},
++		{4, 200}, {1, 150}, {13, 159}, {0, 0}};
 +	static const RouteStep sweeper[] = {{9, 122}, {8, 31}, {7, 243}, {5, 241}, {6, 177}, {0, 0}};
 +	static const RouteStep strongbox[] = {{9, 122}, {8, 31}, {7, 243}, {5, 163}, {18, 165}, {31, 249},
 +		{6, 238}, {7, 43}, {9, 248}, {10, 156}, {32, 158}, {14, 103}, {4, 165}, {9, 201}, {10, 172}, {0, 0}};
@@ -51,7 +55,10 @@ index 6e36464..e832510 100644
 +		{6, 238}, {7, 43}, {9, 248}, {10, 156}, {32, 158}, {14, 103}, {4, 32}, {3, 153}, {12, 155}, {11, 79}, {6, 166}, {0, 0}};
 +	const RouteStep *route = nullptr;
 +	const char *marker = "KEYS_PROBE";
-+	if (getenv("SAFECRACKER_FRIDGE_PROBE")) {
++	if (getenv("SAFECRACKER_KEYCHAIN_PROBE")) {
++		route = keychain;
++		marker = "KEYCHAIN_PROBE";
++	} else if (getenv("SAFECRACKER_FRIDGE_PROBE")) {
 +		route = fridge;
 +		marker = "FRIDGE_PROBE";
 +	} else if (getenv("SAFECRACKER_KEYSAFE_PROBE")) {
@@ -78,6 +85,8 @@ index 6e36464..e832510 100644
 +		warning("%s observes node=%d step=%d", marker, observedNode, routeStep);
 +	}
 +	if (route && route[routeStep].node &&
++			(route != keychain || routeStep != 12 || g_lingo->_globalvars["gInventoryList"].asString().contains("#objName: 39,")) &&
++			(route != keychain || routeStep != 17 || g_lingo->_globalvars["gInventoryList"].asString().contains("#objName: 16,")) &&
 +			(route != clock || routeStep < 17 || g_lingo->_globalvars["gInventoryList"].asString().contains("#objName: 15,")) &&
 +			(route != keybox || routeStep < 15 || g_lingo->_globalvars["gInventoryList"].asString().contains("#objName: 41,")) &&
 +			me->_video->getQTVRType() == Common::QuickTimeParser::QTVRType::PANORAMA &&
@@ -90,13 +99,17 @@ index 6e36464..e832510 100644
 +			for (int x = 16; x < me->_rect.width() - 16; x += 4) {
 +				me->_video->handleMouseMove(x, y);
 +				const int id = me->_video->getRolloverHotspotID();
-+				const bool secondRoute = route == keysafe || route == liberty || route == fridge;
++				const bool secondRoute = route == keysafe || route == liberty || route == fridge || route == keychain;
 +				const bool alternate = secondRoute && ((step.hotspot == 81 && id == 71) ||
 +						(step.hotspot == 74 && id == 201) || (step.hotspot == 24 && (id == 90 || id == 200)) ||
 +						(step.hotspot == 1 && routeStep == 11 && id == 200) ||
-+						(step.hotspot == 245 && id == 79));
-+				if (id == step.hotspot || alternate || ((route != keysafe && route != liberty && route != fridge) && routeStep == 0 && (id == 146 || id == 200 || id == 44)) ||
-+						((route != keysafe && route != liberty && route != fridge) && routeStep == 1 && id == 108) || ((route != keysafe && route != liberty && route != fridge) && routeStep == 2 && id == 248) ||
++						(step.hotspot == 245 && id == 79) ||
++						(route == keychain && step.hotspot == 42 && (id == 201 || id == 202)) ||
++						(route == keychain && step.hotspot == 48 && id == 42) ||
++						(route == keychain && step.hotspot == 27 && id == 35) ||
++						(route == keychain && step.hotspot == 228 && (id == 86 || id == 108)));
++				if (id == step.hotspot || alternate || ((route != keysafe && route != liberty && route != fridge && route != keychain) && routeStep == 0 && (id == 146 || id == 200 || id == 44)) ||
++						((route != keysafe && route != liberty && route != fridge && route != keychain) && routeStep == 1 && id == 108) || ((route != keysafe && route != liberty && route != fridge && route != keychain) && routeStep == 2 && id == 248) ||
 +						(route == sweeper && routeStep == 3 && (id == 49 || id == 201))) {
 +					point = Common::Point(x + me->_rect.left, y + me->_rect.top);
 +					chosen = id;
@@ -107,7 +120,7 @@ index 6e36464..e832510 100644
 +		}
 +		if (!found && rotations < 120) {
 +			int drag = 160;
-+			const int preferred = (route == keybox && routeStep == 16) || route == keysafe || route == liberty || route == fridge ? -1 : 1;
++			const int preferred = (route == keybox && routeStep == 16) || route == keysafe || route == liberty || route == fridge || route == keychain ? -1 : 1;
 +			for (int direction : {preferred, -preferred}) {
 +				for (int distance : {160, 120, 80, 48, 24}) {
 +					drag = direction * distance;
@@ -210,7 +223,7 @@ index 6e36464..e832510 100644
  	me->_exitMouseOver = false;
  
 diff --git a/engines/director/score.cpp b/engines/director/score.cpp
-index f54b01f..3887935 100644
+index f54b01f..27586df 100644
 --- a/engines/director/score.cpp
 +++ b/engines/director/score.cpp
 @@ -38,6 +38,7 @@
@@ -221,12 +234,15 @@ index f54b01f..3887935 100644
  #include "director/cast.h"
  #include "director/frame.h"
  #include "director/score.h"
-@@ -50,10 +51,13 @@
+@@ -50,10 +51,16 @@
  #include "director/castmember/filmloop.h"
  #include "director/castmember/movie.h"
  #include "director/castmember/transition.h"
 +#include "director/lingo/xtras/q/qtvrxtra.h"
  #include "director/debugger/debugtools.h"
++#include "director/lingo/lingo-the.h"
++#include "director/castmember/text.h"
++#include "common/tokenizer.h"
  
  namespace Director {
  
@@ -235,7 +251,7 @@ index f54b01f..3887935 100644
  #include "director/palette-fade.h"
  
  Score::Score(Movie *movie, bool haveInteractivity) {
-@@ -321,6 +325,11 @@ void Score::startPlay() {
+@@ -321,6 +328,11 @@ void Score::startPlay() {
  		_movie->processEvent(kEventStartMovie);
  }
  
@@ -247,7 +263,7 @@ index f54b01f..3887935 100644
  void Score::step() {
  	if (_playState == kPlayPaused)
  		return;
-@@ -355,6 +364,537 @@ void Score::step() {
+@@ -355,6 +367,676 @@ void Score::step() {
  
  	update();
  
@@ -282,7 +298,7 @@ index f54b01f..3887935 100644
 +	};
 +	if (savePhase && g_system->getMillis() - saveLastInput >= 800) {
 +		const auto movie = _movie->getArchive()->getPathName().baseName();
-+		if (savePhase == 1 && (movie.equalsIgnoreCase("CLOCK.DXR") || movie.equalsIgnoreCase("KEYBOX.DXR") || movie.equalsIgnoreCase("LIBERTY.DXR"))) {
++		if (savePhase == 1 && (movie.equalsIgnoreCase("CLOCK.DXR") || movie.equalsIgnoreCase("KEYBOX.DXR") || movie.equalsIgnoreCase("LIBERTY.DXR") || movie.equalsIgnoreCase("KEYSAFE.DXR"))) {
 +			sendCheckpointClick(Common::Point(605, 293));
 +		} else if (movie.equalsIgnoreCase("MAIN_ENG.DXR")) {
 +			if (savePhase == 2 && _curFrameNumber == 20) {
@@ -647,15 +663,93 @@ index f54b01f..3887935 100644
 +		}
 +	}
 +
-+	if (getenv("SAFECRACKER_FRIDGE_PROBE") && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase("FRIDGE.DXR")) {
++	const bool checkKeychain = getenv("SAFECRACKER_KEYCHAIN_PROBE") != nullptr;
++	static bool chainBackClicked = false;
++	auto sendPuzzleClick = [](Common::Point point) {
++		Common::Event click;
++		click.mouse = point;
++		click.type = Common::EVENT_MOUSEMOVE;
++		g_system->getEventManager()->pushEvent(click);
++		click.type = Common::EVENT_LBUTTONDOWN;
++		g_system->getEventManager()->pushEvent(click);
++		click.type = Common::EVENT_LBUTTONUP;
++		g_system->getEventManager()->pushEvent(click);
++	};
++	auto findInventoryEntry = [this, &sendPuzzleClick](int code, Common::String &label) {
++		const Datum &items = _lingo->_globalvars["gInventoryList"];
++		if (items.type != PARRAY || _channels.size() <= 37)
++			return Common::Point();
++		const Sprite *listSprite = _channels[37]->_sprite;
++		if (!listSprite || !listSprite->_cast || listSprite->_cast->_type != kCastText)
++			return Common::Point();
++		auto *field = static_cast<TextCastMember *>(listSprite->_cast);
++		label.clear();
++		const auto pattern = Common::String::format("#objName: %d,", code);
++		for (const auto &entry : items.u.parr->arr) {
++			if (entry.v.asString().contains(pattern)) {
++				label = entry.p.asString();
++				break;
++			}
++		}
++		if (label.empty())
++			return Common::Point();
++		Common::StringTokenizer lines(field->getText().encode(), "\r\n");
++		int row = 0;
++		while (!lines.empty() && lines.nextToken() != label)
++			++row;
++		const int lineHeight = field->getLineHeight(0);
++		const int scroll = field->getField(kTheScrollTop).asInt();
++		const auto bounds = _channels[37]->getBbox();
++		const int y = bounds.top + lineHeight / 2 + row * lineHeight - scroll;
++		if (y < bounds.top || y >= bounds.bottom) {
++			static uint32 lastScroll = 0;
++			if (g_system->getMillis() - lastScroll >= 500) {
++				sendPuzzleClick(Common::Point(321, y < bounds.top ? 349 : 447));
++				lastScroll = g_system->getMillis();
++			}
++			return Common::Point();
++		}
++		warning("KEYCHAIN_PROBE inventory row=%d scroll=%d clickY=%d item=%s", row, scroll, y, label.c_str());
++		return Common::Point(365, y);
++	};
++	auto findPuzzleMember = [this, &progressionClickPoint](int member, bool requirePuppet = false) {
++		for (uint channel = 1; channel < _channels.size(); ++channel) {
++			const Sprite *sprite = _channels[channel]->_sprite;
++			if (sprite && sprite->_castId.castLib == 1 && sprite->_castId.member == member && (!requirePuppet || sprite->_puppet))
++				return progressionClickPoint(channel);
++		}
++		return Common::Point();
++	};
++	if (chainBackClicked && _curFrameNumber == 20 && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase("MAIN_ENG.DXR")) {
++		Common::Event move;
++		move.type = Common::EVENT_MOUSEMOVE;
++		move.mouse = Common::Point(320, 175);
++		g_system->getEventManager()->pushEvent(move);
++		chainBackClicked = false;
++	}
++
++	if ((getenv("SAFECRACKER_FRIDGE_PROBE") || getenv("SAFECRACKER_KEYCHAIN_PROBE")) && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase("FRIDGE.DXR")) {
 +		static uint phase = 0;
 +		static uint32 lastInput = 0;
 +		const auto inventory = _lingo->_globalvars["gInventoryList"].asString();
 +		const auto cracked = _lingo->_globalvars["gCrackedList"].asString();
 +		const bool opened = cracked.contains("FRIDGE");
-+		if (phase == 4 && opened && inventory.contains("#objName: 39,") && inventory.contains("#fileName: \"us0001000000\"")) {
++		static bool loggedRewards = false;
++		if (phase == 4 && !loggedRewards && g_system->getMillis() - lastInput >= 560) {
++			warning("FRIDGE_PROBE collected inventory=%s", inventory.c_str());
++			loggedRewards = true;
++		}
++		if (phase == 4 && g_system->getMillis() - lastInput >= 560 && opened && inventory.contains("#objName: 39,") && inventory.contains("#fileName: \"us0001000000\"")) {
 +			warning("FRIDGE_PROBE collected block and scroll progress=%s", _lingo->_globalvars["gPercentDone"].asString().c_str());
-+			_playState = kPlayStopped;
++			if (getenv("SAFECRACKER_KEYCHAIN_PROBE")) {
++				if (g_system->getMillis() - lastInput >= 560) {
++					sendPuzzleClick(Common::Point(605, 293));
++					++phase;
++					chainBackClicked = true;
++				}
++			} else {
++				_playState = kPlayStopped;
++			}
 +		}
 +		if (!fridgeProbeGauge && g_system->getMillis() - lastInput >= 560) {
 +			static const int targets[] = {68, 76, 52};
@@ -712,6 +806,67 @@ index f54b01f..3887935 100644
 +		}
 +	}
 +
++	if (checkKeychain && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase("BLOCKKEY.DXR")) {
++		static uint phase = 0;
++		static uint32 lastInput = 0;
++		static Common::String label;
++		if (g_system->getMillis() - lastInput >= 600) {
++			const auto inventory = _lingo->_globalvars["gInventoryList"].asString();
++			Common::Point point;
++			if (phase == 0 && _curFrameNumber >= 3)
++				point = findInventoryEntry(39, label);
++			else if (phase == 1 && _lingo->_globalvars["gObjSelected"].asString() == label && !label.empty())
++				point = Common::Point(321, 399);
++			else if (phase == 2 && _lingo->_globalvars["gCrackedList"].asString().contains("BLOCKKEY"))
++				point = findPuzzleMember(12, true);
++			else if (phase == 3 && inventory.contains("#objName: 16,")) {
++				warning("KEYCHAIN_PROBE collected key 16 progress=%s", _lingo->_globalvars["gPercentDone"].asString().c_str());
++				point = Common::Point(605, 293);
++				chainBackClicked = true;
++			}
++			if (point.x) {
++				sendPuzzleClick(point);
++				warning("KEYCHAIN_PROBE BLOCKKEY action=%u name=%s", phase, label.c_str());
++				++phase;
++				lastInput = g_system->getMillis();
++			}
++		}
++	}
++	if (checkKeychain && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase("KEYSAFE.DXR")) {
++		static uint phase = 0;
++		static uint32 lastInput = 0;
++		static Common::String label;
++		if (g_system->getMillis() - lastInput >= 650) {
++			static const int codes[] = {14, 16, 20};
++			const auto inventory = _lingo->_globalvars["gInventoryList"].asString();
++			const bool opened = _lingo->_globalvars["gCrackedList"].asString().contains("KEYSAFE");
++			Common::Point point;
++			if (phase < 6 && _curFrameNumber >= 3) {
++				if (phase % 2 == 0)
++					point = findInventoryEntry(codes[phase / 2], label);
++				else if (_lingo->_globalvars["gObjSelected"].asString() == label && !label.empty())
++					point = Common::Point(321, 399);
++			} else if (phase == 6 && !inventory.contains("#objName: 14,") && !inventory.contains("#objName: 16,") && !inventory.contains("#objName: 20,")) {
++				point = progressionClickPoint(2);
++			} else if (phase == 7) {
++				point = findPuzzleMember(28);
++			} else if (opened && _curFrameNumber >= 10 && phase >= 8 && phase <= 11) {
++				static const int rewards[] = {17, 18, 14, 15};
++				point = findPuzzleMember(rewards[phase - 8]);
++			} else if (opened && phase == 12 && !savePhase && inventory.contains("#objName: 19,") &&
++					inventory.contains("#pickList: \"1,0,0,1\"")) {
++				warning("KEYCHAIN_PROBE KEYSAFE collected rewards progress=%s", _lingo->_globalvars["gPercentDone"].asString().c_str());
++				finishProgression();
++			}
++			if (point.x) {
++				sendPuzzleClick(point);
++				warning("KEYCHAIN_PROBE KEYSAFE action=%u frame=%u name=%s", phase, _curFrameNumber, label.c_str());
++				++phase;
++				lastInput = g_system->getMillis();
++			}
++		}
++	}
++
 +	static bool restoreClicked = false;
 +	static bool restoreObserved = false;
 +	static float initialPan = 0.0f;
@@ -755,7 +910,7 @@ index f54b01f..3887935 100644
 +				warning("RESTORE_PROBE %s=%s", name, _lingo->_globalvars[name].asString().c_str());
 +			initialPan = video->getPanAngle();
 +			if (getenv("SAFECRACKER_PANORAMA_PROBE") || getenv("SAFECRACKER_SWEEPER_PROBE") || checkStrongbox || checkFile2 ||
-+					getenv("SAFECRACKER_KEYSAFE_PROBE") || getenv("SAFECRACKER_LIBERTY_PROBE") || getenv("SAFECRACKER_FRIDGE_PROBE")) {
++					getenv("SAFECRACKER_KEYSAFE_PROBE") || getenv("SAFECRACKER_LIBERTY_PROBE") || getenv("SAFECRACKER_FRIDGE_PROBE") || getenv("SAFECRACKER_KEYCHAIN_PROBE")) {
 +				Common::Event move;
 +				move.type = Common::EVENT_MOUSEMOVE;
 +				move.mouse = Common::Point(320, 175);
@@ -785,7 +940,7 @@ index f54b01f..3887935 100644
  	if (debugChannelSet(-1, kDebugFewFramesOnly) || debugChannelSet(-1, kDebugScreenshot)) {
  		warning("Score::startLoop(): ran frame %0d", _vm->_framesRan);
  		_vm->_framesRan++;
-@@ -1514,6 +2054,17 @@ void Score::renderCursor(Common::Point pos, bool forceUpdate) {
+@@ -1514,6 +2196,17 @@ void Score::renderCursor(Common::Point pos, bool forceUpdate) {
  }
  
  void Score::updateWidgets(bool hasVideoPlayback) {

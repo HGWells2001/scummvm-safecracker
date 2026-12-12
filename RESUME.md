@@ -18,6 +18,10 @@ La build di prova `work\sccompile\scummvm-keysafe-use-probe.exe` usa il salvatag
 
 Le due prove sono verificate su `origin/main` al commit `6f1c1b22ec4e2ca46ae2af781b7545cf082a1ce8`. Il nuovo salvataggio locale `work\sccompile\liberty-from-keybox-9jvoeihx\safecracker-liberty-checkpoint.txt` conserva R05 al nodo 9, il 12%, il disco e due chiavi di R07. Da qui si può riprendere la stessa partita verso R21.
 
+La build `work\sccompile\scummvm-keychain-rewards.exe` apre `FRIDGE`, `BLOCKKEY` e `KEYSAFE` nella stessa partita. Il salvataggio successivo è `work\sccompile\keychain-from-keybox-u13i9br7\safecracker-keysafe-checkpoint.txt`. Contiene R07 al nodo 13, il 22%, il disco, la pianta della cucina e il frammento `cs1001`. Il 22% include l’incremento duplicato di `BLOCKKEY`. Riprendere da qui per portare il disco a `DIASAFE` in R06.
+
+La regressione `--check-keychain --check-persistence` ha aperto le tre casseforti e ha ricaricato R07 con orientamento e inventario invariati. Il salvataggio di R05 permette una prova più corta di `DIASAFE`. In questa prova la sequenza del disco arriva allo ScoreScript 14, che rimane in attesa di `movieRate = 0` sul canale 2.
+
 ## Prove precedenti
 
 La patch 0006 e la prova sul pannello originale sono su `origin/main` al commit `0293e9cf3a67d3240bc658d961d8556984122129`. Le patch 0007 e 0008 aggiungono la ripetizione DirectSound e correggono l'annullamento dei selettori FileIO sul target Windows. La prova opzionale `-CD` del test FileIO verifica l'API Xtra con un salvataggio sintetico.
