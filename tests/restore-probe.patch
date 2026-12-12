@@ -1,5 +1,5 @@
 diff --git a/engines/director/lingo/xtras/q/qtvrxtra.cpp b/engines/director/lingo/xtras/q/qtvrxtra.cpp
-index 6e36464..9d7d870 100644
+index 6e36464..c51ba2f 100644
 --- a/engines/director/lingo/xtras/q/qtvrxtra.cpp
 +++ b/engines/director/lingo/xtras/q/qtvrxtra.cpp
 @@ -19,6 +19,8 @@
@@ -20,7 +20,7 @@ index 6e36464..9d7d870 100644
  const char *const QtvrxtraXtra::xlibName = "QTVRXtra";
  const XlibFileDesc QtvrxtraXtra::fileNames[] = {
  	{ "qtvrxtra",	nullptr },
-@@ -571,6 +575,215 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
+@@ -571,6 +575,227 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
  		return;
  	}
  
@@ -42,6 +42,9 @@ index 6e36464..9d7d870 100644
 +	static const RouteStep diasafe[] = {{9, 42}, {1, 153}, {11, 155}, {10, 136}, {6, 200}, {4, 160}, {0, 0}};
 +	static const RouteStep diasafeFromKeysafe[] = {{13, 152}, {9, 34}, {8, 1}, {7, 200}, {6, 200}, {4, 160}, {0, 0}};
 +	static const RouteStep braille[] = {{4, 232}, {3, 4}, {2, 76}, {1, 153}, {9, 155}, {13, 225}, {4, 163}, {0, 0}};
++	static const RouteStep voice[] = {{4, 129}, {6, 228}, {9, 67}, {10, 153}, {14, 155},
++		{11, 200}, {7, 108}, {6, 73}, {4, 143}, {3, 253}, {2, 200}, {1, 156}, {12, 158},
++		{12, 132}, {4, 5}, {7, 160}, {7, 212}, {8, 159}, {0, 0}};
 +	static const RouteStep sweeper[] = {{9, 122}, {8, 31}, {7, 243}, {5, 241}, {6, 177}, {0, 0}};
 +	static const RouteStep strongbox[] = {{9, 122}, {8, 31}, {7, 243}, {5, 163}, {18, 165}, {31, 249},
 +		{6, 238}, {7, 43}, {9, 248}, {10, 156}, {32, 158}, {14, 103}, {4, 165}, {9, 201}, {10, 172}, {0, 0}};
@@ -58,7 +61,10 @@ index 6e36464..9d7d870 100644
 +		{6, 238}, {7, 43}, {9, 248}, {10, 156}, {32, 158}, {14, 103}, {4, 32}, {3, 153}, {12, 155}, {11, 79}, {6, 166}, {0, 0}};
 +	const RouteStep *route = nullptr;
 +	const char *marker = "KEYS_PROBE";
-+	if (getenv("SAFECRACKER_BRAILLE_PROBE")) {
++	if (getenv("SAFECRACKER_VOICE_PROBE")) {
++		route = voice;
++		marker = "VOICE_PROBE";
++	} else if (getenv("SAFECRACKER_BRAILLE_PROBE")) {
 +		route = braille;
 +		marker = "BRAILLE_PROBE";
 +	} else if (getenv("SAFECRACKER_DIASAFE_PROBE")) {
@@ -93,7 +99,10 @@ index 6e36464..9d7d870 100644
 +		observedNode = me->_video->getCurrentNodeID();
 +		warning("%s observes node=%d step=%d", marker, observedNode, routeStep);
 +	}
-+	if (route && route[routeStep].node &&
++	const bool readyForVoiceRoute = route != voice ||
++			(g_lingo->_globalvars["gSceneName"].asString().equalsIgnoreCase(routeStep <= 4 ? "R07" : routeStep <= 12 ? "R09" : "R11") &&
++			 (routeStep != 16 || g_lingo->_globalvars["gInventoryList"].asString().contains("#objName: 28,")));
++	if (route && route[routeStep].node && readyForVoiceRoute &&
 +			(route != keychain || routeStep != 12 || g_lingo->_globalvars["gInventoryList"].asString().contains("#objName: 39,")) &&
 +			(route != keychain || routeStep != 17 || g_lingo->_globalvars["gInventoryList"].asString().contains("#objName: 16,")) &&
 +			(route != clock || routeStep < 17 || g_lingo->_globalvars["gInventoryList"].asString().contains("#objName: 15,")) &&
@@ -108,12 +117,15 @@ index 6e36464..9d7d870 100644
 +			for (int x = 16; x < me->_rect.width() - 16; x += 4) {
 +				me->_video->handleMouseMove(x, y);
 +				const int id = me->_video->getRolloverHotspotID();
-+				const bool secondRoute = route == keysafe || route == liberty || route == fridge || route == keychain || route == diasafe || route == diasafeFromKeysafe || route == braille;
++				const bool secondRoute = route == voice || route == keysafe || route == liberty || route == fridge || route == keychain || route == diasafe || route == diasafeFromKeysafe || route == braille;
 +				const bool alternate = secondRoute && ((step.hotspot == 81 && id == 71) ||
 +						(step.hotspot == 74 && id == 201) || (step.hotspot == 24 && (id == 90 || id == 200)) ||
 +						(step.hotspot == 1 && routeStep == 11 && id == 200) ||
 +						(step.hotspot == 245 && id == 79) ||
 +						(route == braille && step.hotspot == 232 && id == 207) ||
++						(route == voice && ((routeStep == 1 && (id == 86 || id == 108)) ||
++						 (routeStep == 10 && id == 107) || (routeStep == 13 && id == 119) ||
++						 (routeStep == 14 && (id == 2 || id == 249)) || (routeStep == 16 && id == 217))) ||
 +						((route == keychain || route == diasafe) && step.hotspot == 42 && (id == 201 || id == 202)) ||
 +						(route == diasafe && step.hotspot == 136 && (id == 41 || id == 200)) ||
 +						((route == diasafe || route == diasafeFromKeysafe) && routeStep == 4 && (id == 201 || id == 212)) ||
@@ -122,8 +134,8 @@ index 6e36464..9d7d870 100644
 +						(route == keychain && step.hotspot == 48 && id == 42) ||
 +						(route == keychain && step.hotspot == 27 && id == 35) ||
 +						(route == keychain && step.hotspot == 228 && (id == 86 || id == 108)));
-+				if (id == step.hotspot || alternate || ((route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille) && routeStep == 0 && (id == 146 || id == 200 || id == 44)) ||
-+						((route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille) && routeStep == 1 && id == 108) || ((route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille) && routeStep == 2 && id == 248) ||
++				if (id == step.hotspot || alternate || ((route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 0 && (id == 146 || id == 200 || id == 44)) ||
++						((route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 1 && id == 108) || ((route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 2 && id == 248) ||
 +						(route == sweeper && routeStep == 3 && (id == 49 || id == 201))) {
 +					point = Common::Point(x + me->_rect.left, y + me->_rect.top);
 +					chosen = id;
@@ -134,7 +146,7 @@ index 6e36464..9d7d870 100644
 +		}
 +		if (!found && rotations < 120) {
 +			int drag = 160;
-+			const int preferred = (route == keybox && routeStep == 16) || route == keysafe || route == liberty || route == fridge || route == keychain || route == diasafe || route == diasafeFromKeysafe || route == braille ? -1 : 1;
++			const int preferred = route == voice || (route == keybox && routeStep == 16) || route == keysafe || route == liberty || route == fridge || route == keychain || route == diasafe || route == diasafeFromKeysafe || route == braille ? -1 : 1;
 +			for (int direction : {preferred, -preferred}) {
 +				for (int distance : {160, 120, 80, 48, 24}) {
 +					drag = direction * distance;
@@ -237,7 +249,7 @@ index 6e36464..9d7d870 100644
  	me->_exitMouseOver = false;
  
 diff --git a/engines/director/score.cpp b/engines/director/score.cpp
-index f54b01f..dc1a0b5 100644
+index f54b01f..c23f20c 100644
 --- a/engines/director/score.cpp
 +++ b/engines/director/score.cpp
 @@ -38,6 +38,7 @@
@@ -277,7 +289,7 @@ index f54b01f..dc1a0b5 100644
  void Score::step() {
  	if (_playState == kPlayPaused)
  		return;
-@@ -355,6 +367,754 @@ void Score::step() {
+@@ -355,6 +367,822 @@ void Score::step() {
  
  	update();
  
@@ -312,7 +324,7 @@ index f54b01f..dc1a0b5 100644
 +	};
 +	if (savePhase && g_system->getMillis() - saveLastInput >= 800) {
 +		const auto movie = _movie->getArchive()->getPathName().baseName();
-+		if (savePhase == 1 && (movie.equalsIgnoreCase("CLOCK.DXR") || movie.equalsIgnoreCase("KEYBOX.DXR") || movie.equalsIgnoreCase("LIBERTY.DXR") || movie.equalsIgnoreCase("KEYSAFE.DXR") || movie.equalsIgnoreCase("DIASAFE.DXR") || movie.equalsIgnoreCase("BRAILLE.DXR"))) {
++		if (savePhase == 1 && (movie.equalsIgnoreCase("CLOCK.DXR") || movie.equalsIgnoreCase("KEYBOX.DXR") || movie.equalsIgnoreCase("LIBERTY.DXR") || movie.equalsIgnoreCase("KEYSAFE.DXR") || movie.equalsIgnoreCase("DIASAFE.DXR") || movie.equalsIgnoreCase("BRAILLE.DXR") || movie.equalsIgnoreCase("VOICE.DXR"))) {
 +			sendCheckpointClick(Common::Point(605, 293));
 +		} else if (movie.equalsIgnoreCase("MAIN_ENG.DXR")) {
 +			if (savePhase == 2 && _curFrameNumber == 20) {
@@ -959,6 +971,74 @@ index f54b01f..dc1a0b5 100644
 +		}
 +	}
 +
++	if (getenv("SAFECRACKER_VOICE_PROBE") && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase("LETRTRAY.DXR")) {
++		static uint phase = 0;
++		static uint32 lastInput = 0;
++		if (g_system->getMillis() - lastInput >= 560) {
++			Common::Point point;
++			if (phase == 0)
++				point = findPuzzleMember(8);
++			else if (phase == 1)
++				point = findPuzzleMember(10, true);
++			else if (phase == 2 && _lingo->_globalvars["gInventoryList"].asString().contains("#objName: 28,")) {
++				point = Common::Point(605, 293);
++				chainBackClicked = true;
++				warning("VOICE_PROBE collected dictaphone from LETRTRAY");
++			}
++			if (point.x) {
++				sendPuzzleClick(point);
++				warning("VOICE_PROBE LETRTRAY action=%u frame=%u", phase, _curFrameNumber);
++				++phase;
++				lastInput = g_system->getMillis();
++			}
++		}
++	}
++	if (getenv("SAFECRACKER_VOICE_PROBE") && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase("VOICE.DXR")) {
++		static uint phase = 0;
++		static uint32 lastInput = 0;
++		static Common::String item;
++		if (g_system->getMillis() - lastInput >= 620) {
++			const auto inventory = _lingo->_globalvars["gInventoryList"].asString();
++			const bool opened = _lingo->_globalvars["gCrackedList"].asString().contains("VOICE");
++			Common::Point point;
++			if (phase == 0) {
++				point = findPuzzleMember(18);
++			} else if (phase == 1) {
++				point = findInventoryEntry(28, item);
++			} else if (phase == 2 && _lingo->_globalvars["gObjSelected"].asString() == item && !item.empty()) {
++				point = Common::Point(321, 399);
++			} else if (phase == 3 && !_soundManager->isChannelActive(1)) {
++				point = findPuzzleMember(28);
++			} else if (phase == 4 && !_soundManager->isChannelActive(1)) {
++				Common::String openLabel = "voiceSafeOpen";
++				if (_curFrameNumber == getLabel(openLabel) + 2)
++					point = findPuzzleMember(206);
++			} else if (opened && phase == 5) {
++				point = findPuzzleMember(59, true);
++			} else if (opened && phase == 6) {
++				point = findPuzzleMember(57, true);
++			} else if (opened && phase == 7) {
++				for (int member = 64; member <= 70 && !point.x; ++member)
++					point = findPuzzleMember(member);
++			} else if (opened && phase == 8) {
++				point = findPuzzleMember(60, true);
++			} else if (opened && phase == 9) {
++				point = findPuzzleMember(63);
++			} else if (opened && phase == 10 && !savePhase && inventory.contains("#objName: 30,") &&
++					inventory.contains("#objName: 29,") && inventory.contains("#fileName: \"fs100000000010\"")) {
++				warning("VOICE_PROBE collected key, radio note and final piece progress=%s", _lingo->_globalvars["gPercentDone"].asString().c_str());
++				finishProgression();
++			}
++			if (point.x) {
++				sendPuzzleClick(point);
++				warning("VOICE_PROBE VOICE action=%u frame=%u label=%s point=%d,%d", phase, _curFrameNumber,
++					getFrameLabel(getCurrentLabelNumber()).c_str(), point.x, point.y);
++				++phase;
++				lastInput = g_system->getMillis();
++			}
++		}
++	}
++
 +	static bool restoreClicked = false;
 +	static bool restoreObserved = false;
 +	static float initialPan = 0.0f;
@@ -1002,7 +1082,7 @@ index f54b01f..dc1a0b5 100644
 +				warning("RESTORE_PROBE %s=%s", name, _lingo->_globalvars[name].asString().c_str());
 +			initialPan = video->getPanAngle();
 +			if (getenv("SAFECRACKER_PANORAMA_PROBE") || getenv("SAFECRACKER_SWEEPER_PROBE") || checkStrongbox || checkFile2 ||
-+					getenv("SAFECRACKER_KEYSAFE_PROBE") || getenv("SAFECRACKER_LIBERTY_PROBE") || getenv("SAFECRACKER_FRIDGE_PROBE") || getenv("SAFECRACKER_KEYCHAIN_PROBE") || getenv("SAFECRACKER_DIASAFE_PROBE") || getenv("SAFECRACKER_BRAILLE_PROBE")) {
++					getenv("SAFECRACKER_KEYSAFE_PROBE") || getenv("SAFECRACKER_LIBERTY_PROBE") || getenv("SAFECRACKER_FRIDGE_PROBE") || getenv("SAFECRACKER_KEYCHAIN_PROBE") || getenv("SAFECRACKER_DIASAFE_PROBE") || getenv("SAFECRACKER_BRAILLE_PROBE") || getenv("SAFECRACKER_VOICE_PROBE")) {
 +				Common::Event move;
 +				move.type = Common::EVENT_MOUSEMOVE;
 +				move.mouse = Common::Point(320, 175);
@@ -1032,7 +1112,7 @@ index f54b01f..dc1a0b5 100644
  	if (debugChannelSet(-1, kDebugFewFramesOnly) || debugChannelSet(-1, kDebugScreenshot)) {
  		warning("Score::startLoop(): ran frame %0d", _vm->_framesRan);
  		_vm->_framesRan++;
-@@ -1514,6 +2274,17 @@ void Score::renderCursor(Common::Point pos, bool forceUpdate) {
+@@ -1514,6 +2342,17 @@ void Score::renderCursor(Common::Point pos, bool forceUpdate) {
  }
  
  void Score::updateWidgets(bool hasVideoPlayback) {
@@ -1050,121 +1130,3 @@ index f54b01f..dc1a0b5 100644
  	for (uint16 i = 0; i < _channels.size(); i++) {
  		Channel *channel = _channels[i];
  		CastMember *cast = channel->_sprite->_cast;
-diff --git a/engines/director/window.cpp b/engines/director/window.cpp
-index f4ef96c..0b077b1 100644
---- a/engines/director/window.cpp
-+++ b/engines/director/window.cpp
-@@ -19,9 +19,13 @@
-  *
-  */
- 
-+#define FORBIDDEN_SYMBOL_EXCEPTION_getenv
-+
- #include "common/debug.h"
-+#include "image/png.h"
- #include "common/file.h"
- #include "common/system.h"
-+#include "common/savefile.h"
- #include "common/macresman.h"
- 
- #include "graphics/macgui/macwindowmanager.h"
-@@ -43,6 +47,9 @@
- 
- namespace Director {
- 
-+extern bool probeClickedDarwin;
-+bool probeCrackedSignRendered = false;
-+
- bool commandsWindowCallback(Graphics::WindowClick click, Common::Event &event, void *window) {
- 	Window *w = (Window*)window;
- 	return w->processWMEvent(click, event);
-@@ -334,6 +341,49 @@ bool Window::render(bool forceRedraw, Graphics::ManagedSurface *blitTo) {
- 
- 	debugC(7, kDebugImages, "Window::render(): Draw cycle finished in %d ms, %d dirty rects",  g_system->getMillis() - renderStartTime, dirtyRects.size());
- 
-+	if (probeClickedDarwin && !probeCrackedSignRendered && getenv("SAFECRACKER_PANORAMA_PROBE") && score->_channels.size() > 32) {
-+		Channel *sign = score->_channels[32];
-+		const CastMemberInfo *info = sign->_sprite->_cast ? sign->_sprite->_cast->getInfo() : nullptr;
-+		if (sign->_visible && info && info->name.equalsIgnoreCase("crackedSign")) {
-+			probeCrackedSignRendered = true;
-+			warning("PANORAMA_PROBE rendered crackedSign on channel 32");
-+			const Graphics::ManagedSurface *glyphs = sign->getPlotData().srf;
-+			if (glyphs && glyphs->format.aBits()) {
-+				const Common::Rect bounds = sign->getBbox();
-+				const Common::Rect visible = bounds.findIntersectingRect(blitTo->getBounds());
-+				bool foreground = false;
-+				bool background = false;
-+				for (int y = visible.top; y < visible.bottom; ++y) {
-+					for (int x = visible.left; x < visible.right; ++x) {
-+						const int sx = x - bounds.left;
-+						const int sy = y - bounds.top;
-+						if (sx >= glyphs->w || sy >= glyphs->h)
-+							continue;
-+						byte a, r, g, b;
-+						glyphs->format.colorToARGB(glyphs->getPixel(sx, sy), a, r, g, b);
-+						blitTo->format.colorToRGB(blitTo->getPixel(x, y), r, g, b);
-+						foreground |= a == 255 && r < 32 && g < 32 && b < 32;
-+						background |= a == 0 && r > 100 && r > g + b;
-+					}
-+				}
-+				if (foreground && background)
-+					warning("PANORAMA_PROBE found visible glyphs on colored background");
-+			}
-+#ifdef USE_PNG
-+			Common::OutSaveFile *snapshot = g_system->getSavefileManager()->openForSaving("darwin-cracked.png", false);
-+			if (snapshot) {
-+				Graphics::Surface raw = blitTo->rawSurface();
-+				Graphics::Surface *rgba = raw.convertTo(Graphics::PixelFormat::createFormatRGBA32(), _vm->getPalette());
-+				Image::writePNG(*snapshot, *rgba);
-+				snapshot->finalize();
-+				delete snapshot;
-+				rgba->free();
-+				delete rgba;
-+			}
-+#endif
-+		}
-+	}
-+
- 	dirtyRects.clear();
- 	_window->setContentDirty(true);
- 
-diff --git a/gui/filebrowser-dialog.cpp b/gui/filebrowser-dialog.cpp
-index 88f690c..b6c44cf 100644
---- a/gui/filebrowser-dialog.cpp
-+++ b/gui/filebrowser-dialog.cpp
-@@ -19,7 +19,10 @@
-  *
-  */
- 
-+#define FORBIDDEN_SYMBOL_EXCEPTION_getenv
-+
- #include "gui/filebrowser-dialog.h"
-+#include "common/events.h"
- 
- #include "common/system.h"
- #include "common/algorithm.h"
-@@ -74,6 +77,24 @@ void FileBrowserDialog::open() {
- 	Dialog::open();
- 
- 	updateListing();
-+	if (const char *name = getenv("SAFECRACKER_SAVE_CHECKPOINT")) {
-+		if (_mode == kFBModeSave) {
-+			_fileName->setEditString(Common::U32String(name));
-+			warning("CHECKPOINT_PROBE save chooser accepted");
-+			handleCommand(nullptr, kChooseCmd, 0);
-+			return;
-+		}
-+	}
-+	if (getenv("SAFECRACKER_RESTORE_PROBE") && _mode == kFBModeLoad && _fileList->getList().size() == 1) {
-+		setFocusWidget(_fileList);
-+		Common::Event selection;
-+		selection.type = Common::EVENT_KEYDOWN;
-+		selection.kbd = Common::KeyState(Common::KEYCODE_DOWN);
-+		g_system->getEventManager()->pushEvent(selection);
-+		selection.kbd = Common::KeyState(Common::KEYCODE_RETURN, Common::ASCII_RETURN);
-+		g_system->getEventManager()->pushEvent(selection);
-+		warning("RESTORE_PROBE file chooser keyboard input");
-+	}
- }
- 
- void FileBrowserDialog::handleCommand(CommandSender *sender, uint32 cmd, uint32 data) {

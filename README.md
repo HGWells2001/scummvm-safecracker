@@ -115,6 +115,8 @@ Con `--check-diasafe`, usa il salvataggio di R05 dopo `LIBERTY` o quello di R07 
 
 Con `--check-braille`, usa il salvataggio in R06, nodo 4, dopo `DIASAFE`. La prova gira il quadrante nei due sensi, apre la cassaforte e raccoglie la chiave per R13 e il frammento per la cassaforte finale.
 
+Con `--check-voice --check-persistence`, usa il salvataggio di `BRAILLE` in R07 al nodo 4. La prova prende il dittafono in `LETRTRAY`, riproduce la registrazione in `VOICE`, raccoglie le tre ricompense e ricarica il salvataggio di R11.
+
 ## Riferimenti
 
 - [Tabella di rilevamento Director](https://github.com/scummvm/scummvm/blob/master/engines/director/detection_tables.h)

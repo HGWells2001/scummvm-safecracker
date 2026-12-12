@@ -28,6 +28,8 @@ Il salvataggio di continuazione è `work\sccompile\diasafe-from-keybox-kb_fpkfn\
 
 Il salvataggio successivo è `work\sccompile\braille-from-keybox-96jc2i0k\safecracker-braille-checkpoint.txt`, in R07 al nodo 4 con il 27%, dodici voci e la chiave 17. La prova `--check-braille` riparte da R06 e usa il quadrante nei due sensi. La build ordinaria `work\sccompile\scummvm-braille-verified-release.exe` incorpora la patch 0023. Riprendere da una copia del salvataggio di R07, prendere il dittafono nello studio e provare `VOICE` per la terza chiave di R13.
 
+La patch 0023 e le regressioni di `BRAILLE` e `CLOCK` sono verificate su `origin/main` al commit `4f146d1d83c23c5f56633ed3a66c27171e1e6c41`. La finestra della build ordinaria è in pausa in R07 al 27%. Dopo `VOICE`, la partita di prova prosegue dal file `work\sccompile\voice-from-keybox-0j5875_s\safecracker-voice-checkpoint.txt` in R11 al nodo 8, al 31%, con quindici voci e tutte e tre le chiavi per `KEYSAFE2`. Riprendere da una copia e passare per R12 fino alla cassaforte di R13.
+
 ## Prove precedenti
 
 La patch 0006 e la prova sul pannello originale sono su `origin/main` al commit `0293e9cf3a67d3240bc658d961d8556984122129`. Le patch 0007 e 0008 aggiungono la ripetizione DirectSound e correggono l'annullamento dei selettori FileIO sul target Windows. La prova opzionale `-CD` del test FileIO verifica l'API Xtra con un salvataggio sintetico.
