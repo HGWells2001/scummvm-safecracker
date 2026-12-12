@@ -22,6 +22,8 @@ La build `work\sccompile\scummvm-keychain-rewards.exe` apre `FRIDGE`, `BLOCKKEY`
 
 La regressione `--check-keychain --check-persistence` ha aperto le tre casseforti e ha ricaricato R07 con orientamento e inventario invariati. Il salvataggio di R05 permette una prova più corta di `DIASAFE`. In questa prova la sequenza del disco arriva allo ScoreScript 14, che rimane in attesa di `movieRate = 0` sul canale 2.
 
+La regressione della catena di R07 è verificata su `origin/main` al commit `0c353e503e87174164992c64e7b1de2b11e1d0d0`. La diagnosi locale con `work\sccompile\scummvm-diasafe-raw.exe` e `run-diasafe-raw.py DIASAFE` conferma che il decoder di `DIAOPEN.MOV` resta prima del primo fotogramma. Riprendere confrontando il tipo dello sprite 2, le dimensioni e il percorso di creazione del widget.
+
 ## Prove precedenti
 
 La patch 0006 e la prova sul pannello originale sono su `origin/main` al commit `0293e9cf3a67d3240bc658d961d8556984122129`. Le patch 0007 e 0008 aggiungono la ripetizione DirectSound e correggono l'annullamento dei selettori FileIO sul target Windows. La prova opzionale `-CD` del test FileIO verifica l'API Xtra con un salvataggio sintetico.
