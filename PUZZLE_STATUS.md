@@ -40,6 +40,8 @@
 | Quattro quadranti `FOURDIAL` | `R02`, nodo 6, hotspot 157 | Orientare i quadranti e azionare la maniglia | Manovella | Raccolta e salvataggio verificati al 43% dopo `PASCAL` | Usare la manovella in `CLOCKMTR` |
 | Interruttori `BGSWITCH` | `R27`, nodo 2, hotspot 176 | Azionare sedici interruttori, premere il comando e aprire i due oggetti nel vano | Pergamena T-1001 e frammento del codice finale | Entrambe le ricompense e il salvataggio verificati al 43% dopo `JUKESAFE` | Salvataggio cumulativo |
 | Anelli `BOTTI` | `R31`, nodo 7, hotspot 157 | Allineare le tre immagini concentriche, leva, maniglia e rotolo | Pergamena T-1001 | Raccolta e salvataggio dopo `HEAD` verificati al 59% | Salvataggio cumulativo |
+| Macinacaffè `GRINDER` | `R21`, nodo 4, hotspot 155 | Girare la manovella del macinacaffè e attraversare il passaggio | Accesso a R55 dal piano terra | Animazione, ritorno in R55 e salvataggio al nodo 46 al 73% | Proseguire con macchina e poker |
+| Passaggio segreto e cassaforte `SECRDOOR`, `FINAL` | `R37`, nodo 13, hotspot 162 e `R52`, nodo 17, hotspot 166 | Azionare il cartello, attraversare il passaggio e premere il pulsante verde | Accesso ai dodici controlli numerici | Transizione fino a R52 e attivazione del pannello verificate | Inserire il codice dopo aver riunito tutti i frammenti |
 
 ## Posizione dei filmati nel grafo
 

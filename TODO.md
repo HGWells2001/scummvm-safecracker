@@ -1,6 +1,6 @@
 # Lavoro aperto
 
-1. Proseguire dalla partita in R55 al 61% dopo il barile. Completare gli enigmi rimasti in cantina e la verifica della sezione finale. Completare anche la verifica di `SWEEPER` con vittoria, uscita e gli altri effetti sonori. Riprovare la telefonata della cabina e il ritorno al cancello o al portone dopo la soluzione.
+1. Proseguire dalla partita in R55 al 73%. Riunire i due frammenti finali di `HEAD` e `JOKER` e la pergamena di `BOTTI`. Verificare la manovella nella macchina della cantina, l’apertura della cassaforte finale e la sequenza successiva. Completare anche la verifica di `SWEEPER` con vittoria, uscita e gli altri effetti sonori. Riprovare la telefonata della cabina e il ritorno al cancello o al portone dopo la soluzione.
 2. Ripetere la verifica di salvataggio degli enigmi e degli oggetti con casseforti e stati intermedi diversi da `BLUESAFE` e `DARWIN`. Con la patch 0018 riprovare il ridisegno delle etichette sui cambi di scena e durante Pausa.
 3. Collegare filmati, cast e handler al grafo delle stanze e compilare la matrice di tutti gli enigmi.
 4. Verificare audio, filmati, puntatori, menu, pausa e transizioni durante una partita normale.
