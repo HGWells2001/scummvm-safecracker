@@ -26,6 +26,7 @@ R13_KEYS = {f"Key (room 13; no {index})" for index in (1, 2, 3)}
 VOICE_INVENTORY = BRAILLE_INVENTORY | R13_KEYS | {"Dictaphone", "Note from voice safe"}
 KEYSAFE2_INVENTORY = VOICE_INVENTORY - R13_KEYS
 HARNESK_INVENTORY = KEYSAFE2_INVENTORY | {"Key (room 24)"}
+CLOCK_INVENTORY = KEYSAFE2_INVENTORY | {"Egyptian cypher (2)"}
 KEY_PUZZLES = {
     "STRONGBX": ("Key (room 27)", 10, 172, "STRONGBOX", 41),
     "FILE2": ("Key (room 06)", 6, 166, "FILE2", 15),
@@ -40,6 +41,8 @@ VOICE_REWARDS = {
 KEYSAFE2_REWARDS = {**VOICE_REWARDS, "KEYSAFE2": 0}
 HARNESK_REWARDS = {**KEYSAFE2_REWARDS, "HARNESK": 0}
 HANDDRY_REWARDS = {**HARNESK_REWARDS, "HANDDRY": 0}
+CLOCK_REWARDS = {**HANDDRY_REWARDS, "CLOCK": 0}
+RADIO_REWARDS = {**CLOCK_REWARDS, "RADIO": 0}
 CHECKPOINT_REWARDS = {
     "R05": {"STRONGBX": 0, "KEYBOX": 0, "LIBERTY": 0},
     "R06": {"STRONGBX": 0, "KEYBOX": 0, "LIBERTY": 0, "FRIDGE": 0, "BLOCKKEY": 0, "KEYSAFE": 0, "DIASAFE": 0},
@@ -54,6 +57,10 @@ CHECKPOINT_REWARDS = {
     "R24": HANDDRY_REWARDS,
     "R24 with FOURDL2": {**HANDDRY_REWARDS, "FOURDL2": 0},
     "R34": {"FILE2": 0, "CLOCK": 0},
+    "R34 with HANDDRY": CLOCK_REWARDS,
+    "R34 with HANDDRY and FOURDL2": {**CLOCK_REWARDS, "FOURDL2": 0},
+    "R36": RADIO_REWARDS,
+    "R36 with FOURDL2": {**RADIO_REWARDS, "FOURDL2": 0},
 }
 CHECKPOINT_EXPECTATIONS = {
     "R05": ({"1,2"}, {13, 14, 20, 22, 23, 24}, {4, 41}),
@@ -69,6 +76,10 @@ CHECKPOINT_EXPECTATIONS = {
     "R24": ({"3,5", "3,7"}, {11, 12, 28, 29}, {4, 13, 14, 16, 17, 20, 23, 30, 34, 39, 41}),
     "R24 with FOURDL2": ({"3,7", "3,9"}, {11, 12, 28, 29}, {4, 13, 14, 16, 17, 20, 23, 30, 34, 39, 41}),
     "R34": ({"1,0"}, {12, 15, 45}, {3}),
+    "R34 with HANDDRY": ({"3,7", "3,9"}, {11, 12, 28, 29, 45}, {4, 17, 23, 30, 34, 41}),
+    "R34 with HANDDRY and FOURDL2": ({"3,9", "4,1"}, {11, 12, 28, 29, 45}, {4, 17, 23, 30, 34, 41}),
+    "R36": ({"4,1", "4,3"}, {11, 12, 28, 29, 45}, {4, 17, 23, 30, 34, 41}),
+    "R36 with FOURDL2": ({"4,3", "4,5"}, {11, 12, 28, 29, 45}, {4, 17, 23, 30, 34, 41}),
 }
 
 
@@ -78,9 +89,13 @@ def inventory_names(log, marker):
 
 
 def run_probe(command, env, root, log_file, timeout):
-    for _ in range(3):
+    driver = env["SDL_VIDEODRIVER"]
+    for video_driver in (driver, driver, "dummy"):
         try:
-            result = subprocess.run(command, env=env, cwd=root, capture_output=True, timeout=timeout)
+            result = subprocess.run(
+                command, env=dict(env, SDL_VIDEODRIVER=video_driver), cwd=root,
+                capture_output=True, timeout=timeout,
+            )
         except subprocess.TimeoutExpired as failure:
             raise SystemExit("Restore probe timed out.") from failure
         log = log_file.read_text(errors="replace") if log_file.exists() else ""
@@ -163,7 +178,7 @@ def main():
     followup.add_argument("--check-panorama", action="store_true", help="also drag the view and click Darwin")
     followup.add_argument("--check-sweeper", action="store_true", help="also walk to the computer and start Sweeper")
     followup.add_argument("--check-key", choices=KEY_PUZZLES, help="also reach the puzzle and use its original key")
-    followup.add_argument("--check-clock", action="store_true", help="also collect the FILE2 clue and reach the clock via the elevator")
+    followup.add_argument("--check-clock", action="store_true", help="reach CLOCK via the elevator from the post-Darwin or R24 HANDDRY checkpoint")
     followup.add_argument("--check-keybox", action="store_true", help="also collect the key to room 09 and open KEYBOX")
     followup.add_argument("--check-keysafe", action="store_true", help="load the R09 KEYBOX checkpoint and use its key in KEYSAFE")
     followup.add_argument("--check-liberty", action="store_true", help="load the R09 KEYBOX checkpoint and collect the rewards in LIBERTY")
@@ -177,6 +192,7 @@ def main():
     followup.add_argument("--check-harnesk", action="store_true", help="load R12 after FOURDL2 or R13 after KEYSAFE2 and open HARNESK")
     followup.add_argument("--check-handdry", action="store_true", help="load R18 after HARNESK and use the key before HANDDRY stops")
     followup.add_argument("--check-locker", action="store_true", help="load R13 after KEYSAFE2 and show the elevator code in the R14 cabinet")
+    followup.add_argument("--check-radio", action="store_true", help="load R34 after CLOCK and tune the radio using the note from VOICE")
     parser.add_argument("--check-persistence", action="store_true", help="save and reload the rewards after the selected progression check")
     args = parser.parse_args()
     exe = args.scummvm.resolve(strict=True)
@@ -188,14 +204,20 @@ def main():
     from_keysafe2 = args.check_fourdl2 and saved_room == [b"R13"]
     from_voice = args.check_keysafe2 or (args.check_fourdl2 and not from_keysafe2)
     from_fourdl2 = args.check_harnesk and saved_room == [b"R12"]
-    with_fourdl2 = from_fourdl2 or (args.check_handdry and b'"FOURDL2": 0' in saved_bytes)
+    from_handdry = args.check_clock and saved_room == [b"R24"]
+    with_fourdl2 = from_fourdl2 or (b'"FOURDL2": 0' in saved_bytes and
+                                    (args.check_handdry or from_handdry or args.check_radio))
     if args.check_persistence and not (args.check_clock or args.check_keybox or args.check_liberty
                                        or args.check_keychain or from_keysafe or args.check_voice
-                                       or args.check_keysafe2 or args.check_fourdl2 or args.check_harnesk or args.check_handdry):
+                                       or args.check_keysafe2 or args.check_fourdl2 or args.check_harnesk or args.check_handdry or args.check_radio):
         parser.error("--check-persistence requires a progression check that collects rewards")
     from_keybox = args.check_keysafe or args.check_liberty or args.check_fridge
     from_liberty = args.check_keychain or (args.check_diasafe and not from_keysafe)
-    if args.check_handdry:
+    if args.check_radio:
+        expected_inventory = CLOCK_INVENTORY
+    elif from_handdry:
+        expected_inventory = KEYSAFE2_INVENTORY
+    elif args.check_handdry:
         expected_inventory = HARNESK_INVENTORY
     elif from_keysafe2 or args.check_harnesk or args.check_locker:
         expected_inventory = KEYSAFE2_INVENTORY
@@ -211,7 +233,7 @@ def main():
         expected_inventory = LIBERTY_INVENTORY
     else:
         expected_inventory = KEYBOX_INVENTORY if from_keybox else EXPECTED_INVENTORY
-    key_movie = "FILE2" if args.check_clock else args.check_key
+    key_movie = "FILE2" if args.check_clock and not from_handdry else args.check_key
     if args.check_keybox:
         key_movie = "STRONGBX"
     key_puzzle = KEY_PUZZLES.get(key_movie)
@@ -261,6 +283,8 @@ def main():
         env.pop("SAFECRACKER_HARNESK_FROM_FOURDL2", None)
         env.pop("SAFECRACKER_HANDDRY_PROBE", None)
         env.pop("SAFECRACKER_LOCKER_PROBE", None)
+        env.pop("SAFECRACKER_CLOCK_FROM_HANDDRY", None)
+        env.pop("SAFECRACKER_RADIO_PROBE", None)
         if args.check_panorama:
             env["SAFECRACKER_PANORAMA_PROBE"] = "1"
         if args.check_sweeper:
@@ -269,6 +293,8 @@ def main():
             env[f"SAFECRACKER_{key_puzzle[3]}_PROBE"] = "1"
         if args.check_clock:
             env["SAFECRACKER_CLOCK_PROBE"] = "1"
+            if from_handdry:
+                env.update(SAFECRACKER_RESTORE_ROOM="R24", SAFECRACKER_CLOCK_FROM_HANDDRY="1")
         if args.check_keybox:
             env["SAFECRACKER_KEYBOX_PROBE"] = "1"
         if args.check_persistence:
@@ -302,11 +328,25 @@ def main():
             env.update(SAFECRACKER_RESTORE_ROOM="R13", SAFECRACKER_LOCKER_PROBE="1")
         if args.check_handdry:
             env.update(SAFECRACKER_RESTORE_ROOM="R18", SAFECRACKER_HANDDRY_PROBE="1")
+        if args.check_radio:
+            env.update(SAFECRACKER_RESTORE_ROOM="R34", SAFECRACKER_RADIO_PROBE="1")
         timeout = 230 if any((args.check_keychain, args.check_voice, args.check_keysafe2,
                               args.check_harnesk, args.check_handdry)) else 210 if args.check_clock else 180
         exit_code, log = run_probe(command, env, root, log_file, timeout=timeout)
         markers = ("RESTORE_PROBE menu input", "RESTORE_PROBE file chooser keyboard input")
-        if args.check_handdry:
+        if from_handdry:
+            markers += (
+                "RESTORE_PROBE live panorama node=5",
+                'RESTORE_PROBE gGoToRoomList=["R24", "5",',
+                '"HANDDRY": 0',
+            )
+        elif args.check_radio:
+            markers += (
+                "RESTORE_PROBE live panorama node=3",
+                'RESTORE_PROBE gGoToRoomList=["R34", "3",',
+                '"CLOCK": 0',
+            )
+        elif args.check_handdry:
             markers += (
                 "RESTORE_PROBE live panorama node=15",
                 'RESTORE_PROBE gGoToRoomList=["R18", "15",',
@@ -404,7 +444,15 @@ def main():
                 f'KEYS_PROBE opened gCrackedList=["BLUESAFE": 0, "DARWIN": 0, "{key_movie}": 0]',
                 "KEYS_PROBE opened gPercentDone=0,8",
             )
-        if args.check_clock:
+        if args.check_radio:
+            markers += ("Loading movie 'RADIO.DXR'", "RADIO_PROBE collected scroll and final piece progress=")
+        if from_handdry:
+            markers += (
+                "Loading movie 'PANELFL1.DXR'", "CLOCK_HANDDRY_PROBE click node=37 hotspot=172",
+                "CLOCK_HANDDRY_PROBE observes node=40", "Loading movie 'CLOCK.DXR'",
+                "KEYS_PROBE CLOCK collected gInventoryList=",
+            )
+        if args.check_clock and not from_handdry:
             markers += (
                 "Loading movie 'PANELFL1.DXR'",
                 "KEYS_PROBE click node=37 hotspot=172",
@@ -519,11 +567,13 @@ def main():
                 raise SystemExit("The test did not capture the cabinet and code pieces.")
         if args.check_persistence:
             room = next(room for active, room in (
-                (args.check_handdry, "R24"), (args.check_harnesk, "R18"), (args.check_fourdl2, "R12"), (args.check_keysafe2, "R13"), (args.check_voice, "R11"),
+                (args.check_radio, "R36"), (args.check_handdry, "R24"), (args.check_harnesk, "R18"), (args.check_fourdl2, "R12"), (args.check_keysafe2, "R13"), (args.check_voice, "R11"),
                 (from_keysafe, "R06"), (args.check_keychain, "R07"), (args.check_clock, "R34"),
                 (args.check_liberty, "R05"), (args.check_keybox, "R09"),
             ) if active)
             prior_puzzle = "KEYSAFE2" if from_keysafe2 else "FOURDL2" if with_fourdl2 else None
+            if from_handdry:
+                prior_puzzle = "HANDDRY and FOURDL2" if with_fourdl2 else "HANDDRY"
             verify_checkpoint(root, command, env, room, prior_puzzle)
     if args.check_braille:
         print("Restore loaded R06 node 4 with all ten items after DIASAFE.")
@@ -540,7 +590,7 @@ def main():
         print("The game used the disc in DIASAFE, played the opening animation and collected the code piece.")
     if from_keybox:
         print("Restore loaded R09 node 10, all nine items and four completed puzzles.")
-    if not (from_keybox or from_liberty or from_keysafe or args.check_braille or args.check_voice or from_voice or from_keysafe2 or args.check_harnesk or args.check_handdry or args.check_locker):
+    if not (from_keybox or from_liberty or from_keysafe or args.check_braille or args.check_voice or from_voice or from_keysafe2 or args.check_harnesk or args.check_handdry or args.check_locker or from_handdry or args.check_radio):
         print("Restore loaded R01 node 9, the saved orientation, all six items and both completed puzzles.")
     if args.check_keysafe2:
         print("The game inserted and turned the three keys, opened KEYSAFE2 and collected its final-safe piece.")
@@ -552,6 +602,8 @@ def main():
         print("The game used the R24 key before the dryer stopped and collected the T-1001 scroll.")
     if args.check_locker:
         print("The game displayed the overlapping code pieces inside the R14 medicine cabinet.")
+    if args.check_radio:
+        print("The game tuned the radio, opened its compartment and collected the scroll and final-safe piece.")
     if args.check_panorama:
         print("The restored view moved and Darwin rendered the already-cracked sign.")
     if args.check_sweeper:

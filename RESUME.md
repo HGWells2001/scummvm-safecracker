@@ -36,6 +36,8 @@ Dopo `KEYSAFE2`, il salvataggio di continuazione è `work\sccompile\keysafe2-fro
 
 Le regressioni e i salvataggi di R12 e R13 sono pubblicati su `origin/main` al commit `832615ce951c524256f7a11a506df14fc44f8a22`. Dopo `HARNESK` in R18, il file di continuazione è `work\sccompile\harnesk-from-keybox-znfsiwg5\safecracker-harnesk-fourdl2-checkpoint.txt` al 37%. Il salvataggio della stessa partita dopo `HANDDRY` è `work\sccompile\handdry-from-keybox-iv0j8bhs\safecracker-handdry-checkpoint.txt` in R24, nodo 5, al 39% con dodici voci. Proseguire da una copia verso l’ascensore e il piano superiore. La vista del codice dell’ascensore in R14 è stata controllata separatamente a partire da R13.
 
+Le verifiche di R14, R18 e R24 sono pubblicate su `origin/main` al commit `3d19b0938b2b4e0201d9dd654e9494485ef5f08d`. La partita prosegue nel salvataggio `work\sccompile\clock-from-keybox-u7jz3pxb\safecracker-clock-handdry-checkpoint.txt` in R34 al 41%. Il salvataggio dopo la radio è `work\sccompile\radio-from-keybox-1es2t22h\safecracker-radio-checkpoint.txt`, in R36 al nodo 4, al 45% e con tredici voci. Riprendere da una copia e proseguire verso la nave in R44.
+
 ## Prove precedenti
 
 La patch 0006 e la prova sul pannello originale sono su `origin/main` al commit `0293e9cf3a67d3240bc658d961d8556984122129`. Le patch 0007 e 0008 aggiungono la ripetizione DirectSound e correggono l'annullamento dei selettori FileIO sul target Windows. La prova opzionale `-CD` del test FileIO verifica l'API Xtra con un salvataggio sintetico.

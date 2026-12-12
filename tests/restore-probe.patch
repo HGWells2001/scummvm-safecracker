@@ -1,5 +1,5 @@
 diff --git a/engines/director/lingo/xtras/q/qtvrxtra.cpp b/engines/director/lingo/xtras/q/qtvrxtra.cpp
-index 6e36464..991fbc3 100644
+index 6e36464..fabbda6 100644
 --- a/engines/director/lingo/xtras/q/qtvrxtra.cpp
 +++ b/engines/director/lingo/xtras/q/qtvrxtra.cpp
 @@ -19,6 +19,8 @@
@@ -20,7 +20,7 @@ index 6e36464..991fbc3 100644
  const char *const QtvrxtraXtra::xlibName = "QTVRXtra";
  const XlibFileDesc QtvrxtraXtra::fileNames[] = {
  	{ "qtvrxtra",	nullptr },
-@@ -571,6 +575,270 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
+@@ -571,6 +575,283 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
  		return;
  	}
  
@@ -62,6 +62,9 @@ index 6e36464..991fbc3 100644
 +	static const RouteStep sweeper[] = {{9, 122}, {8, 31}, {7, 243}, {5, 241}, {6, 177}, {0, 0}};
 +	static const RouteStep strongbox[] = {{9, 122}, {8, 31}, {7, 243}, {5, 163}, {18, 165}, {31, 249},
 +		{6, 238}, {7, 43}, {9, 248}, {10, 156}, {32, 158}, {14, 103}, {4, 165}, {9, 201}, {10, 172}, {0, 0}};
++	static const RouteStep radio[] = {{3, 200}, {2, 153}, {11, 155}, {10, 215}, {6, 47}, {5, 21}, {4, 156}, {0, 0}};
++	static const RouteStep clockFromHanddry[] = {{5, 152}, {13, 138}, {4, 7}, {6, 169}, {14, 171}, {32, 81}, {9, 117}, {7, 201}, {8, 169},
++		{36, 245}, {37, 172}, {40, 33}, {39, 45}, {22, 200}, {23, 162}, {34, 164}, {12, 39}, {6, 200}, {5, 80}, {4, 230}, {3, 159}, {0, 0}};
 +	static const RouteStep clock[] = {{9, 122}, {8, 31}, {7, 243}, {5, 163}, {18, 165}, {31, 249},
 +		{6, 238}, {7, 43}, {9, 248}, {10, 156}, {32, 158}, {14, 103}, {4, 32}, {3, 153}, {12, 155}, {11, 79}, {6, 166},
 +		{6, 83}, {5, 156}, {11, 158}, {12, 201}, {4, 7}, {6, 169}, {14, 171}, {32, 81}, {9, 117}, {7, 201}, {8, 169},
@@ -75,7 +78,13 @@ index 6e36464..991fbc3 100644
 +		{6, 238}, {7, 43}, {9, 248}, {10, 156}, {32, 158}, {14, 103}, {4, 32}, {3, 153}, {12, 155}, {11, 79}, {6, 166}, {0, 0}};
 +	const RouteStep *route = nullptr;
 +	const char *marker = "KEYS_PROBE";
-+	if (getenv("SAFECRACKER_LOCKER_PROBE")) {
++	if (getenv("SAFECRACKER_RADIO_PROBE")) {
++		route = radio;
++		marker = "RADIO_PROBE";
++	} else if (getenv("SAFECRACKER_CLOCK_FROM_HANDDRY")) {
++		route = clockFromHanddry;
++		marker = "CLOCK_HANDDRY_PROBE";
++	} else if (getenv("SAFECRACKER_LOCKER_PROBE")) {
 +		route = locker;
 +		marker = "LOCKER_PROBE";
 +	} else if (getenv("SAFECRACKER_HANDDRY_PROBE")) {
@@ -144,6 +153,9 @@ index 6e36464..991fbc3 100644
 +	const bool readyForHanddryRoute = route != handdry ||
 +			g_lingo->_globalvars["gSceneName"].asString().equalsIgnoreCase(routeStep <= 10 ? "R18" : routeStep <= 14 ? "R27" : "R24");
 +	if (route && route[routeStep].node && readyForVoiceRoute && readyForKeysafe2Route && readyForFourdl2Route && readyForHarnessRoute && readyForHanddryRoute && readyForLockerRoute &&
++			(route != radio || g_lingo->_globalvars["gSceneName"].asString().equalsIgnoreCase(routeStep <= 2 ? "R34" : "R36")) &&
++			(route != clockFromHanddry || g_lingo->_globalvars["gSceneName"].asString().equalsIgnoreCase(
++				routeStep == 0 ? "R24" : routeStep <= 4 ? "R27" : routeStep <= 15 ? "R18" : "R34")) &&
 +			(route != keychain || routeStep != 12 || g_lingo->_globalvars["gInventoryList"].asString().contains("#objName: 39,")) &&
 +			(route != keychain || routeStep != 17 || g_lingo->_globalvars["gInventoryList"].asString().contains("#objName: 16,")) &&
 +			(route != clock || routeStep < 17 || g_lingo->_globalvars["gInventoryList"].asString().contains("#objName: 15,")) &&
@@ -158,12 +170,13 @@ index 6e36464..991fbc3 100644
 +			for (int x = 16; x < me->_rect.width() - 16; x += 4) {
 +				me->_video->handleMouseMove(x, y);
 +				const int id = me->_video->getRolloverHotspotID();
-+				const bool secondRoute = route == locker || route == harneskFromFourdl2 || route == handdry || route == harnesk || route == keysafe2 || route == voice || route == keysafe || route == liberty || route == fridge || route == keychain || route == diasafe || route == diasafeFromKeysafe || route == braille;
++				const bool secondRoute = route == radio || route == clockFromHanddry || route == locker || route == harneskFromFourdl2 || route == handdry || route == harnesk || route == keysafe2 || route == voice || route == keysafe || route == liberty || route == fridge || route == keychain || route == diasafe || route == diasafeFromKeysafe || route == braille;
 +				const bool alternate = secondRoute && ((step.hotspot == 81 && id == 71) ||
 +						(step.hotspot == 74 && id == 201) || (step.hotspot == 24 && (id == 90 || id == 200)) ||
 +						(step.hotspot == 1 && routeStep == 11 && id == 200) ||
 +						(step.hotspot == 245 && id == 79) ||
 +						(route == handdry && ((step.hotspot == 248 && id == 72) || (step.hotspot == 32 && id == 165))) ||
++						(route == clockFromHanddry && ((step.hotspot == 7 && id == 30) || (step.hotspot == 138 && (id == 39 || id == 92)))) ||
 +						((route == harnesk || route == harneskFromFourdl2) && ((step.hotspot == 1 && id == 239) || (step.hotspot == 86 && id == 200))) ||
 +						(route == braille && step.hotspot == 232 && id == 207) ||
 +						(route == voice && ((routeStep == 1 && (id == 86 || id == 108)) ||
@@ -177,8 +190,8 @@ index 6e36464..991fbc3 100644
 +						(route == keychain && step.hotspot == 48 && id == 42) ||
 +						(route == keychain && step.hotspot == 27 && id == 35) ||
 +						(route == keychain && step.hotspot == 228 && (id == 86 || id == 108)));
-+				if (id == step.hotspot || alternate || ((route != locker && route != harneskFromFourdl2 && route != handdry && route != harnesk && route != fourdl2 && route != fourdl2FromKeysafe2 && route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 0 && (id == 146 || id == 200 || id == 44)) ||
-+						((route != locker && route != harneskFromFourdl2 && route != handdry && route != harnesk && route != fourdl2 && route != fourdl2FromKeysafe2 && route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 1 && id == 108) || ((route != locker && route != harneskFromFourdl2 && route != handdry && route != harnesk && route != fourdl2 && route != fourdl2FromKeysafe2 && route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 2 && id == 248) ||
++				if (id == step.hotspot || alternate || ((route != radio && route != clockFromHanddry && route != locker && route != harneskFromFourdl2 && route != handdry && route != harnesk && route != fourdl2 && route != fourdl2FromKeysafe2 && route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 0 && (id == 146 || id == 200 || id == 44)) ||
++						((route != radio && route != clockFromHanddry && route != locker && route != harneskFromFourdl2 && route != handdry && route != harnesk && route != fourdl2 && route != fourdl2FromKeysafe2 && route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 1 && id == 108) || ((route != radio && route != clockFromHanddry && route != locker && route != harneskFromFourdl2 && route != handdry && route != harnesk && route != fourdl2 && route != fourdl2FromKeysafe2 && route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 2 && id == 248) ||
 +						(route == sweeper && routeStep == 3 && (id == 49 || id == 201))) {
 +					point = Common::Point(x + me->_rect.left, y + me->_rect.top);
 +					chosen = id;
@@ -292,7 +305,7 @@ index 6e36464..991fbc3 100644
  	me->_exitMouseOver = false;
  
 diff --git a/engines/director/score.cpp b/engines/director/score.cpp
-index f54b01f..247d414 100644
+index f54b01f..ea3e492 100644
 --- a/engines/director/score.cpp
 +++ b/engines/director/score.cpp
 @@ -38,6 +38,7 @@
@@ -320,10 +333,13 @@ index f54b01f..247d414 100644
  #include "director/palette-fade.h"
  
  Score::Score(Movie *movie, bool haveInteractivity) {
-@@ -321,6 +328,11 @@ void Score::startPlay() {
+@@ -321,6 +328,14 @@ void Score::startPlay() {
  		_movie->processEvent(kEventStartMovie);
  }
  
++static int radioProbeTarget = 0;
++static bool radioProbeIncrease = false;
++static Common::Point radioProbeButton;
 +static uint fridgeProbeGauge = 0;
 +static int fridgeProbeTarget = 0;
 +static bool fridgeProbeIncrease = false;
@@ -332,7 +348,7 @@ index f54b01f..247d414 100644
  void Score::step() {
  	if (_playState == kPlayPaused)
  		return;
-@@ -355,6 +367,991 @@ void Score::step() {
+@@ -355,6 +370,1044 @@ void Score::step() {
  
  	update();
  
@@ -367,7 +383,7 @@ index f54b01f..247d414 100644
 +	};
 +	if (savePhase && g_system->getMillis() - saveLastInput >= 800) {
 +		const auto movie = _movie->getArchive()->getPathName().baseName();
-+		if (savePhase == 1 && (movie.equalsIgnoreCase("CLOCK.DXR") || movie.equalsIgnoreCase("KEYBOX.DXR") || movie.equalsIgnoreCase("LIBERTY.DXR") || movie.equalsIgnoreCase("KEYSAFE.DXR") || movie.equalsIgnoreCase("DIASAFE.DXR") || movie.equalsIgnoreCase("BRAILLE.DXR") || movie.equalsIgnoreCase("VOICE.DXR") || movie.equalsIgnoreCase("KEYSAFE2.DXR") || movie.equalsIgnoreCase("FOURDL2.DXR") || movie.equalsIgnoreCase("HARNESK.DXR") || movie.equalsIgnoreCase("HANDDRY.DXR"))) {
++		if (savePhase == 1 && (movie.equalsIgnoreCase("CLOCK.DXR") || movie.equalsIgnoreCase("KEYBOX.DXR") || movie.equalsIgnoreCase("LIBERTY.DXR") || movie.equalsIgnoreCase("KEYSAFE.DXR") || movie.equalsIgnoreCase("DIASAFE.DXR") || movie.equalsIgnoreCase("BRAILLE.DXR") || movie.equalsIgnoreCase("VOICE.DXR") || movie.equalsIgnoreCase("KEYSAFE2.DXR") || movie.equalsIgnoreCase("FOURDL2.DXR") || movie.equalsIgnoreCase("HARNESK.DXR") || movie.equalsIgnoreCase("HANDDRY.DXR") || movie.equalsIgnoreCase("RADIO.DXR"))) {
 +			sendCheckpointClick(Common::Point(605, 293));
 +		} else if (movie.equalsIgnoreCase("MAIN_ENG.DXR")) {
 +			if (savePhase == 2 && _curFrameNumber == 20) {
@@ -565,7 +581,9 @@ index f54b01f..247d414 100644
 +			}
 +			if (isClock && clockOpened && clockPhase == count && !savePhase) {
 +				const auto inventory = _lingo->_globalvars["gInventoryList"].asString();
-+				if (inventory.contains("#objName: 45,") && inventory.contains("#objName: 12, #fileName: \"fs000000001000\"")) {
++				const bool collectedClockPiece = inventory.contains("#fileName: \"fs000000001000\"") ||
++						inventory.contains("#fileName: \"fs100010001010\"") || inventory.contains("#fileName: \"fs100010001011\"");
++				if (inventory.contains("#objName: 45,") && collectedClockPiece) {
 +					warning("KEYS_PROBE CLOCK collected gInventoryList=%s", inventory.c_str());
 +					finishProgression();
 +				}
@@ -1251,6 +1269,57 @@ index f54b01f..247d414 100644
 +		}
 +	}
 +
++
++	if (getenv("SAFECRACKER_RADIO_PROBE") && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase("RADIO.DXR")) {
++		static uint phase = 0;
++		static uint32 lastInput = 0;
++		if (!radioProbeTarget && g_system->getMillis() - lastInput >= 560) {
++			const auto inventory = _lingo->_globalvars["gInventoryList"].asString();
++			const bool opened = _lingo->_globalvars["gCrackedList"].asString().contains("RADIO");
++			Common::Point point;
++			static const int controls[] = {18, 0, 14, 0, 16, 0, 14, 0, 20};
++			static const int tuning[] = {295, 372, 295, 337};
++			if (phase < ARRAYSIZE(controls) && _curFrameNumber == 4) {
++				if (controls[phase]) {
++					point = findPuzzleMember(controls[phase]);
++				} else {
++					const int current = _channels[20]->getPosition().x;
++					const int target = tuning[phase / 2];
++					point = findPuzzleMember(current < target ? 67 : 68);
++					if (point.x) {
++						radioProbeIncrease = current < target;
++						radioProbeTarget = target;
++						radioProbeButton = point;
++					}
++				}
++			} else if (opened && phase >= ARRAYSIZE(controls) && phase < ARRAYSIZE(controls) + 4) {
++				static const int rewards[] = {79, 80, 83, 86};
++				const int member = rewards[phase - ARRAYSIZE(controls)];
++				point = findPuzzleMember(member, member == 79 || member == 83);
++			} else if (opened && phase == ARRAYSIZE(controls) + 4 && !savePhase &&
++					inventory.contains("#fileName: \"us0001100110\"") &&
++					(inventory.contains("#fileName: \"fs100010001110\"") || inventory.contains("#fileName: \"fs100010001111\""))) {
++				warning("RADIO_PROBE collected scroll and final piece progress=%s", _lingo->_globalvars["gPercentDone"].asString().c_str());
++				finishProgression();
++			}
++			if (point.x) {
++				if (radioProbeTarget) {
++					Common::Event event;
++					event.type = Common::EVENT_MOUSEMOVE;
++					event.mouse = point;
++					g_system->getEventManager()->pushEvent(event);
++					event.type = Common::EVENT_LBUTTONDOWN;
++					g_system->getEventManager()->pushEvent(event);
++				} else {
++					sendPuzzleClick(point);
++				}
++				warning("RADIO_PROBE action=%u current=%d target=%d frame=%u", phase, _channels[20]->getPosition().x, radioProbeTarget, _curFrameNumber);
++				++phase;
++				lastInput = g_system->getMillis();
++			}
++		}
++	}
++
 +	static bool restoreClicked = false;
 +	static bool restoreObserved = false;
 +	static float initialPan = 0.0f;
@@ -1293,8 +1362,8 @@ index f54b01f..247d414 100644
 +			for (const char *name : {"gGoToRoomList", "gGameTime", "gPercentDone", "gInventoryList", "gCrackedList"})
 +				warning("RESTORE_PROBE %s=%s", name, _lingo->_globalvars[name].asString().c_str());
 +			initialPan = video->getPanAngle();
-+			if (getenv("SAFECRACKER_PANORAMA_PROBE") || getenv("SAFECRACKER_SWEEPER_PROBE") || checkStrongbox || checkFile2 ||
-+					getenv("SAFECRACKER_KEYSAFE_PROBE") || getenv("SAFECRACKER_LIBERTY_PROBE") || getenv("SAFECRACKER_FRIDGE_PROBE") || getenv("SAFECRACKER_KEYCHAIN_PROBE") || getenv("SAFECRACKER_DIASAFE_PROBE") || getenv("SAFECRACKER_BRAILLE_PROBE") || getenv("SAFECRACKER_VOICE_PROBE") || getenv("SAFECRACKER_KEYSAFE2_PROBE") || getenv("SAFECRACKER_FOURDL2_PROBE") || getenv("SAFECRACKER_HARNESK_PROBE") || getenv("SAFECRACKER_HANDDRY_PROBE") || getenv("SAFECRACKER_LOCKER_PROBE")) {
++			if (getenv("SAFECRACKER_PANORAMA_PROBE") || getenv("SAFECRACKER_SWEEPER_PROBE") || checkStrongbox || checkFile2 || checkClock ||
++					getenv("SAFECRACKER_KEYSAFE_PROBE") || getenv("SAFECRACKER_LIBERTY_PROBE") || getenv("SAFECRACKER_FRIDGE_PROBE") || getenv("SAFECRACKER_KEYCHAIN_PROBE") || getenv("SAFECRACKER_DIASAFE_PROBE") || getenv("SAFECRACKER_BRAILLE_PROBE") || getenv("SAFECRACKER_VOICE_PROBE") || getenv("SAFECRACKER_KEYSAFE2_PROBE") || getenv("SAFECRACKER_FOURDL2_PROBE") || getenv("SAFECRACKER_HARNESK_PROBE") || getenv("SAFECRACKER_HANDDRY_PROBE") || getenv("SAFECRACKER_LOCKER_PROBE") || getenv("SAFECRACKER_RADIO_PROBE")) {
 +				Common::Event move;
 +				move.type = Common::EVENT_MOUSEMOVE;
 +				move.mouse = Common::Point(320, 175);
@@ -1324,10 +1393,21 @@ index f54b01f..247d414 100644
  	if (debugChannelSet(-1, kDebugFewFramesOnly) || debugChannelSet(-1, kDebugScreenshot)) {
  		warning("Score::startLoop(): ran frame %0d", _vm->_framesRan);
  		_vm->_framesRan++;
-@@ -1514,6 +2511,17 @@ void Score::renderCursor(Common::Point pos, bool forceUpdate) {
+@@ -1514,6 +2567,28 @@ void Score::renderCursor(Common::Point pos, bool forceUpdate) {
  }
  
  void Score::updateWidgets(bool hasVideoPlayback) {
++	if (radioProbeTarget && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase("RADIO.DXR")) {
++		const int position = _channels[20]->getPosition().x;
++		if (radioProbeIncrease ? position >= radioProbeTarget : position <= radioProbeTarget) {
++			Common::Event release;
++			release.type = Common::EVENT_LBUTTONUP;
++			release.mouse = radioProbeButton;
++			g_system->getEventManager()->pushEvent(release);
++			warning("RADIO_PROBE released tuning at position=%d", position);
++			radioProbeTarget = 0;
++		}
++	}
 +	if (fridgeProbeGauge && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase("FRIDGE.DXR")) {
 +		const int height = _channels[fridgeProbeGauge]->getHeight();
 +		if (fridgeProbeIncrease ? height >= fridgeProbeTarget : height <= fridgeProbeTarget) {

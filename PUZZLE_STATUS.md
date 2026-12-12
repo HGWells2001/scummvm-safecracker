@@ -25,6 +25,7 @@
 | Armadietto `LOCKER` | `R14`, nodo 3, hotspot 162 | Selezionare le parti del codice nell’inventario nell’armadietto | Codice completo per l’ascensore | La cifra centrale si legge attraverso lo strappo delle tre parti | Verificare il percorso continuo fino all’ascensore |
 | Cassaforte dello stemma `HARNESK` | `R18`, nodo 15, hotspot 168 | Tre quadranti, maniglia e oggetti nel vano | Chiave di R24 e frammento T-1001 | Aperta dal salvataggio di R12 al 37%, con chiave e frammento raccolti | Chiave usata in `HANDDRY` |
 | Asciugamani `HANDDRY` | `R24`, nodo 5, hotspot 153 | Selezione e Use durante il timer | Frammento T-1001 | Il ciclo accetta la chiave e lascia raccogliere un terzo frammento T-1001. La partita con `FOURDL2` arriva al 39% | Proseguire verso l’ascensore |
+| Radio `RADIO` | `R36`, nodo 4, hotspot 156 | Pulsanti delle bande, sintonia tenuta premuta, O | Frammenti T-1001 e cassaforte finale | L’indizio di `VOICE` conduce alle quattro stazioni, poi si apre il vano. La partita raggiunge il 45% | Proseguire in R44 |
 
 ## Posizione dei filmati nel grafo
 

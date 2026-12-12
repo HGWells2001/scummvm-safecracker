@@ -121,6 +121,8 @@ Con `--check-keysafe2 --check-persistence`, usa il salvataggio di `VOICE` in R11
 
 Con `--check-locker`, usa il salvataggio di R13 per verificare la sovrapposizione delle parti del codice nell’armadietto di R14. `--check-harnesk --check-persistence` parte da R13 oppure R12 dopo `FOURDL2` e salva al nodo 15 di R18. `--check-handdry --check-persistence` usa il salvataggio di R18 e ricarica quello dopo l’apertura in R24.
 
+`--check-clock --check-persistence` accetta anche il salvataggio dopo `HANDDRY` in R24. Da lì entra in ascensore, raggiunge R34 e aggiunge il cifrario e il frammento ai progressi già salvati. `--check-radio --check-persistence` parte dal salvataggio di R34 di questa partita e verifica la sintonia, i frammenti e Restore in R36.
+
 ## Riferimenti
 
 - [Tabella di rilevamento Director](https://github.com/scummvm/scummvm/blob/master/engines/director/detection_tables.h)
