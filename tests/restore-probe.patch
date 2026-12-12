@@ -1,5 +1,5 @@
 diff --git a/engines/director/lingo/xtras/q/qtvrxtra.cpp b/engines/director/lingo/xtras/q/qtvrxtra.cpp
-index 6e36464..ccacb84 100644
+index 6e36464..e832510 100644
 --- a/engines/director/lingo/xtras/q/qtvrxtra.cpp
 +++ b/engines/director/lingo/xtras/q/qtvrxtra.cpp
 @@ -19,6 +19,8 @@
@@ -20,7 +20,7 @@ index 6e36464..ccacb84 100644
  const char *const QtvrxtraXtra::xlibName = "QTVRXtra";
  const XlibFileDesc QtvrxtraXtra::fileNames[] = {
  	{ "qtvrxtra",	nullptr },
-@@ -571,6 +575,183 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
+@@ -571,6 +575,188 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
  		return;
  	}
  
@@ -33,6 +33,8 @@ index 6e36464..ccacb84 100644
 +	static const RouteStep liberty[] = {{10, 81}, {9, 74}, {8, 150}, {11, 152}, {14, 24},
 +		{9, 205}, {5, 75}, {4, 200}, {1, 150}, {13, 152}, {9, 34}, {8, 1}, {7, 150},
 +		{10, 152}, {11, 154}, {1, 245}, {9, 159}, {0, 0}};
++	static const RouteStep fridge[] = {{10, 81}, {9, 74}, {8, 150}, {11, 152}, {14, 24},
++		{9, 205}, {5, 75}, {4, 62}, {3, 156}, {15, 158}, {3, 158}, {0, 0}};
 +	static const RouteStep sweeper[] = {{9, 122}, {8, 31}, {7, 243}, {5, 241}, {6, 177}, {0, 0}};
 +	static const RouteStep strongbox[] = {{9, 122}, {8, 31}, {7, 243}, {5, 163}, {18, 165}, {31, 249},
 +		{6, 238}, {7, 43}, {9, 248}, {10, 156}, {32, 158}, {14, 103}, {4, 165}, {9, 201}, {10, 172}, {0, 0}};
@@ -49,7 +51,10 @@ index 6e36464..ccacb84 100644
 +		{6, 238}, {7, 43}, {9, 248}, {10, 156}, {32, 158}, {14, 103}, {4, 32}, {3, 153}, {12, 155}, {11, 79}, {6, 166}, {0, 0}};
 +	const RouteStep *route = nullptr;
 +	const char *marker = "KEYS_PROBE";
-+	if (getenv("SAFECRACKER_KEYSAFE_PROBE")) {
++	if (getenv("SAFECRACKER_FRIDGE_PROBE")) {
++		route = fridge;
++		marker = "FRIDGE_PROBE";
++	} else if (getenv("SAFECRACKER_KEYSAFE_PROBE")) {
 +		route = keysafe;
 +		marker = "KEYSAFE_PROBE";
 +	} else if (getenv("SAFECRACKER_LIBERTY_PROBE")) {
@@ -85,13 +90,13 @@ index 6e36464..ccacb84 100644
 +			for (int x = 16; x < me->_rect.width() - 16; x += 4) {
 +				me->_video->handleMouseMove(x, y);
 +				const int id = me->_video->getRolloverHotspotID();
-+				const bool secondRoute = route == keysafe || route == liberty;
++				const bool secondRoute = route == keysafe || route == liberty || route == fridge;
 +				const bool alternate = secondRoute && ((step.hotspot == 81 && id == 71) ||
 +						(step.hotspot == 74 && id == 201) || (step.hotspot == 24 && (id == 90 || id == 200)) ||
 +						(step.hotspot == 1 && routeStep == 11 && id == 200) ||
 +						(step.hotspot == 245 && id == 79));
-+				if (id == step.hotspot || alternate || ((route != keysafe && route != liberty) && routeStep == 0 && (id == 146 || id == 200 || id == 44)) ||
-+						((route != keysafe && route != liberty) && routeStep == 1 && id == 108) || ((route != keysafe && route != liberty) && routeStep == 2 && id == 248) ||
++				if (id == step.hotspot || alternate || ((route != keysafe && route != liberty && route != fridge) && routeStep == 0 && (id == 146 || id == 200 || id == 44)) ||
++						((route != keysafe && route != liberty && route != fridge) && routeStep == 1 && id == 108) || ((route != keysafe && route != liberty && route != fridge) && routeStep == 2 && id == 248) ||
 +						(route == sweeper && routeStep == 3 && (id == 49 || id == 201))) {
 +					point = Common::Point(x + me->_rect.left, y + me->_rect.top);
 +					chosen = id;
@@ -102,7 +107,7 @@ index 6e36464..ccacb84 100644
 +		}
 +		if (!found && rotations < 120) {
 +			int drag = 160;
-+			const int preferred = (route == keybox && routeStep == 16) || route == keysafe || route == liberty ? -1 : 1;
++			const int preferred = (route == keybox && routeStep == 16) || route == keysafe || route == liberty || route == fridge ? -1 : 1;
 +			for (int direction : {preferred, -preferred}) {
 +				for (int distance : {160, 120, 80, 48, 24}) {
 +					drag = direction * distance;
@@ -205,7 +210,7 @@ index 6e36464..ccacb84 100644
  	me->_exitMouseOver = false;
  
 diff --git a/engines/director/score.cpp b/engines/director/score.cpp
-index f54b01f..2ae94fa 100644
+index f54b01f..3887935 100644
 --- a/engines/director/score.cpp
 +++ b/engines/director/score.cpp
 @@ -38,6 +38,7 @@
@@ -230,7 +235,19 @@ index f54b01f..2ae94fa 100644
  #include "director/palette-fade.h"
  
  Score::Score(Movie *movie, bool haveInteractivity) {
-@@ -355,6 +359,472 @@ void Score::step() {
+@@ -321,6 +325,11 @@ void Score::startPlay() {
+ 		_movie->processEvent(kEventStartMovie);
+ }
+ 
++static uint fridgeProbeGauge = 0;
++static int fridgeProbeTarget = 0;
++static bool fridgeProbeIncrease = false;
++static Common::Point fridgeProbeButton;
++
+ void Score::step() {
+ 	if (_playState == kPlayPaused)
+ 		return;
+@@ -355,6 +364,537 @@ void Score::step() {
  
  	update();
  
@@ -630,6 +647,71 @@ index f54b01f..2ae94fa 100644
 +		}
 +	}
 +
++	if (getenv("SAFECRACKER_FRIDGE_PROBE") && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase("FRIDGE.DXR")) {
++		static uint phase = 0;
++		static uint32 lastInput = 0;
++		const auto inventory = _lingo->_globalvars["gInventoryList"].asString();
++		const auto cracked = _lingo->_globalvars["gCrackedList"].asString();
++		const bool opened = cracked.contains("FRIDGE");
++		if (phase == 4 && opened && inventory.contains("#objName: 39,") && inventory.contains("#fileName: \"us0001000000\"")) {
++			warning("FRIDGE_PROBE collected block and scroll progress=%s", _lingo->_globalvars["gPercentDone"].asString().c_str());
++			_playState = kPlayStopped;
++		}
++		if (!fridgeProbeGauge && g_system->getMillis() - lastInput >= 560) {
++			static const int targets[] = {68, 76, 52};
++			int member = 0;
++			uint gauge = 0;
++			bool increase = false;
++			if (!opened && phase == 0) {
++				for (uint index = 0; index < ARRAYSIZE(targets); ++index) {
++					const int height = _channels[index + 2]->getHeight();
++					if (height != targets[index]) {
++						gauge = index + 2;
++						increase = height < targets[index];
++						member = (increase ? 17 : 14) + index;
++						break;
++					}
++				}
++				if (!gauge)
++					member = 4;
++			} else if (opened && phase == 1 && _curFrameNumber >= 7) {
++				member = 11;
++			} else if (opened && phase == 2) {
++				member = 44;
++			} else if (opened && phase == 3) {
++				member = 45;
++			}
++			for (uint channel = 1; member && channel < _channels.size(); ++channel) {
++				if (!_channels[channel]->_sprite || _channels[channel]->_sprite->_castId.castLib != 1 ||
++						_channels[channel]->_sprite->_castId.member != member)
++					continue;
++				const auto point = progressionClickPoint(channel);
++				if (!point.x)
++					continue;
++				Common::Event click;
++				click.mouse = point;
++				click.type = Common::EVENT_MOUSEMOVE;
++				g_system->getEventManager()->pushEvent(click);
++				click.type = Common::EVENT_LBUTTONDOWN;
++				g_system->getEventManager()->pushEvent(click);
++				if (gauge) {
++					fridgeProbeGauge = gauge;
++					fridgeProbeTarget = targets[gauge - 2];
++					fridgeProbeIncrease = increase;
++					fridgeProbeButton = point;
++				} else {
++					click.type = Common::EVENT_LBUTTONUP;
++					g_system->getEventManager()->pushEvent(click);
++					++phase;
++				}
++				warning("FRIDGE_PROBE action=%u member=%d gauge=%u target=%d heights=%d,%d,%d", phase, member, gauge, fridgeProbeTarget,
++					_channels[2]->getHeight(), _channels[3]->getHeight(), _channels[4]->getHeight());
++				lastInput = g_system->getMillis();
++				break;
++			}
++		}
++	}
++
 +	static bool restoreClicked = false;
 +	static bool restoreObserved = false;
 +	static float initialPan = 0.0f;
@@ -673,7 +755,7 @@ index f54b01f..2ae94fa 100644
 +				warning("RESTORE_PROBE %s=%s", name, _lingo->_globalvars[name].asString().c_str());
 +			initialPan = video->getPanAngle();
 +			if (getenv("SAFECRACKER_PANORAMA_PROBE") || getenv("SAFECRACKER_SWEEPER_PROBE") || checkStrongbox || checkFile2 ||
-+					getenv("SAFECRACKER_KEYSAFE_PROBE") || getenv("SAFECRACKER_LIBERTY_PROBE")) {
++					getenv("SAFECRACKER_KEYSAFE_PROBE") || getenv("SAFECRACKER_LIBERTY_PROBE") || getenv("SAFECRACKER_FRIDGE_PROBE")) {
 +				Common::Event move;
 +				move.type = Common::EVENT_MOUSEMOVE;
 +				move.mouse = Common::Point(320, 175);
@@ -703,6 +785,24 @@ index f54b01f..2ae94fa 100644
  	if (debugChannelSet(-1, kDebugFewFramesOnly) || debugChannelSet(-1, kDebugScreenshot)) {
  		warning("Score::startLoop(): ran frame %0d", _vm->_framesRan);
  		_vm->_framesRan++;
+@@ -1514,6 +2054,17 @@ void Score::renderCursor(Common::Point pos, bool forceUpdate) {
+ }
+ 
+ void Score::updateWidgets(bool hasVideoPlayback) {
++	if (fridgeProbeGauge && _movie->getArchive()->getPathName().baseName().equalsIgnoreCase("FRIDGE.DXR")) {
++		const int height = _channels[fridgeProbeGauge]->getHeight();
++		if (fridgeProbeIncrease ? height >= fridgeProbeTarget : height <= fridgeProbeTarget) {
++			Common::Event release;
++			release.type = Common::EVENT_LBUTTONUP;
++			release.mouse = fridgeProbeButton;
++			g_system->getEventManager()->pushEvent(release);
++			warning("FRIDGE_PROBE release gauge=%u height=%d", fridgeProbeGauge, height);
++			fridgeProbeGauge = 0;
++		}
++	}
+ 	for (uint16 i = 0; i < _channels.size(); i++) {
+ 		Channel *channel = _channels[i];
+ 		CastMember *cast = channel->_sprite->_cast;
 diff --git a/engines/director/window.cpp b/engines/director/window.cpp
 index f4ef96c..0b077b1 100644
 --- a/engines/director/window.cpp

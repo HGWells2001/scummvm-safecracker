@@ -14,6 +14,8 @@
 | Portachiavi `KEYBOX` | `R09`, nodo 10, hotspot 159, chiuso | Chiave di R09 e Use | Apertura, tre chiavi e un indizio | La prova usa la chiave di `STRONGBX` per raggiungere il 10%. Le chiavi di R07, R13 e R52 e l’indizio persistono dopo Save e Restore. Selezionare l’indizio nell’inventario mostra il documento originale | Verificare uso delle chiavi |
 | Cassaforte a tre chiavi `KEYSAFE` | `R07`, nodo 13, hotspot 159 | Selezione, Use, rotazione delle chiavi e maniglia | Apertura con tre chiavi e raccolta delle ricompense | Dal salvataggio in R09, Use inserisce e consuma la chiave raccolta da `KEYBOX`. L’avanzamento resta al 10% | Raccogliere le altre due chiavi e verificare apertura e ricompense |
 | Cassaforte `LIBERTY` | `R05`, nodo 9, hotspot 159 | Nove lettere e maniglia | Apertura, chiave e disco | Dal salvataggio in R09 si raggiunge e apre il filmato originale. L’avanzamento al 12%, la chiave e il disco persistono dopo Save e Restore | Usare il disco in R06 |
+| Frigorifero `FRIDGE` | `R21`, nodo 3, hotspot 158 | Tre indicatori, maniglia e oggetti nel frigorifero | Apertura, blocco di ghiaccio e frammento per T-1001 | La regolazione dei tre indicatori funziona tenendo premuti i pulsanti originali. Dal 10% si arriva al 14% e si raccolgono entrambi gli oggetti | Usare il blocco in `BLOCKKEY` |
+| Cassaforte del blocco di ghiaccio `BLOCKKEY` | `R07`, nodo 9, hotspot 162 | Blocco di ghiaccio e Use | Apertura e chiave 16 | Nella prova da R05, Use consuma il blocco preso da `FRIDGE` e la chiave entra nell’inventario. Il contatore passa dal 16% al 20% mentre lo script di apertura richiede due punti per esecuzione | Confrontare il doppio incremento con il runtime originale |
 
 ## Posizione dei filmati nel grafo
 

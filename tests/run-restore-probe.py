@@ -118,6 +118,7 @@ def main():
     followup.add_argument("--check-keybox", action="store_true", help="also collect the key to room 09 and open KEYBOX")
     followup.add_argument("--check-keysafe", action="store_true", help="load the R09 KEYBOX checkpoint and use its key in KEYSAFE")
     followup.add_argument("--check-liberty", action="store_true", help="load the R09 KEYBOX checkpoint and collect the rewards in LIBERTY")
+    followup.add_argument("--check-fridge", action="store_true", help="load the R09 KEYBOX checkpoint and open the kitchen refrigerator")
     parser.add_argument("--check-persistence", action="store_true", help="save and reload the rewards from --check-clock, --check-keybox or --check-liberty")
     args = parser.parse_args()
     if args.check_persistence and not (args.check_clock or args.check_keybox or args.check_liberty):
@@ -126,7 +127,7 @@ def main():
     cd = args.cd.resolve(strict=True)
     support = args.extrapath.resolve(strict=True)
     saved_bytes = args.save.read_bytes()
-    from_keybox = args.check_keysafe or args.check_liberty
+    from_keybox = args.check_keysafe or args.check_liberty or args.check_fridge
     expected_inventory = KEYBOX_INVENTORY if from_keybox else EXPECTED_INVENTORY
     key_movie = "FILE2" if args.check_clock else args.check_key
     if args.check_keybox:
@@ -165,6 +166,7 @@ def main():
         env.pop("SAFECRACKER_RESTORE_ROOM", None)
         env.pop("SAFECRACKER_KEYSAFE_PROBE", None)
         env.pop("SAFECRACKER_LIBERTY_PROBE", None)
+        env.pop("SAFECRACKER_FRIDGE_PROBE", None)
         if args.check_panorama:
             env["SAFECRACKER_PANORAMA_PROBE"] = "1"
         if args.check_sweeper:
@@ -179,7 +181,9 @@ def main():
             env["SAFECRACKER_SAVE_CHECKPOINT"] = CHECKPOINT_NAME
         if from_keybox:
             env["SAFECRACKER_RESTORE_ROOM"] = "R09"
-            env["SAFECRACKER_KEYSAFE_PROBE" if args.check_keysafe else "SAFECRACKER_LIBERTY_PROBE"] = "1"
+            for name in ("keysafe", "liberty", "fridge"):
+                if getattr(args, f"check_{name}"):
+                    env[f"SAFECRACKER_{name.upper()}_PROBE"] = "1"
         exit_code, log = run_probe(command, env, root, log_file, timeout=210 if args.check_clock else 180)
         markers = ("RESTORE_PROBE menu input", "RESTORE_PROBE file chooser keyboard input")
         if from_keybox:
@@ -261,6 +265,15 @@ def main():
                 "Loading movie 'LIBERTY.DXR'",
                 "LIBERTY_PROBE collected key and disc progress=1,2",
             )
+        if args.check_fridge:
+            markers += (
+                "FRIDGE_PROBE click node=3 hotspot=158",
+                "Loading movie 'FRIDGE.DXR'",
+                "FRIDGE_PROBE release gauge=2 height=68",
+                "FRIDGE_PROBE release gauge=3 height=76",
+                "FRIDGE_PROBE release gauge=4 height=52",
+                "FRIDGE_PROBE collected block and scroll progress=1,4",
+            )
         items = inventory_names(log, "RESTORE_PROBE gInventoryList=")
         missing = [marker for marker in markers if marker not in log]
         if exit_code or missing or items != expected_inventory:
@@ -303,6 +316,8 @@ def main():
         print("The game reached KEYSAFE in R07 and inserted the key from KEYBOX.")
     if args.check_liberty:
         print("The game opened LIBERTY in R05, reached 12% and collected its key and disc.")
+    if args.check_fridge:
+        print("The game opened FRIDGE in R21, reached 14% and collected the block and the scroll.")
 
 
 if __name__ == "__main__":

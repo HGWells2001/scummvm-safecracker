@@ -105,6 +105,8 @@ Con `--check-keysafe` o `--check-liberty`, passa a `--save` il salvataggio succe
 
 Con `--check-liberty --check-persistence`, la seconda esecuzione ripristina R05, nodo 9, al 12% con tutte le undici voci dell’inventario.
 
+Con `--check-fridge` e lo stesso salvataggio di R09, la prova raggiunge R21, regola gli indicatori tenendo premuti i pulsanti e verifica la raccolta del blocco e del frammento per T-1001.
+
 ## Riferimenti
 
 - [Tabella di rilevamento Director](https://github.com/scummvm/scummvm/blob/master/engines/director/detection_tables.h)
