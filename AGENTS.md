@@ -6,4 +6,5 @@
 - Esegui `scummvm.exe --detect --path="D:\Giochi scumm\SC"` e avvia `safecracker:safecracker` con un file di configurazione e un percorso dei salvataggi isolati.
 - Usa i dati e gli script originali attraverso l'interprete. Registra le differenze osservate e testa ogni regressione attraverso gli ingressi normali del gioco.
 - Esegui `tests/run-restore-probe.py` con `--check-keybox --check-persistence` o `--check-clock --check-persistence` e la build strumentata per ripetere Save e Restore dal salvataggio post-Darwin. Per le prove in una finestra Windows, usa `--gfx-mode=opengl` se SurfaceSDL fallisce all’avvio.
+- Per il finale usa `tests/run-ending-probe.py` con una build che applica `tests/restore-probe.patch` e una copia del salvataggio in R10 al nodo 4 dopo `ULTIM`. La prova attende il filmato completo e la chiusura del processo dopo il clic nella sequenza `QUIT`.
 - Aggiorna i documenti di stato dopo ogni verifica. Pubblica solo codice, test sintetici e documentazione, senza dati del CD, credenziali, log grezzi o salvataggi.
