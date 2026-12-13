@@ -115,6 +115,8 @@ In R52, il filmato `FINAL` gestisce dodici controlli numerici. Il clic aggiorna 
 
 `handlePanoAnim` consulta il campo `fOpenOnce` e l’elenco `gCrackedList`. Dopo Restore, un clic sull’hotspot 180 di Darwin seleziona `crackedSign` e lascia il giocatore nella panoramica. Il cast Rich Text originale usa glifi neri con copertura alpha nel bitmap `RTE2`. Convertendo il widget in RGB565 prima del blit, sia i glifi sia i pixel trasparenti diventavano neri. Con inchiostro `BackgndTrans` il rettangolo nero copriva il fondo rosso di `crackedBkg`. La patch 0018 conserva l’alpha fino alla composizione dei glifi sullo stage truecolor.
 
+Il menu d’avvio usa l’inchiostro `BackgndTrans` e il cast Rich Text `info7` per l’aiuto sul pulsante Full. Il bitmap `RTE2` conserva la copertura dei glifi in RGBA8888. Con OpenGL, lo stage Windows usa ABGR8888. L’oggetto grafico riutilizzato dalla build D22 copiava i pixel opachi anche quando i formati differivano. La revisione ScummVM di riferimento contiene già il confronto corretto in `graphics/blit/blit-alpha.cpp`. La build Windows ricompila quel file dalla revisione di riferimento quando collega il pacchetto.
+
 ## Poker di JOKER
 
 La maniglia porta al fotogramma `rightHandle`, poi il tavolo consente la distribuzione. Al fotogramma 77, `deal2`, i cinque pulsanti Hold alternano le scelte in `gHoldList` e mostrano lo stato su ciascuna carta. L’interprete esegue il confronto di `compareHands` dopo la distribuzione o lo scarto. Alla sconfitta definitiva il filmato si ferma al fotogramma 133. Back ripristina la panoramica al nodo 58 di R55, dalla quale si può ricominciare con l’hotspot 164.
