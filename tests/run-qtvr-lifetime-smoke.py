@@ -1,4 +1,4 @@
-"""Verify QuickTime VR Xtra lifetime with panoramas from the English Windows CD."""
+"""Verify QuickTime VR Xtra lifetime and correction with the English Windows CD."""
 
 import argparse
 import os
@@ -18,6 +18,13 @@ on startUp
   put QTVROpen(pano, "MEDIA/R00/R00.MOV", "0,0,320,240", "visible")
   put QTVROpen(nav, "MEDIA/R01/R01.MOV", "330,0,480,120", "invisible")
   put "VR_STATE" && IsQTVRMovie(pano) && QTVRGetVisible(pano) && IsQTVRMovie(nav) && QTVRGetVisible(nav)
+  QTVRSetWarpMode(nav, "2")
+  QTVRSetWarpMode(pano, "2")
+  put "VR_FULL" && QTVRGetWarpMode(pano)
+  QTVRSetWarpMode(pano, "1")
+  put "VR_PARTIAL" && QTVRGetWarpMode(pano) && QTVRGetWarpMode(nav)
+  QTVRSetWarpMode(pano, "2")
+  put "VR_FULL_AGAIN" && QTVRGetWarpMode(pano)
   set emptyInstance to new(pano)
   put "VR_NEW" && IsQTVRMovie(emptyInstance) && QTVRGetVisible(emptyInstance)
   put QTVROpen(pano, "MEDIA/R01/R01.MOV", "0,0,320,240", "visible")
@@ -72,6 +79,7 @@ def main():
             output += log_file.read_text(errors="replace")
         expected = (
             '-- "VR_STATE 1 1 1 0"', '-- "VR_NEW 0 0"', '-- "VR_REOPEN 1 1 1 0"',
+            '-- "VR_FULL 2"', '-- "VR_PARTIAL 1 2"', '-- "VR_FULL_AGAIN 2"',
             "Movie file ('MISSING-QTVR.MOV') not found", '-- "VR_FAILED 1 1 1 0"',
             "Failed to load movie file ('BROKEN-QTVR.MOV')", '-- "VR_BROKEN 1 1"',
             '-- "VR_CLOSE 1 1 0 0"', '-- "VR_FORGET 0 0"',
@@ -81,7 +89,7 @@ def main():
             markers = ("VR_", "WARNING:", "Error:", "failed")
             print("\n".join(line for line in output.splitlines() if any(marker in line for marker in markers))[-4000:])
             raise SystemExit(f"QTVR smoke failed (exit {result.returncode}, missing {missing}).")
-    print("QTVR opened independent panoramas, preserved a failed reopen and safely closed them.")
+    print("QTVR switched Full / Partial / Full, preserved a failed reopen and safely closed independent panoramas.")
 
 
 if __name__ == "__main__":

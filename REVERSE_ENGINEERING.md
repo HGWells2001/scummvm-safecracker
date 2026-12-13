@@ -38,6 +38,12 @@ La patch 0017 sostituisce decoder e widget solo dopo il caricamento riuscito. Di
 
 Per riprodurre la verifica, avviare una partita dal CD, trascinare la panoramica verso la porta a vetri, aprirla e cliccare sul passaggio verso il marciapiede. Avanzare verso le strisce pedonali e attraversare. Verificare che l'indicatore della scena segua i nodi osservati. Proseguire sul lato della villa fino al cancello.
 
+## Correzione del panorama
+
+Lo script originale della manopola usa lo sprite 44 e alterna i membri `QTVRpartial` e `QTVRfull`. Al clic imposta `gWarpMode` a 1 o 2, riproduce `CORRECTI.AIF` e aggiorna la panoramica corrente. Quando apre un'altra panoramica, il gioco passa la stessa modalità al nuovo decoder.
+
+La patch 0027 rende disponibile la proiezione monodimensionale per Partial. Full applica anche la trasformazione prospettica bidimensionale. In Partial, la ricerca dei punti cliccabili usa la stessa proiezione per colonne usata per disegnare la scena.
+
 ## Lucchetto e scala video
 
 I tre file `PADLOCK1.MOV`, `PADLOCK2.MOV` e `PADLOCK3.MOV` contengono ciascuno sei fotogrammi QuickTime RLE distinti da 58 × 28 pixel. Il confronto dei checksum dei fotogrammi decodificati ha escluso una ripetizione del primo fotogramma nei dati. Gli handler Lingo usano gli sprite 11–13, fanno avanzare `movieTime` di cinque unità per rilascio del mouse e attivano l'apertura quando tutti e tre raggiungono 25.

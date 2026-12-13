@@ -8,6 +8,8 @@ Nella build aggiornata seleziona in **Aggiungi gioco** la cartella del CD che co
 
 Su Windows, `Avvia-Safecracker-da-CD.cmd` cerca prima la build nella sottocartella `ScummVM-D22-Safecracker-CD`, poi usa la build portatile di `D:\22\_SCUMMVM_PORTATILE`. Entrambe usano direttamente `D:\Giochi scumm\SC`.
 
+Durante l'esplorazione, fai clic sulla manopola **Partial / Full** per alternare la correzione del panorama. **Partial** usa la correzione monodimensionale. **Full** aggiunge la correzione prospettica, più evidente ai bordi quando inclini la visuale. Il gioco mantiene la scelta quando passi a un'altra panoramica. [Patch QuickTime VR](patches/0027-qtvr-partial-warp.patch)
+
 ## Motore Safecracker
 
 Il modulo [`engines/safecracker`](engines/safecracker) registra il motore `safecracker` e il gioco `safecracker:safecracker` in ScummVM. Riconosce il CD Windows inglese tramite le firme di `sc_eng.exe` e `SC_DATA/Main_eng.dxr`. Il modulo usa l'interprete Lingo e i decoder del motore Director, collegato staticamente.
@@ -64,6 +66,8 @@ git apply /percorso/scummvm-safecracker/patches/0022-director-d5-video-sprite-ty
 git apply /percorso/scummvm-safecracker/patches/0023-director-reverse-video-playback.patch
 git apply /percorso/scummvm-safecracker/patches/0024-sdl-defer-redraw-until-mode.patch
 git apply /percorso/scummvm-safecracker/patches/0025-director-sort-after-setat.patch
+git apply /percorso/scummvm-safecracker/patches/0026-director-inventory-scroll.patch
+git apply /percorso/scummvm-safecracker/patches/0027-qtvr-partial-warp.patch
 ```
 
 Copia `engines/safecracker` dal repository nella cartella `engines` del checkout ScummVM. Compila entrambi i motori come statici.
@@ -85,9 +89,9 @@ Il test dei contesti di script usa due filmati sintetici. Esegui `py -3 tests/ru
 
 Esegui `py -3 tests/run-directsound-smoke.py <percorso-scummvm.exe>` con Director, SDL e la patch 0007. Puoi passare `--extrapath <cartella>` per i dati di supporto. La prova genera un breve WAV sintetico e controlla la durata della riproduzione, l'attivazione e la disattivazione della ripetizione, lo stop e il riuso del canale.
 
-### Test di riapertura QuickTime VR
+### Test di riapertura e correzione QuickTime VR
 
-Esegui `py -3 -B tests/run-qtvr-lifetime-smoke.py <percorso-scummvm.exe> --cd "D:\Giochi scumm\SC" --extrapath <cartella-supporto>` con una build SDL che include Safecracker e la patch 0017. Il test automatico usa due panoramiche del CD e verifica istanze distinte, riapertura, preservazione della panoramica in caso d'errore e chiusura ripetuta.
+Esegui `py -3 -B tests/run-qtvr-lifetime-smoke.py <percorso-scummvm.exe> --cd "D:\Giochi scumm\SC" --extrapath <cartella-supporto>` con una build SDL che include Safecracker e le patch 0017 e 0027. Il test automatico usa due panoramiche del CD e verifica il passaggio da Full a Partial e ritorno su un'istanza, oltre alla riapertura, alla preservazione della panoramica in caso d'errore e alla chiusura ripetuta.
 
 ### Test Restore dopo Darwin
 
