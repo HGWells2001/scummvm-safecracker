@@ -2,7 +2,7 @@
 
 ## Partita dopo Darwin
 
-La regressione della cucina e l’ascesa via `CLOCKMTR` sono pubblicate su `origin/main` al commit `0cec54130efa1201245098530e1c9347c02b6bf2`. Il salvataggio più avanzato è `work\sccompile\backtocellar-from-keybox-h6exd4n3\safecracker-backtocellar-checkpoint.txt` in R55 al nodo 35, al 77%, con undici frammenti e dieci pergamene. Riprendere da qui con `JOKER` al nodo 58, hotspot 164. Dopo una mano vinta, lasciare che la sequenza distribuisca il mazzo finale prima di raccogliere la carta.
+Il ritorno in cantina con tutti i rotoli è pubblicato su `origin/main` al commit `19516fa8da5c0841586e42b3656316e3d277c3b4`. La prova di `JOKER` parte da `work\sccompile\backtocellar-from-keybox-h6exd4n3\safecracker-backtocellar-checkpoint.txt` in R55 al nodo 35, al 77%. Dopo una mano vinta, il gioco distribuisce il mazzo finale e la carta diventa raccoglibile. Il salvataggio più avanzato è `work\sccompile\joker-from-keybox-a11fb0p0\safecracker-joker-checkpoint.txt` in R55 al nodo 58, al 79%, con dodici frammenti e dieci pergamene. Riprendere da qui verso `CLOCKMTR` e la cassaforte `FINAL`.
 
 La patch 0016 è verificata su `origin/main` al commit `58ea14dd7aa7b6fcf91cef39667236ff986c1c9f`. In `work\sccompile\darwin-solved-20261208-114338`, il file `safecracker-Untitled game.txtg.txtr.txtb.txtd.txts.txt` contiene la partita salvata dal menu a `R01`, nodo 9, con il 6%, sei voci d’inventario e le casseforti Blue Safe e Darwin risolte. La copia nella directory `work\sccompile\darwin-restore-20261208-114801` ha lo stesso SHA-256. I salvataggi restano in locale.
 

@@ -107,6 +107,12 @@ In R52, il filmato `FINAL` gestisce dodici controlli numerici. Il clic aggiorna 
 
 `handlePanoAnim` consulta il campo `fOpenOnce` e l’elenco `gCrackedList`. Dopo Restore, un clic sull’hotspot 180 di Darwin seleziona `crackedSign` e lascia il giocatore nella panoramica. Il cast Rich Text originale usa glifi neri con copertura alpha nel bitmap `RTE2`. Convertendo il widget in RGB565 prima del blit, sia i glifi sia i pixel trasparenti diventavano neri. Con inchiostro `BackgndTrans` il rettangolo nero copriva il fondo rosso di `crackedBkg`. La patch 0018 conserva l’alpha fino alla composizione dei glifi sullo stage truecolor.
 
+## Poker di JOKER
+
+La maniglia porta al fotogramma `rightHandle`, poi il tavolo consente la distribuzione. Al fotogramma 77, `deal2`, i cinque pulsanti Hold alternano le scelte in `gHoldList` e mostrano lo stato su ciascuna carta. L’interprete esegue il confronto di `compareHands` dopo la distribuzione o lo scarto. Alla sconfitta definitiva il filmato si ferma al fotogramma 133. Back ripristina la panoramica al nodo 58 di R55, dalla quale si può ricominciare con l’hotspot 164.
+
+Dopo la vittoria, `win` passa a `shuffleFinal` e il filmato esegue la distribuzione sceneggiata. Nei test, un clic su Deal al fotogramma 187 riapriva volutamente la prima distribuzione secondo lo script del pulsante. Lasciando avanzare il filmato al fotogramma 188, il membro 82 è diventato raccoglibile e lo script ha aggiunto il settimo frammento al fascicolo. La partita ha salvato il 79% con tutti i frammenti.
+
 ## Griglia di SWEEPER
 
 Lo script di frame della griglia riceve gli eventi dei pulsanti e controlla che `the clickOn` valga 2. Il canale 2 contiene uno sprite attivo con script segnaposto, senza gestori del mouse. Nell’interprete il valore era ricavato dallo sprite che riceve gli eventi del mouse e risultava 0. La patch 0019 usa il rilevamento dello sprite attivo per `clickOn` e conserva il percorso di inoltro degli eventi di Director. Il primo clic valido in una nuova partita genera dieci mine escludendo la casella selezionata e la scopre. [Lingo in a Nutshell, clickOn](https://elhacker.info/manuales/OReilly%204%20GB%20Collection/O%27Reilly%20-%20Macromedia%20Lingo%20in%20a%20Nutshell.pdf#page=127)
