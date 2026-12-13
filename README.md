@@ -139,6 +139,8 @@ Con `--check-locker`, usa il salvataggio di R13 per verificare la sovrapposizion
 
 `tests/run-cellar-continuation.py` parte dal salvataggio in R21 al nodo 7 dopo il barile. Nella stessa partita risolve `FLOWERS`, `JUKESAFE`, `PASCAL`, `FOURDIAL` e `BGSWITCH` attraverso Save e Restore. Accetta gli stessi percorsi della build, del CD e delle risorse di `run-restore-probe.py`. Con `--output-save` conserva la partita finale di R27 in un nuovo file locale.
 
+`tests/run-final-safe-probe.py` usa gli stessi argomenti e parte da un salvataggio in R52 al nodo 22, con tutti i dodici frammenti. Verifica `FINAL`, `CHESS` e `KEYDISP` nella stessa partita, controllando i tre salvataggi originali. Con `--output-save` conserva il salvataggio in R10 al nodo 7 con la chiave del distributore.
+
 ## Riferimenti
 
 - [Tabella di rilevamento Director](https://github.com/scummvm/scummvm/blob/master/engines/director/detection_tables.h)
