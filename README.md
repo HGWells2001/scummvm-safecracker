@@ -1,6 +1,6 @@
 # Safecracker (1997) su ScummVM
 
-Preparazione del CD Windows inglese per il motore Director già incluso in ScummVM. Lo script legge `sc32inst.exe`, controlla l'integrità di ciascun file estratto e copia la cartella `MEDIA` in una nuova directory. Il repository contiene lo script e il launcher. I dati del gioco si ricavano dal proprio CD.
+Il modulo Safecracker avvia il CD Windows inglese in ScummVM tramite l’interprete Director. La partita di prova è arrivata al filmato finale e alla sequenza conclusiva, con salvataggi intermedi generati dal gioco. La verifica di tutte le interazioni e delle differenze con Director originale è ancora in corso. [Stato del progetto](PROGRESS.md)
 
 ## Avvio direttamente dal CD Windows inglese
 

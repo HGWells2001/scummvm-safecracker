@@ -2,6 +2,8 @@
 
 ## Partita dopo Darwin
 
+La patch 0026 è verificata su `origin/main` al commit `0e996c256e22e1e966b2451ca28872a8a4cbdce7`. La build ordinaria è `work\sccompile\scummvm-inventory-scroll-release.exe`. Con la build di prova `work\sccompile\scummvm-video-complete.exe`, il salvataggio dopo `ULTIM` arriva al termine di `ENDIT.MOV` e alla sequenza `QUIT`. I log locali sono in `work\sccompile\ending-from-keybox-zyovtza3` e `work\sccompile\ending-from-keybox-voc33qcm`. La prossima verifica riguarda la chiusura originale dopo il fotogramma 60 di `MAIN_ENG` e gli enigmi minori ancora aperti.
+
 Il viaggio oltre `ULTIGATE` e l’uscita da `SWEEPER` sono pubblicati su `origin/main` al commit `9bb2d9d9707608c3e7dbf5b8a0d244a87bd60ac6`. Il salvataggio più avanzato è `work\sccompile\ultim-from-keybox-xcv9_ljs\safecracker-ultim-checkpoint.txt`, in R10 al nodo 4, all’89%, con videocassetta e certificato. Riprendere da qui attraversando R10 fino all’hotspot 152 al nodo 7. La scala fa rientrare nel nodo 17 di R52. Il televisore si trova al nodo 7 dell’altra ala di R52 e si raggiunge passando per R37.
 
 Il test pubblico di `FINAL`, `CHESS` e `KEYDISP` è su `origin/main` al commit `90549860c7fc53d6510cc91abae29d6cd39eaa51`. Il salvataggio di ingresso è `work\sccompile\secretoffice-from-keybox-gph03uzd\safecracker-secretoffice-checkpoint.txt`. Le prove separate di `SWITCHER`, `CUPBOARD` e `FILE` hanno prodotto salvataggi rispettivamente nelle cartelle `switcher-from-keybox-wnwakz8v`, `cupboard-from-keybox-quh18gnf` e `file-from-keybox-4ou5mwph`.
