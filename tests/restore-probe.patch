@@ -1,5 +1,5 @@
 diff --git a/engines/director/lingo/xtras/q/qtvrxtra.cpp b/engines/director/lingo/xtras/q/qtvrxtra.cpp
-index 6e36464..a5099c8 100644
+index 6e36464..314cfe5 100644
 --- a/engines/director/lingo/xtras/q/qtvrxtra.cpp
 +++ b/engines/director/lingo/xtras/q/qtvrxtra.cpp
 @@ -19,6 +19,8 @@
@@ -20,7 +20,7 @@ index 6e36464..a5099c8 100644
  const char *const QtvrxtraXtra::xlibName = "QTVRXtra";
  const XlibFileDesc QtvrxtraXtra::fileNames[] = {
  	{ "qtvrxtra",	nullptr },
-@@ -571,6 +575,372 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
+@@ -571,6 +575,376 @@ void QtvrxtraXtra::m_QTVRMouseOver(int nargs) {
  		return;
  	}
  
@@ -75,6 +75,7 @@ index 6e36464..a5099c8 100644
 +	static const RouteStep crank[] = {{4, 201}, {5, 243}, {6, 157}, {0, 0}};
 +	static const RouteStep switches[] = {{6, 200}, {5, 153}, {9, 155}, {11, 200}, {10, 11}, {1, 156}, {13, 158}, {15, 112}, {5, 46}, {2, 176}, {0, 0}};
 +	static const RouteStep endingRoute[] = {{4, 21}, {2, 123}, {6, 154}, {7, 152}, {17, 114}, {11, 229}, {12, 200}, {13, 156}, {21, 158}, {8, 119}, {5, 91}, {1, 150}, {20, 152}, {20, 133}, {7, 162}, {0, 0}};
++	static const RouteStep phone[] = {{1, 151}, {0, 0}};
 +	static const RouteStep finalSafe[] = {{22, 238}, {16, 244}, {17, 166}, {0, 0}};
 +	static const RouteStep chessRoute[] = {{23, 168}, {24, 65}, {17, 237}, {18, 165}, {0, 0}};
 +	static const RouteStep keydispRoute[] = {{8, 150}, {0, 0}};
@@ -129,6 +130,9 @@ index 6e36464..a5099c8 100644
 +	} else if (getenv("SAFECRACKER_ENDING_PROBE")) {
 +		route = endingRoute;
 +		marker = "ENDING_PROBE";
++	} else if (getenv("SAFECRACKER_PHONE_PROBE") && g_lingo->_globalvars["phoneIsRinging"].asInt() == 1) {
++		route = phone;
++		marker = "PHONE_PROBE";
 +	} else if (getenv("SAFECRACKER_FINALSAFE_PROBE")) {
 +		route = finalSafe;
 +		marker = "FINALSAFE_PROBE";
@@ -279,8 +283,8 @@ index 6e36464..a5099c8 100644
 +						(route == keychain && step.hotspot == 48 && id == 42) ||
 +						(route == keychain && step.hotspot == 27 && id == 35) ||
 +						(route == keychain && step.hotspot == 228 && (id == 86 || id == 108)));
-+				if (id == step.hotspot || alternate || ((route != amiral && route != balance && route != barrel && route != head && route != jukesafe && route != flowers && route != jukesafeFromFlowers && route != pascal && route != crank && route != switches && route != endingRoute && route != finalSafe && route != chessRoute && route != keydispRoute && route != blueprint && route != pyramid && route != piano && route != radio && route != clockFromHanddry && route != locker && route != harneskFromFourdl2 && route != handdry && route != harnesk && route != fourdl2 && route != fourdl2FromKeysafe2 && route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 0 && (id == 146 || id == 200 || id == 44)) ||
-+						((route != amiral && route != balance && route != barrel && route != head && route != jukesafe && route != flowers && route != jukesafeFromFlowers && route != pascal && route != crank && route != switches && route != endingRoute && route != finalSafe && route != chessRoute && route != keydispRoute && route != blueprint && route != pyramid && route != piano && route != radio && route != clockFromHanddry && route != locker && route != harneskFromFourdl2 && route != handdry && route != harnesk && route != fourdl2 && route != fourdl2FromKeysafe2 && route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 1 && id == 108) || ((route != amiral && route != balance && route != barrel && route != head && route != jukesafe && route != flowers && route != jukesafeFromFlowers && route != pascal && route != crank && route != switches && route != endingRoute && route != finalSafe && route != chessRoute && route != keydispRoute && route != blueprint && route != pyramid && route != piano && route != radio && route != clockFromHanddry && route != locker && route != harneskFromFourdl2 && route != handdry && route != harnesk && route != fourdl2 && route != fourdl2FromKeysafe2 && route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 2 && id == 248) ||
++				if (id == step.hotspot || alternate || ((route != amiral && route != balance && route != barrel && route != head && route != jukesafe && route != flowers && route != jukesafeFromFlowers && route != pascal && route != crank && route != switches && route != endingRoute && route != phone && route != finalSafe && route != chessRoute && route != keydispRoute && route != blueprint && route != pyramid && route != piano && route != radio && route != clockFromHanddry && route != locker && route != harneskFromFourdl2 && route != handdry && route != harnesk && route != fourdl2 && route != fourdl2FromKeysafe2 && route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 0 && (id == 146 || id == 200 || id == 44)) ||
++						((route != amiral && route != balance && route != barrel && route != head && route != jukesafe && route != flowers && route != jukesafeFromFlowers && route != pascal && route != crank && route != switches && route != endingRoute && route != phone && route != finalSafe && route != chessRoute && route != keydispRoute && route != blueprint && route != pyramid && route != piano && route != radio && route != clockFromHanddry && route != locker && route != harneskFromFourdl2 && route != handdry && route != harnesk && route != fourdl2 && route != fourdl2FromKeysafe2 && route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 1 && id == 108) || ((route != amiral && route != balance && route != barrel && route != head && route != jukesafe && route != flowers && route != jukesafeFromFlowers && route != pascal && route != crank && route != switches && route != endingRoute && route != phone && route != finalSafe && route != chessRoute && route != keydispRoute && route != blueprint && route != pyramid && route != piano && route != radio && route != clockFromHanddry && route != locker && route != harneskFromFourdl2 && route != handdry && route != harnesk && route != fourdl2 && route != fourdl2FromKeysafe2 && route != keysafe && route != liberty && route != fridge && route != keychain && route != diasafe && route != diasafeFromKeysafe && route != braille && route != voice) && routeStep == 2 && id == 248) ||
 +						(route == sweeper && routeStep == 3 && (id == 49 || id == 201))) {
 +					point = Common::Point(x + me->_rect.left, y + me->_rect.top);
 +					chosen = id;
@@ -394,7 +398,7 @@ index 6e36464..a5099c8 100644
  	me->_exitMouseOver = false;
  
 diff --git a/engines/director/score.cpp b/engines/director/score.cpp
-index f54b01f..fe190b3 100644
+index f54b01f..846a288 100644
 --- a/engines/director/score.cpp
 +++ b/engines/director/score.cpp
 @@ -38,6 +38,7 @@
@@ -491,7 +495,7 @@ index f54b01f..fe190b3 100644
  void Score::step() {
  	if (_playState == kPlayPaused)
  		return;
-@@ -353,8 +422,1702 @@ void Score::step() {
+@@ -353,8 +422,1755 @@ void Score::step() {
  		}
  	}
  
@@ -2121,6 +2125,59 @@ index f54b01f..fe190b3 100644
 +		}
 +	}
 +
++
++	if (getenv("SAFECRACKER_PHONE_PROBE") &&
++			_movie->getArchive()->getPathName().baseName().equalsIgnoreCase("MAIN_ENG.DXR")) {
++		static bool newClicked = false;
++		static uint32 answeredAt = 0;
++		static bool sampleActive = false;
++		if (!newClicked && _curFrameNumber == 14) {
++			for (Channel *channel : _channels) {
++				if (!channel || !channel->_sprite || !channel->_sprite->_cast)
++					continue;
++				const CastMemberInfo *info = channel->_sprite->_cast->getInfo();
++				if (!info || !info->name.equalsIgnoreCase("new"))
++					continue;
++				const Common::Rect bounds = channel->getBbox();
++				if (bounds.isEmpty())
++					continue;
++				sendPuzzleClick(Common::Point((bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2));
++				newClicked = true;
++				warning("PHONE_PROBE clicked New in the original menu");
++				break;
++			}
++		}
++		if (newClicked && _curFrameNumber == 20 && _lingo->_globalvars["gSceneName"].asString() == "R00") {
++			const Datum &pano = _lingo->_globalvars["gQTVRPano"];
++			if (pano.type == OBJECT) {
++				auto *video = static_cast<QtvrxtraXtraObject *>(pano.u.obj)->_video;
++				if (video && video->getCurrentNodeID() == 22 && !answeredAt) {
++					answeredAt = g_system->getMillis();
++					warning("PHONE_PROBE received the call in the booth");
++					Common::Event move;
++					move.type = Common::EVENT_MOUSEMOVE;
++					move.mouse = Common::Point(592, 320);
++					g_system->getEventManager()->pushEvent(move);
++				}
++				if (answeredAt) {
++					const Common::String channel = _lingo->_globalvars["gChannel4"].asString();
++					const bool active = channel.hasPrefix("DSoundXtra:") &&
++							_soundManager->isChannelActive(1000 + atoi(channel.c_str() + 11));
++					if (active && !sampleActive) {
++						sampleActive = true;
++						warning("PHONE_PROBE the voice sample is active in the mixer");
++					}
++					if (!active && sampleActive) {
++						warning("PHONE_PROBE voice finished after %u ms", g_system->getMillis() - answeredAt);
++						_playState = kPlayStopped;
++						g_system->quit();
++						return;
++					}
++				}
++			}
++		}
++	}
++
 +	static bool restoreClicked = false;
 +	static bool restoreObserved = false;
 +	static float initialPan = 0.0f;
@@ -2194,7 +2251,7 @@ index f54b01f..fe190b3 100644
  	if (debugChannelSet(-1, kDebugFewFramesOnly) || debugChannelSet(-1, kDebugScreenshot)) {
  		warning("Score::startLoop(): ran frame %0d", _vm->_framesRan);
  		_vm->_framesRan++;
-@@ -1514,6 +3277,86 @@ void Score::renderCursor(Common::Point pos, bool forceUpdate) {
+@@ -1514,6 +3330,86 @@ void Score::renderCursor(Common::Point pos, bool forceUpdate) {
  }
  
  void Score::updateWidgets(bool hasVideoPlayback) {

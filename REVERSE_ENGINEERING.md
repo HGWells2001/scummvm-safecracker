@@ -26,6 +26,8 @@ Nel fotogramma 48, la traccia del clic su Save registra pressione e rilascio den
 
 Lo script di Restore legge la lista degli enigmi con `readChar` finché trova il ritorno a capo. Una prova con il target Windows ha rilevato che ScummVM restituiva l'intero 13. Nel DLL FileIO estratto dal CD, il dispatcher all'indirizzo `0x100020d0` manda il metodo 15 a `0x10003890`. Quel ramo usa lo stesso metodo di conversione di una stringa usato per il nome del file. Il ramo di fine file restituisce una stringa vuota e imposta lo stato a -1. La patch 0011 riproduce questi risultati per le codifiche Windows a byte singolo.
 
+Lo ScoreScript 15 di `MAIN_ENG` avvia lo squillo alla vista iniziale della cabina. L’hotspot 151 chiama `phonePickup` e porta da R00, nodo 1, al nodo 22. Mentre il telefono squilla, l’handler sostituisce lo squillo con `VOIC_ENG.AIF` sul canale DirectSound. Il file ha intestazione RIFF/WAVE, formato PCM mono a 8 bit e 22.050 Hz. I 715.776 campioni durano 32,46 secondi. La prova da New osserva il canale del mixer fino alla fine del campione.
+
 ## Collegamenti QTVR
 
 Il MovieScript 4 del cast condiviso chiama `QTVRMouseOver`. Un risultato `jump` attiva l'aggiornamento della bussola e dell'indicatore della scena. Nella build precedente, l'indicatore restava su `phonebox` anche dopo l'uscita dalla cabina e l'attraversamento della strada. Nel codice di Director, `QTVRMouseDown` registrava il cambio di nodo ma dava precedenza al tipo dell'hotspot quando il decoder ne conservava uno. La patch 0004 dà precedenza al salto completato e mantiene il formato preesistente del risultato.
