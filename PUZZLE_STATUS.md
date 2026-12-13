@@ -47,6 +47,9 @@
 | Scacchiera `CHESS` | `R52`, nodo 18, hotspot 165 | Raccogliere il pezzo nel vano della cassaforte, selezionarlo con Use, spostarlo e attraversare il passaggio | Accesso al piano sotterraneo R10 | Raccolta, mossa, animazione e salvataggio in R10 al nodo 8 verificati all’83% | Proseguire con `KEYDISP` |
 | Interruttori `SWITCHER` | `R02`, nodo 2, hotspot 158 | Attivare gli otto interruttori in sequenza, usare la maniglia, raccogliere chiave e foglio | Chiave e indizio di `LIBERTY` | Dopo un errore iniziale, apertura e raccolta di entrambi gli oggetti verificate | Ripetere Save e Restore dopo la raccolta |
 | Armadio `CUPBOARD` | `R32`, nodo 6, hotspot 162 | Aprire il foglio e raccoglierlo | Indizio di `AMIRAL` | Animazione e raccolta dell’oggetto 44 verificate | Ripetere Save e Restore dopo la raccolta |
+| Distributore `KEYDISP` | `R10`, nodo 8, hotspot 150 | Regolare le quattro lettere da sinistra a destra, raccogliere la chiave e tornare alla panoramica | Chiave 25 | Apertura, raccolta e salvataggio al nodo 7 all’85% verificati nella partita cumulativa | Provare combinazioni errate |
+| Cancello interno `ULTIGATE` | `R10`, nodo 7, hotspot 151 | Selezionare la chiave del distributore e premere Use | Accesso al corridoio verso `ULTIM` | Uso della chiave, animazione e salvataggio oltre il cancello al nodo 6 verificati | Verificare il ritorno dopo `ULTIM` |
+| Campo minato `SWEEPER` | `R01`, nodo 6, hotspot 177 | Avviare il computer, scoprire le caselle e contrassegnare le dieci mine | Vittoria e ritorno alla panoramica | Vittoria, comando audio `Victory` e uscita con Back verificati | Controllare all’ascolto i suoni della partita |
 
 ## Posizione dei filmati nel grafo
 

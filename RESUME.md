@@ -2,7 +2,7 @@
 
 ## Partita dopo Darwin
 
-La vittoria a `JOKER` è pubblicata su `origin/main` al commit `6d91689f97346fb317413a676f28ec245113b07c`. Il salvataggio all’83% subito dopo `FINAL` è `work\sccompile\finalsafe-from-keybox-3egvg72g\safecracker-finalsafe-checkpoint.txt`. Il salvataggio più avanzato è `work\sccompile\chess-from-keybox-vq5s5onl\safecracker-chess-checkpoint.txt`, in R10 al nodo 8. Riprendere da qui con `KEYDISP`, hotspot 150.
+L’apertura di `FINAL` e la discesa dalla scacchiera sono pubblicate su `origin/main` al commit `cc1a98f9da073b895bde979d6d10a3848da616fd`. Il salvataggio all’83% subito dopo `FINAL` è `work\sccompile\finalsafe-from-keybox-3egvg72g\safecracker-finalsafe-checkpoint.txt`. La scacchiera ha salvato all’83% in R10 al nodo 8, nel file `work\sccompile\chess-from-keybox-vq5s5onl\safecracker-chess-checkpoint.txt`. Il salvataggio dopo la raccolta della chiave è `work\sccompile\keydisp-from-keybox-0c3odwav\safecracker-keydisp-checkpoint.txt`. Il salvataggio più avanzato è `work\sccompile\ultigate-from-keybox-76970184\safecracker-ultigate-checkpoint.txt`, in R10 al nodo 6, all’85%. Proseguire ai nodi 2 e 4 per `ULTIM`.
 
 Il ritorno in cantina con tutti i rotoli è pubblicato su `origin/main` al commit `19516fa8da5c0841586e42b3656316e3d277c3b4`. La prova di `JOKER` parte da `work\sccompile\backtocellar-from-keybox-h6exd4n3\safecracker-backtocellar-checkpoint.txt` in R55 al nodo 35, al 77%. Dopo una mano vinta, il gioco distribuisce il mazzo finale e la carta diventa raccoglibile. Il salvataggio dopo la vittoria è `work\sccompile\joker-from-keybox-a11fb0p0\safecracker-joker-checkpoint.txt` in R55 al nodo 58, al 79%, con dodici frammenti e dieci pergamene.
 
