@@ -6,7 +6,7 @@ Il modulo Safecracker avvia il CD Windows inglese in ScummVM tramite l’interpr
 
 Nella build aggiornata seleziona in **Aggiungi gioco** la cartella del CD che contiene `sc32inst.exe` e `MEDIA`. Il motore `safecracker:safecracker` riconosce l'edizione inglese e apre il proiettore, il filmato principale e gli Xtras dall'archivio VISE in memoria. Verifica dimensione e CRC dei file estratti. La cartella del CD può essere in sola lettura.
 
-Su Windows, `Avvia-Safecracker-da-CD.cmd` cerca prima la build nella sottocartella `ScummVM-D22-Safecracker-CD`, poi usa la build portatile di `D:\22\_SCUMMVM_PORTATILE`. Entrambe usano direttamente `D:\Giochi scumm\SC`.
+Su Windows, estrai il pacchetto portatile e apri `Avvia-Safecracker-da-CD.cmd`. Il launcher cerca prima la build nella sottocartella `ScummVM-D22-Safecracker-CD`, poi nella build locale di `D:\22\_SCUMMVM_PORTATILE`. Il percorso predefinito del CD è `D:\Giochi scumm\SC`. Se i dati si trovano altrove, trascina la cartella che contiene `sc32inst.exe` e `MEDIA` sul launcher.
 
 Durante l'esplorazione, fai clic sulla manopola **Partial / Full** per alternare la correzione del panorama. **Partial** usa la correzione monodimensionale. **Full** aggiunge la correzione prospettica, più evidente ai bordi quando inclini la visuale. Il gioco mantiene la scelta quando passi a un'altra panoramica. [Patch QuickTime VR](patches/0027-qtvr-partial-warp.patch)
 

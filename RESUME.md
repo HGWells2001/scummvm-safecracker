@@ -2,6 +2,8 @@
 
 ## Partita dopo Darwin
 
+Il pacchetto locale `Safecracker-ScummVM-Windows-x64.zip` contiene la build ordinaria già verificata, il launcher, le dipendenze Windows e le licenze ScummVM. SHA-256 dell’eseguibile `08ecec548d9374f8bfdf27ee635871e319b5eae8f1afb3132dfb93221f5c0b70`. Il launcher accetta anche la cartella del CD come argomento, così si può avviare la build dal percorso predefinito o trascinare un’altra cartella con i dati originali.
+
 La build ordinaria Windows con 27 patch è `work\sccompile\scummvm-qtvr-warp-final.exe`. Il launcher dal CD carica la stessa build dalla directory locale `ScummVM-D22-Safecracker-CD`. La patch Partial e il test QTVR sono verificati su `origin/main` al commit `dd3d0abc6f52a1761ccbc3750111e32d317104f9`. Il test dedica due istanze distinte a R00 e R01. Una prova strumentata di R00 conferma anche la variazione dell’immagine a 12° e il ripristino esatto tornando a Full.
 
 La build di prova `work\sccompile\scummvm-ending-steps.exe` ha superato `tests/run-ending-probe.py` con tutte le 27 patch. Il test è verificato su `origin/main` al commit `e04722d5aa173f069260a621a258fefa0c53d305`. Il test ricarica il salvataggio dopo `ULTIM`, consuma la cassetta, riproduce `ENDIT.MOV` e chiude ScummVM attraverso la sequenza `QUIT`. Il tentativo precedente, nella directory locale `work\sccompile\ending-trace-20261213-104743`, si fermava al fotogramma 60 perché il test inviava il clic dal ridisegno. Per la prossima sessione, ripetere le interazioni opzionali e la progressione cumulativa partendo da New.
