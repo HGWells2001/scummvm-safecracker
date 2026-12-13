@@ -117,6 +117,10 @@ Dopo la vittoria, `win` passa a `shuffleFinal` e il filmato esegue la distribuzi
 
 Al fotogramma 4 di `KEYDISP`, i canali da 5 a 8 visualizzano le lettere e gli sprite dei canali da 10 a 13 ricevono i clic. I membri da 28 a 31 chiamano `letterIncrease` per la lettera corrispondente. Lo script convalida i quattro caratteri da sinistra a destra. Nel vano aperto, il membro 27 aggiunge la chiave 25 e imposta il nodo di ritorno a 7. A `ULTIGATE`, Use con la chiave 25 riproduce il filmato e porta al nodo 6. I due salvataggi in R10 sono stati prodotti dal comando Save del gioco.
 
+## Scorrimento dell’inventario
+
+Gli script dell’inventario usano `scrollByLine` per muovere il testo e `scrollTop` per calcolare la riga selezionata e la posizione dell’evidenziazione. In Director, `scrollByLine` spostava il widget mentre la lettura di `scrollTop` restituiva il campo del membro rimasto a 1. Anche impostare `scrollTop` marcava il membro per il ridisegno senza applicare la nuova posizione al widget. La patch 0026 fa leggere e impostare la posizione effettiva, usa l’altezza della riga per lo scorrimento e ripristina la posizione alla ricreazione del widget. Nella prova di `VIDEO` il valore è arrivato a 133 pixel e la pressione sulla riga della videocassetta ha attivato il controllo Use.
+
 ## Griglia di SWEEPER
 
 Lo script di frame della griglia riceve gli eventi dei pulsanti e controlla che `the clickOn` valga 2. Il canale 2 contiene uno sprite attivo con script segnaposto, senza gestori del mouse. Nell’interprete il valore era ricavato dallo sprite che riceve gli eventi del mouse e risultava 0. La patch 0019 usa il rilevamento dello sprite attivo per `clickOn` e conserva il percorso di inoltro degli eventi di Director. Il primo clic valido in una nuova partita genera dieci mine escludendo la casella selezionata e la scopre. [Lingo in a Nutshell, clickOn](https://elhacker.info/manuales/OReilly%204%20GB%20Collection/O%27Reilly%20-%20Macromedia%20Lingo%20in%20a%20Nutshell.pdf#page=127)
