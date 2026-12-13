@@ -131,7 +131,7 @@ Gli script dell’inventario usano `scrollByLine` per muovere il testo e `scroll
 
 L’hotspot 152 al nodo 7 di R10 avvia `R10_R52` e riconsegna il controllo al nodo 17 di R52. Il passaggio attraverso il nodo 21 conduce a R37. Dal nodo 20 di R37 si rientra nell’ala del televisore, che si trova in R52 al nodo 7. Use con l’oggetto 26 lo rimuove e avvia la sequenza `VIDEO`. `ENDIT.MOV` contiene una traccia Cinepak di 288 × 216 pixel e una traccia audio IMA4, per circa 127 secondi. Il filmato è arrivato alla fine sia con SDL fuori schermo sia nella finestra Windows.
 
-Dopo il clic richiesto alla fine del filmato, lo ScoreScript 15 scrive `99,99` in `gGameTime`. `restoreMainMovie` riconosce quel valore e seleziona la sequenza `QUIT` del filmato principale. Entrambe le prove sono arrivate al fotogramma 60 di tale sequenza. Il comportamento di uscita dopo quel punto richiede una prova separata.
+Dopo il clic richiesto alla fine del filmato, lo ScoreScript 15 scrive `99,99` in `gGameTime`. `restoreMainMovie` riconosce quel valore e seleziona la sequenza `QUIT` del filmato principale. Al fotogramma 60 il punteggio attende un clic. La prima prova automatica attendeva una chiamata al ridisegno per inviarlo, mentre il punteggio continuava ad attendere. La prova aggiornata immette l’evento durante il ciclo del punteggio. Il motore elabora il clic e la sequenza originale chiude ScummVM con codice 0.
 
 ## Griglia di SWEEPER
 

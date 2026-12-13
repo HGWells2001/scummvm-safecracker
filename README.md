@@ -1,6 +1,6 @@
 # Safecracker (1997) su ScummVM
 
-Il modulo Safecracker avvia il CD Windows inglese in ScummVM tramite l’interprete Director. La partita di prova è arrivata al filmato finale e alla sequenza conclusiva, con salvataggi intermedi generati dal gioco. La verifica di tutte le interazioni e delle differenze con Director originale è ancora in corso. [Stato del progetto](PROGRESS.md)
+Il modulo Safecracker avvia il CD Windows inglese in ScummVM tramite l’interprete Director. Una prova con salvataggi intermedi generati dal gioco ha riprodotto il finale e chiuso ScummVM attraverso la sequenza originale. Restano da verificare la partita integrale dalla nuova partita, le interazioni opzionali e le differenze con Director originale. [Stato del progetto](PROGRESS.md)
 
 ## Avvio direttamente dal CD Windows inglese
 
@@ -92,6 +92,10 @@ Esegui `py -3 tests/run-directsound-smoke.py <percorso-scummvm.exe>` con Directo
 ### Test di riapertura e correzione QuickTime VR
 
 Esegui `py -3 -B tests/run-qtvr-lifetime-smoke.py <percorso-scummvm.exe> --cd "D:\Giochi scumm\SC" --extrapath <cartella-supporto>` con una build SDL che include Safecracker e le patch 0017 e 0027. Il test automatico usa due panoramiche del CD e verifica il passaggio da Full a Partial e ritorno su un'istanza, oltre alla riapertura, alla preservazione della panoramica in caso d'errore e alla chiusura ripetuta.
+
+### Test del finale
+
+Applica anche `tests/restore-probe.patch` alla build di prova ed esegui `py -3 -B tests/run-ending-probe.py <percorso-scummvm.exe> --cd "D:\Giochi scumm\SC" --extrapath <cartella-supporto> --save <salvataggio-dopo-ULTIM>`. Usa un salvataggio del gioco in R10 al nodo 4 con la videocassetta. Il test attraversa le due ali, seleziona la cassetta scorrendo l’inventario, riproduce il filmato originale, risponde ai clic della sequenza finale e attende la chiusura del processo. Verifica anche l’integrità del salvataggio di ingresso.
 
 ### Test Restore dopo Darwin
 
