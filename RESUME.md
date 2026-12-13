@@ -2,7 +2,9 @@
 
 ## Partita dopo Darwin
 
-Il ritorno in cantina con tutti i rotoli è pubblicato su `origin/main` al commit `19516fa8da5c0841586e42b3656316e3d277c3b4`. La prova di `JOKER` parte da `work\sccompile\backtocellar-from-keybox-h6exd4n3\safecracker-backtocellar-checkpoint.txt` in R55 al nodo 35, al 77%. Dopo una mano vinta, il gioco distribuisce il mazzo finale e la carta diventa raccoglibile. Il salvataggio più avanzato è `work\sccompile\joker-from-keybox-a11fb0p0\safecracker-joker-checkpoint.txt` in R55 al nodo 58, al 79%, con dodici frammenti e dieci pergamene. Riprendere da qui verso `CLOCKMTR` e la cassaforte `FINAL`.
+La vittoria a `JOKER` è pubblicata su `origin/main` al commit `6d91689f97346fb317413a676f28ec245113b07c`. Il salvataggio all’83% subito dopo `FINAL` è `work\sccompile\finalsafe-from-keybox-3egvg72g\safecracker-finalsafe-checkpoint.txt`. Il salvataggio più avanzato è `work\sccompile\chess-from-keybox-vq5s5onl\safecracker-chess-checkpoint.txt`, in R10 al nodo 8. Riprendere da qui con `KEYDISP`, hotspot 150.
+
+Il ritorno in cantina con tutti i rotoli è pubblicato su `origin/main` al commit `19516fa8da5c0841586e42b3656316e3d277c3b4`. La prova di `JOKER` parte da `work\sccompile\backtocellar-from-keybox-h6exd4n3\safecracker-backtocellar-checkpoint.txt` in R55 al nodo 35, al 77%. Dopo una mano vinta, il gioco distribuisce il mazzo finale e la carta diventa raccoglibile. Il salvataggio dopo la vittoria è `work\sccompile\joker-from-keybox-a11fb0p0\safecracker-joker-checkpoint.txt` in R55 al nodo 58, al 79%, con dodici frammenti e dieci pergamene.
 
 La patch 0016 è verificata su `origin/main` al commit `58ea14dd7aa7b6fcf91cef39667236ff986c1c9f`. In `work\sccompile\darwin-solved-20261208-114338`, il file `safecracker-Untitled game.txtg.txtr.txtb.txtd.txts.txt` contiene la partita salvata dal menu a `R01`, nodo 9, con il 6%, sei voci d’inventario e le casseforti Blue Safe e Darwin risolte. La copia nella directory `work\sccompile\darwin-restore-20261208-114801` ha lo stesso SHA-256. I salvataggi restano in locale.
 
