@@ -2,6 +2,8 @@
 
 ## Partita dopo Darwin
 
+La build ordinaria Windows con 27 patch è `work\sccompile\scummvm-qtvr-warp-final.exe`. Il launcher dal CD carica la stessa build dalla directory locale `ScummVM-D22-Safecracker-CD`. La patch Partial e il test QTVR sono verificati su `origin/main` al commit `dd3d0abc6f52a1761ccbc3750111e32d317104f9`. Il test dedica due istanze distinte a R00 e R01. Una prova strumentata di R00 conferma anche la variazione dell’immagine a 12° e il ripristino esatto tornando a Full.
+
 La patch 0026 è verificata su `origin/main` al commit `0e996c256e22e1e966b2451ca28872a8a4cbdce7`. La build ordinaria è `work\sccompile\scummvm-inventory-scroll-release.exe`. Con la build di prova `work\sccompile\scummvm-video-complete.exe`, il salvataggio dopo `ULTIM` arriva al termine di `ENDIT.MOV` e alla sequenza `QUIT`. I log locali sono in `work\sccompile\ending-from-keybox-zyovtza3` e `work\sccompile\ending-from-keybox-voc33qcm`. La prossima verifica riguarda la chiusura originale dopo il fotogramma 60 di `MAIN_ENG` e gli enigmi minori ancora aperti.
 
 Il viaggio oltre `ULTIGATE` e l’uscita da `SWEEPER` sono pubblicati su `origin/main` al commit `9bb2d9d9707608c3e7dbf5b8a0d244a87bd60ac6`. Il salvataggio più avanzato è `work\sccompile\ultim-from-keybox-xcv9_ljs\safecracker-ultim-checkpoint.txt`, in R10 al nodo 4, all’89%, con videocassetta e certificato. Riprendere da qui attraversando R10 fino all’hotspot 152 al nodo 7. La scala fa rientrare nel nodo 17 di R52. Il televisore si trova al nodo 7 dell’altra ala di R52 e si raggiunge passando per R37.
