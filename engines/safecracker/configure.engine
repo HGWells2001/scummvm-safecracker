@@ -1,2 +1,1 @@
-# Safecracker uses the Director runtime via a static link.
-add_engine safecracker "Safecracker (1997)" no "" "" "highres zlib"
+add_engine safecracker "Safecracker (1997)" no "" "" "highres zlib" "imgui indeo3 qdm2 svq1"

@@ -3,7 +3,7 @@
  */
 
 #include "base/plugins.h"
-#include "director/director.h"
+#include "safecracker/director.h"
 #include "engines/advancedDetector.h"
 #include "safecracker/cdarchive.h"
 
@@ -14,7 +14,7 @@ static const PlainGameDescriptor games[] = {
 	{nullptr, nullptr}
 };
 
-static const Director::DirectorGameDescription gameDescriptions[] = {
+static const DirectorGameDescription gameDescriptions[] = {
 	{
 		{
 			"safecracker", "",
@@ -22,9 +22,9 @@ static const Director::DirectorGameDescription gameDescriptions[] = {
 			           "MEDIA/SHARED.CXT", "15cb346b16217fb32a44f2adc032782d", 215738,
 			           "MEDIA/R00/R00.MOV", "b332f53cef35803504512560c2119da6", 9798896),
 			Common::EN_ANY, Common::kPlatformWindows,
-			ADGF_UNSTABLE | Director::GF_TRUECOLOR, GUIO1(GUIO_NOASPECT)
+			ADGF_UNSTABLE | GF_TRUECOLOR, GUIO1(GUIO_NOASPECT)
 		},
-		Director::GID_GENERIC, 501
+		GID_GENERIC, 501
 	},
 	{
 		{
@@ -32,26 +32,26 @@ static const Director::DirectorGameDescription gameDescriptions[] = {
 			AD_ENTRY2s("sc_eng.exe", "t:01871e94a5d9b0fad2b063b486cda3f1", 1415977,
 			           "SC_DATA/Main_eng.dxr", "ecc8f8b40956ad36041b5492ec5a4577", 6491010),
 			Common::EN_ANY, Common::kPlatformWindows,
-			ADGF_UNSTABLE | Director::GF_TRUECOLOR, GUIO1(GUIO_NOASPECT)
+			ADGF_UNSTABLE | GF_TRUECOLOR, GUIO1(GUIO_NOASPECT)
 		},
-		Director::GID_GENERIC, 501
+		GID_GENERIC, 501
 	},
-	{ AD_TABLE_END_MARKER, Director::GID_GENERIC, 0 }
+	{ AD_TABLE_END_MARKER, GID_GENERIC, 0 }
 };
 
 static const DebugChannelDef debugChannels[] = {
-	{Director::kDebugLoading, "loading", "Director resource loading"},
-	{Director::kDebugEvents, "events", "Director event and frame processing"},
-	{Director::kDebugCompile, "compile", "Lingo script loading and compilation"},
-	{Director::kDebugLingoExec, "lingoexec", "Lingo script execution"},
-	{Director::kDebugLingoThe, "lingothe", "Lingo property access"},
-	{Director::kDebugImages, "images", "Image and video rendering"},
-	{Director::kDebugSound, "sound", "Director sound playback"},
-	{Director::kDebugFewFramesOnly, "fewframesonly", "Run only the first frames"},
+	{kDebugLoading, "loading", "Director resource loading"},
+	{kDebugEvents, "events", "Director event and frame processing"},
+	{kDebugCompile, "compile", "Lingo script loading and compilation"},
+	{kDebugLingoExec, "lingoexec", "Lingo script execution"},
+	{kDebugLingoThe, "lingothe", "Lingo property access"},
+	{kDebugImages, "images", "Image and video rendering"},
+	{kDebugSound, "sound", "Director sound playback"},
+	{kDebugFewFramesOnly, "fewframesonly", "Run only the first frames"},
 	DEBUG_CHANNEL_END
 };
 
-class MetaEngineDetection final : public AdvancedMetaEngineDetection<Director::DirectorGameDescription> {
+class MetaEngineDetection final : public AdvancedMetaEngineDetection<DirectorGameDescription> {
 public:
 	MetaEngineDetection() : AdvancedMetaEngineDetection(gameDescriptions, games) {
 		_flags = kADFlagMatchFullPaths;
