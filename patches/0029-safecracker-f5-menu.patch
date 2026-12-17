@@ -1,0 +1,18 @@
+diff --git a/engines/director/events.cpp b/engines/director/events.cpp
+--- a/engines/director/events.cpp
++++ b/engines/director/events.cpp
+@@ -59,6 +59,14 @@
+ 
+ 	Common::Event event;
+ 	while (pollEvent(event)) {
++		if ((event.type == Common::EVENT_KEYDOWN || event.type == Common::EVENT_KEYUP) &&
++				event.kbd.keycode == Common::KEYCODE_F5 && event.kbd.hasFlags(0) &&
++				scumm_stricmp(getGameId(), "safecracker") == 0) {
++			if (event.type == Common::EVENT_KEYDOWN && !event.kbdRepeat && !isPaused())
++				openMainMenuDialog();
++			continue;
++		}
++
+ 		if (Director::DT::isMouseInputIgnored()) {
+ 			if (Common::isMouseEvent(event)) {
+ 				if (event.type == Common::EVENT_LBUTTONDOWN) {
