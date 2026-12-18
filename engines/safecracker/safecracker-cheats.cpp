@@ -22,8 +22,8 @@ Score::PuzzleCheat Score::getPuzzleCheat() {
 	const Common::String movie = _movie->getArchive()->getPathName().baseName();
 	if (movie.equalsIgnoreCase("MAIN_ENG.DXR")) {
 		Common::String label = "PADLOCK";
-		const int padlock = getLabel(label);
-		if (padlock && padlock == getCurrentLabelNumber() && _curFrameNumber <= padlock + 1 && _channels.size() > 13)
+		const uint16 padlock = getLabel(label);
+		if (padlock && padlock == getCurrentLabelNumber() && _curFrameNumber <= padlock + 1u && _channels.size() > 13)
 			return PuzzleCheat::Padlock;
 	}
 	if (movie.equalsIgnoreCase("PANEL.DXR") && _curFrameNumber == 7)
